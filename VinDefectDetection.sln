@@ -1,0 +1,158 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.2.32505.173
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VinDefectDetection", "VIN Defect Detection\VinDefectDetection.csproj", "{8B33C53F-05A0-401D-A157-1CEFBBCCCB3E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Camera", "Cam\Camera.csproj", "{3C85E51B-FD91-43A7-A247-C91D36A32981}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VisionLin", "Vision\VisionLin.csproj", "{D3F262B5-F1A5-4CA2-A0D8-283DE6BEA003}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "resources", "resources", "{50D21E76-B9EC-464F-A688-EE5DF39642BA}"
+	ProjectSection(SolutionItems) = preProject
+		resources\Add.png = resources\Add.png
+		resources\AddMethod.jpg = resources\AddMethod.jpg
+		resources\AddProg_32px.ico = resources\AddProg_32px.ico
+		resources\AOI.png = resources\AOI.png
+		resources\BiaoDing.png = resources\BiaoDing.png
+		resources\Camera_24px.png = resources\Camera_24px.png
+		resources\camerSet.png = resources\camerSet.png
+		resources\Cancel_32px.png = resources\Cancel_32px.png
+		resources\Delete.png = resources\Delete.png
+		resources\Delete_32px.png = resources\Delete_32px.png
+		resources\Digital.jpg = resources\Digital.jpg
+		resources\Download_24px.png = resources\Download_24px.png
+		resources\Edit_32px.png = resources\Edit_32px.png
+		resources\Exit_32px.png = resources\Exit_32px.png
+		resources\Info_16px.png = resources\Info_16px.png
+		resources\IOSet.png = resources\IOSet.png
+		resources\Logo.ico = resources\Logo.ico
+		resources\New_32px.png = resources\New_32px.png
+		resources\Ok_3_16px.png = resources\Ok_3_16px.png
+		resources\Ok_3_32px.png = resources\Ok_3_32px.png
+		resources\openProg_32px.png = resources\openProg_32px.png
+		resources\Pause_32px.png = resources\Pause_32px.png
+		resources\robot_24px.png = resources\robot_24px.png
+		resources\robot_32px.png = resources\robot_32px.png
+		resources\robot_42px.png = resources\robot_42px.png
+		resources\robot_50px.png = resources\robot_50px.png
+		resources\Save__24px.png = resources\Save__24px.png
+		resources\Set.ico = resources\Set.ico
+		resources\Start_24px.png = resources\Start_24px.png
+		resources\Start_32px1.png = resources\Start_32px1.png
+		resources\Stop_32px1.png = resources\Stop_32px1.png
+		resources\Upload_24px.png = resources\Upload_24px.png
+		resources\Warn_16px.png = resources\Warn_16px.png
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QueryResults", "QueryResults\QueryResults\QueryResults.csproj", "{67E4A13A-0F04-418E-8B31-BE5C603D74DB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CommonClass", "Common\CommonClass.csproj", "{B05295C5-F584-4E3F-9A98-040D89562CA4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BaslerCamera", "BaslerCamera\BaslerCamera\BaslerCamera.csproj", "{641DBF35-6B35-415B-964C-B8A1FA54646B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "sql", "sql\sql\sql.csproj", "{A99B2237-DA53-46F3-9D19-C57A473B39EB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ZipClass", "ZipClass\ZipClass.csproj", "{C7B1EF7A-1C79-4336-AABC-1F5F6C47BC07}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Licenses", "Licenses\Licenses\Licenses.csproj", "{A0441A1B-9727-4B8D-AA34-98AB8E51C060}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IOSignal", "IOSignal\IOSignal.csproj", "{A6FA6C62-B9AE-496A-B7B2-3085C2F8C550}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Debug|x64 = Debug|x64
+		Release|Any CPU = Release|Any CPU
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{8B33C53F-05A0-401D-A157-1CEFBBCCCB3E}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{8B33C53F-05A0-401D-A157-1CEFBBCCCB3E}.Debug|Any CPU.Build.0 = Debug|x64
+		{8B33C53F-05A0-401D-A157-1CEFBBCCCB3E}.Debug|x64.ActiveCfg = Debug|x64
+		{8B33C53F-05A0-401D-A157-1CEFBBCCCB3E}.Debug|x64.Build.0 = Debug|x64
+		{8B33C53F-05A0-401D-A157-1CEFBBCCCB3E}.Release|Any CPU.ActiveCfg = Release|x64
+		{8B33C53F-05A0-401D-A157-1CEFBBCCCB3E}.Release|Any CPU.Build.0 = Release|x64
+		{8B33C53F-05A0-401D-A157-1CEFBBCCCB3E}.Release|x64.ActiveCfg = Release|x64
+		{8B33C53F-05A0-401D-A157-1CEFBBCCCB3E}.Release|x64.Build.0 = Release|x64
+		{3C85E51B-FD91-43A7-A247-C91D36A32981}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{3C85E51B-FD91-43A7-A247-C91D36A32981}.Debug|Any CPU.Build.0 = Debug|x64
+		{3C85E51B-FD91-43A7-A247-C91D36A32981}.Debug|x64.ActiveCfg = Debug|x64
+		{3C85E51B-FD91-43A7-A247-C91D36A32981}.Debug|x64.Build.0 = Debug|x64
+		{3C85E51B-FD91-43A7-A247-C91D36A32981}.Release|Any CPU.ActiveCfg = Release|x64
+		{3C85E51B-FD91-43A7-A247-C91D36A32981}.Release|Any CPU.Build.0 = Release|x64
+		{3C85E51B-FD91-43A7-A247-C91D36A32981}.Release|x64.ActiveCfg = Release|x64
+		{3C85E51B-FD91-43A7-A247-C91D36A32981}.Release|x64.Build.0 = Release|x64
+		{D3F262B5-F1A5-4CA2-A0D8-283DE6BEA003}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{D3F262B5-F1A5-4CA2-A0D8-283DE6BEA003}.Debug|Any CPU.Build.0 = Debug|x64
+		{D3F262B5-F1A5-4CA2-A0D8-283DE6BEA003}.Debug|x64.ActiveCfg = Debug|x64
+		{D3F262B5-F1A5-4CA2-A0D8-283DE6BEA003}.Debug|x64.Build.0 = Debug|x64
+		{D3F262B5-F1A5-4CA2-A0D8-283DE6BEA003}.Release|Any CPU.ActiveCfg = Release|x64
+		{D3F262B5-F1A5-4CA2-A0D8-283DE6BEA003}.Release|Any CPU.Build.0 = Release|x64
+		{D3F262B5-F1A5-4CA2-A0D8-283DE6BEA003}.Release|x64.ActiveCfg = Release|x64
+		{D3F262B5-F1A5-4CA2-A0D8-283DE6BEA003}.Release|x64.Build.0 = Release|x64
+		{67E4A13A-0F04-418E-8B31-BE5C603D74DB}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{67E4A13A-0F04-418E-8B31-BE5C603D74DB}.Debug|Any CPU.Build.0 = Debug|x64
+		{67E4A13A-0F04-418E-8B31-BE5C603D74DB}.Debug|x64.ActiveCfg = Debug|x64
+		{67E4A13A-0F04-418E-8B31-BE5C603D74DB}.Debug|x64.Build.0 = Debug|x64
+		{67E4A13A-0F04-418E-8B31-BE5C603D74DB}.Release|Any CPU.ActiveCfg = Release|x64
+		{67E4A13A-0F04-418E-8B31-BE5C603D74DB}.Release|Any CPU.Build.0 = Release|x64
+		{67E4A13A-0F04-418E-8B31-BE5C603D74DB}.Release|x64.ActiveCfg = Release|x64
+		{67E4A13A-0F04-418E-8B31-BE5C603D74DB}.Release|x64.Build.0 = Release|x64
+		{B05295C5-F584-4E3F-9A98-040D89562CA4}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{B05295C5-F584-4E3F-9A98-040D89562CA4}.Debug|Any CPU.Build.0 = Debug|x64
+		{B05295C5-F584-4E3F-9A98-040D89562CA4}.Debug|x64.ActiveCfg = Debug|x64
+		{B05295C5-F584-4E3F-9A98-040D89562CA4}.Debug|x64.Build.0 = Debug|x64
+		{B05295C5-F584-4E3F-9A98-040D89562CA4}.Release|Any CPU.ActiveCfg = Release|x64
+		{B05295C5-F584-4E3F-9A98-040D89562CA4}.Release|Any CPU.Build.0 = Release|x64
+		{B05295C5-F584-4E3F-9A98-040D89562CA4}.Release|x64.ActiveCfg = Release|x64
+		{B05295C5-F584-4E3F-9A98-040D89562CA4}.Release|x64.Build.0 = Release|x64
+		{641DBF35-6B35-415B-964C-B8A1FA54646B}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{641DBF35-6B35-415B-964C-B8A1FA54646B}.Debug|Any CPU.Build.0 = Debug|x64
+		{641DBF35-6B35-415B-964C-B8A1FA54646B}.Debug|x64.ActiveCfg = Debug|x64
+		{641DBF35-6B35-415B-964C-B8A1FA54646B}.Debug|x64.Build.0 = Debug|x64
+		{641DBF35-6B35-415B-964C-B8A1FA54646B}.Release|Any CPU.ActiveCfg = Release|x64
+		{641DBF35-6B35-415B-964C-B8A1FA54646B}.Release|Any CPU.Build.0 = Release|x64
+		{641DBF35-6B35-415B-964C-B8A1FA54646B}.Release|x64.ActiveCfg = Release|x64
+		{641DBF35-6B35-415B-964C-B8A1FA54646B}.Release|x64.Build.0 = Release|x64
+		{A99B2237-DA53-46F3-9D19-C57A473B39EB}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{A99B2237-DA53-46F3-9D19-C57A473B39EB}.Debug|Any CPU.Build.0 = Debug|x64
+		{A99B2237-DA53-46F3-9D19-C57A473B39EB}.Debug|x64.ActiveCfg = Debug|x64
+		{A99B2237-DA53-46F3-9D19-C57A473B39EB}.Debug|x64.Build.0 = Debug|x64
+		{A99B2237-DA53-46F3-9D19-C57A473B39EB}.Release|Any CPU.ActiveCfg = Release|x64
+		{A99B2237-DA53-46F3-9D19-C57A473B39EB}.Release|Any CPU.Build.0 = Release|x64
+		{A99B2237-DA53-46F3-9D19-C57A473B39EB}.Release|x64.ActiveCfg = Release|x64
+		{A99B2237-DA53-46F3-9D19-C57A473B39EB}.Release|x64.Build.0 = Release|x64
+		{C7B1EF7A-1C79-4336-AABC-1F5F6C47BC07}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{C7B1EF7A-1C79-4336-AABC-1F5F6C47BC07}.Debug|Any CPU.Build.0 = Debug|x64
+		{C7B1EF7A-1C79-4336-AABC-1F5F6C47BC07}.Debug|x64.ActiveCfg = Debug|x64
+		{C7B1EF7A-1C79-4336-AABC-1F5F6C47BC07}.Debug|x64.Build.0 = Debug|x64
+		{C7B1EF7A-1C79-4336-AABC-1F5F6C47BC07}.Release|Any CPU.ActiveCfg = Release|x64
+		{C7B1EF7A-1C79-4336-AABC-1F5F6C47BC07}.Release|Any CPU.Build.0 = Release|x64
+		{C7B1EF7A-1C79-4336-AABC-1F5F6C47BC07}.Release|x64.ActiveCfg = Release|x64
+		{C7B1EF7A-1C79-4336-AABC-1F5F6C47BC07}.Release|x64.Build.0 = Release|x64
+		{A0441A1B-9727-4B8D-AA34-98AB8E51C060}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{A0441A1B-9727-4B8D-AA34-98AB8E51C060}.Debug|Any CPU.Build.0 = Debug|x64
+		{A0441A1B-9727-4B8D-AA34-98AB8E51C060}.Debug|x64.ActiveCfg = Debug|x64
+		{A0441A1B-9727-4B8D-AA34-98AB8E51C060}.Debug|x64.Build.0 = Debug|x64
+		{A0441A1B-9727-4B8D-AA34-98AB8E51C060}.Release|Any CPU.ActiveCfg = Release|x64
+		{A0441A1B-9727-4B8D-AA34-98AB8E51C060}.Release|Any CPU.Build.0 = Release|x64
+		{A0441A1B-9727-4B8D-AA34-98AB8E51C060}.Release|x64.ActiveCfg = Release|x64
+		{A0441A1B-9727-4B8D-AA34-98AB8E51C060}.Release|x64.Build.0 = Release|x64
+		{A6FA6C62-B9AE-496A-B7B2-3085C2F8C550}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A6FA6C62-B9AE-496A-B7B2-3085C2F8C550}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A6FA6C62-B9AE-496A-B7B2-3085C2F8C550}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{A6FA6C62-B9AE-496A-B7B2-3085C2F8C550}.Debug|x64.Build.0 = Debug|Any CPU
+		{A6FA6C62-B9AE-496A-B7B2-3085C2F8C550}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A6FA6C62-B9AE-496A-B7B2-3085C2F8C550}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A6FA6C62-B9AE-496A-B7B2-3085C2F8C550}.Release|x64.ActiveCfg = Release|Any CPU
+		{A6FA6C62-B9AE-496A-B7B2-3085C2F8C550}.Release|x64.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {545B3CBC-9716-413E-9EE4-C3223D0F70C0}
+	EndGlobalSection
+EndGlobal

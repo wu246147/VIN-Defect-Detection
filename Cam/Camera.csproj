@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{3C85E51B-FD91-43A7-A247-C91D36A32981}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>Camera</RootNamespace>
+    <AssemblyName>Camera</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <TargetFrameworkProfile />
+  </PropertyGroup>
+  <PropertyGroup>
+    <StartupObject />
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">
+    <DebugSymbols>true</DebugSymbols>
+    <OutputPath>..\输出文件\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <DebugType>full</DebugType>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>7.3</LangVersion>
+    <ErrorReport>prompt</ErrorReport>
+    <Prefer32Bit>false</Prefer32Bit>
+    <GenerateSerializationAssemblies>On</GenerateSerializationAssemblies>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'">
+    <OutputPath>..\输出文件\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>7.3</LangVersion>
+    <ErrorReport>prompt</ErrorReport>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="halcondotnet">
+      <HintPath>D:\HALCON-12.0\bin\dotnet35\halcondotnet.dll</HintPath>
+    </Reference>
+    <Reference Include="Kitware.mummy.Runtime, Version=1.0.2.599, Culture=neutral, PublicKeyToken=995c7fb9db2c1b44, processorArchitecture=AMD64">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\输出文件\Kitware.mummy.Runtime.dll</HintPath>
+    </Reference>
+    <Reference Include="Kitware.VTK, Version=5.8.0.607, Culture=neutral, PublicKeyToken=995c7fb9db2c1b44, processorArchitecture=AMD64">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\输出文件\Kitware.VTK.dll</HintPath>
+    </Reference>
+    <Reference Include="Mv3dLpNet">
+      <HintPath>HIKROBOT\Mv3dLpNet.dll</HintPath>
+    </Reference>
+    <Reference Include="SampleApiDllCSharpWrapper, Version=1.0.8375.34444, Culture=neutral, processorArchitecture=AMD64">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>D:\SICK_GCN\Ranger3Studio\SICK_GENICAM_SDK_FOLDER\SICK\dll\Release\SampleApiDllCSharpWrapper.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Windows.Forms.DataVisualization" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Deployment" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="ComCamFun.cs" />
+    <Compile Include="Form3DShow.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Form3DShow.Designer.cs">
+      <DependentUpon>Form3DShow.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FrmGetName.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FrmGetName.Designer.cs">
+      <DependentUpon>FrmGetName.cs</DependentUpon>
+    </Compile>
+    <Compile Include="HIKROBOT\Hik.cs" />
+    <Compile Include="HIKROBOT\HikCam.cs" />
+    <Compile Include="HIKROBOT\HikEnum.cs" />
+    <Compile Include="HIKROBOT\HikFormCamSet.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="HIKROBOT\HikFormCamSet.Designer.cs">
+      <DependentUpon>HikFormCamSet.cs</DependentUpon>
+    </Compile>
+    <Compile Include="HIKROBOT\HikParam.cs" />
+    <Compile Include="KEYENCE\LJX8.cs" />
+    <Compile Include="KEYENCE\LJX8Cam.cs" />
+    <Compile Include="KEYENCE\LJX8Enum.cs" />
+    <Compile Include="KEYENCE\LJX8Param.cs" />
+    <Compile Include="KEYENCE\NativeMethods.cs" />
+    <Compile Include="KEYENCE\LJX8FormCamSet.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="KEYENCE\LJX8FormCamSet.Designer.cs">
+      <DependentUpon>LJX8FormCamSet.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Form3DShowParam.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Form3DShowParam.Designer.cs">
+      <DependentUpon>Form3DShowParam.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FormCalibration.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FormCalibration.Designer.cs">
+      <DependentUpon>FormCalibration.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FormEraserParam.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FormEraserParam.Designer.cs">
+      <DependentUpon>FormEraserParam.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ICam.cs" />
+    <Compile Include="Int32Image.cs" />
+    <Compile Include="PinnedObject.cs" />
+    <Compile Include="SICK\Sick.cs" />
+    <Compile Include="SICK\SickCam.cs" />
+    <Compile Include="SICK\SickEnum.cs" />
+    <Compile Include="SICK\SickFormCamSet.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="SICK\SickFormCamSet.Designer.cs">
+      <DependentUpon>SickFormCamSet.cs</DependentUpon>
+    </Compile>
+    <Compile Include="SICK\SickParam.cs" />
+    <Compile Include="SSZN\SR7FormHeight.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="SSZN\SR7FormHeight.Designer.cs">
+      <DependentUpon>SR7FormHeight.cs</DependentUpon>
+    </Compile>
+    <Compile Include="SSZN\SR7Param.cs" />
+    <Compile Include="SSZN\SR7Enum.cs" />
+    <Compile Include="SSZN\SR7LinkFunc.cs" />
+    <Compile Include="SSZN\SR7Cam.cs" />
+    <Compile Include="SSZN\SR7FormCamSet.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="SSZN\SR7FormCamSet.Designer.cs">
+      <DependentUpon>SR7FormCamSet.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Program.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <EmbeddedResource Include="Form3DShow.resx">
+      <DependentUpon>Form3DShow.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Form3DShowParam.resx">
+      <DependentUpon>Form3DShowParam.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="FormCalibration.resx">
+      <DependentUpon>FormCalibration.cs</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="FrmGetName.resx">
+      <DependentUpon>FrmGetName.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="HIKROBOT\HikFormCamSet.resx">
+      <DependentUpon>HikFormCamSet.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="KEYENCE\LJX8FormCamSet.resx">
+      <DependentUpon>LJX8FormCamSet.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="SICK\SickFormCamSet.resx">
+      <DependentUpon>SickFormCamSet.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="SSZN\SR7FormCamSet.resx">
+      <DependentUpon>SR7FormCamSet.cs</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="FormEraserParam.resx">
+      <DependentUpon>FormEraserParam.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <Compile Include="Properties\Resources.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Resources.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+    </Compile>
+    <EmbeddedResource Include="SSZN\SR7FormHeight.resx">
+      <DependentUpon>SR7FormHeight.cs</DependentUpon>
+    </EmbeddedResource>
+    <None Include="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
+    <Compile Include="Properties\Settings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Common\CommonClass.csproj">
+      <Project>{b05295c5-f584-4e3f-9a98-040d89562ca4}</Project>
+      <Name>CommonClass</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\ZipClass\ZipClass.csproj">
+      <Project>{c7b1ef7a-1c79-4336-aabc-1f5f6c47bc07}</Project>
+      <Name>ZipClass</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup />
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>
