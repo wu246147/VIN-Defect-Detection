@@ -20,6 +20,7 @@ namespace Camera
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(LmiFormCamSet));
             this.layout = new System.Windows.Forms.TableLayoutPanel();
             this.profileBar = new System.Windows.Forms.FlowLayoutPanel();
             this.labelProfile = new System.Windows.Forms.Label();
@@ -911,6 +912,9 @@ namespace Camera
             this.groupRoi.Controls.Add(this.labelRoiHeight);
             this.groupRoi.Controls.Add(this.roiHeight);
             this.groupRoi.Controls.Add(this.roiHelp);
+            this.groupRoi.Controls.Add(this.labelHeightCenter);
+            this.groupRoi.Controls.Add(this.heightCenter);
+            this.groupRoi.Controls.Add(this.autoHeightCenter);
             this.groupRoi.Dock = System.Windows.Forms.DockStyle.Fill;
             this.groupRoi.Location = new System.Drawing.Point(827, 3);
             this.groupRoi.Name = "groupRoi";
@@ -1151,38 +1155,52 @@ namespace Camera
             this.roiHelp.Size = new System.Drawing.Size(380, 20);
             this.roiHelp.TabIndex = 13;
             this.roiHelp.Text = "A/B 共用零位；修改后请重新标定并保存。";
-            //
+            // 
             // labelHeightCenter
-            //
+            // 
             this.labelHeightCenter.Location = new System.Drawing.Point(10, 210);
             this.labelHeightCenter.Name = "labelHeightCenter";
             this.labelHeightCenter.Size = new System.Drawing.Size(170, 20);
+            this.labelHeightCenter.TabIndex = 14;
             this.labelHeightCenter.Text = "高度零位 (mm)：";
-            //
+            // 
             // heightCenter
-            //
-            this.heightCenter.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right));
+            // 
+            this.heightCenter.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.heightCenter.DecimalPlaces = 5;
-            this.heightCenter.Increment = 0.001m;
+            this.heightCenter.Increment = new decimal(new int[] {
+            1,
+            0,
+            0,
+            196608});
             this.heightCenter.Location = new System.Drawing.Point(182, 206);
-            this.heightCenter.Minimum = -21474.83647m;
-            this.heightCenter.Maximum = 21474.83647m;
+            this.heightCenter.Maximum = new decimal(new int[] {
+            2147483647,
+            0,
+            0,
+            327680});
+            this.heightCenter.Minimum = new decimal(new int[] {
+            2147483647,
+            0,
+            0,
+            -2147155968});
             this.heightCenter.Name = "heightCenter";
             this.heightCenter.Size = new System.Drawing.Size(207, 23);
+            this.heightCenter.TabIndex = 15;
+            this.toolTip.SetToolTip(this.heightCenter, "固定高度零位只平移 LMI 高度，不修改深度视野、深度刻度或旧算法。A/B 共用同一零位。");
             this.heightCenter.ValueChanged += new System.EventHandler(this.Changed);
-            //
+            // 
             // autoHeightCenter
-            //
+            // 
             this.autoHeightCenter.AutoSize = true;
             this.autoHeightCenter.Location = new System.Drawing.Point(10, 235);
             this.autoHeightCenter.Name = "autoHeightCenter";
+            this.autoHeightCenter.Size = new System.Drawing.Size(207, 21);
+            this.autoHeightCenter.TabIndex = 16;
             this.autoHeightCenter.Text = "下次采集确定高度零位（仅一次）";
-            this.autoHeightCenter.CheckedChanged += new System.EventHandler(this.Changed);
-            this.groupRoi.Controls.Add(this.labelHeightCenter);
-            this.groupRoi.Controls.Add(this.heightCenter);
-            this.groupRoi.Controls.Add(this.autoHeightCenter);
-            this.toolTip.SetToolTip(this.heightCenter, "固定高度零位只平移 LMI 高度，不修改深度视野、深度刻度或旧算法。A/B 共用同一零位。");
             this.toolTip.SetToolTip(this.autoHeightCenter, "仅下一次有效采集确定一次，随后关闭；确定后请保存参数。不会逐帧自动归零。");
+            this.autoHeightCenter.CheckedChanged += new System.EventHandler(this.Changed);
             // 
             // actions
             // 
@@ -1268,9 +1286,9 @@ namespace Camera
             this.buttonSaveImage.Size = new System.Drawing.Size(110, 30);
             this.buttonSaveImage.TabIndex = 6;
             this.buttonSaveImage.Text = "保存当前图像";
+            this.toolTip.SetToolTip(this.buttonSaveImage, "默认保存检测用 16 位单通道高度图，与当前预览模式无关。当前显示图可单独导出用于预览。");
             this.buttonSaveImage.UseVisualStyleBackColor = true;
             this.buttonSaveImage.Click += new System.EventHandler(this.SaveImageClick);
-            this.toolTip.SetToolTip(this.buttonSaveImage, "默认保存检测用 16 位单通道高度图，与当前预览模式无关。当前显示图可单独导出用于预览。");
             // 
             // buttonShow3D
             // 
@@ -1420,6 +1438,7 @@ namespace Camera
             this.ClientSize = new System.Drawing.Size(1260, 830);
             this.Controls.Add(this.layout);
             this.Font = new System.Drawing.Font("Microsoft YaHei UI", 9F);
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.MinimumSize = new System.Drawing.Size(1120, 780);
             this.Name = "LmiFormCamSet";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;

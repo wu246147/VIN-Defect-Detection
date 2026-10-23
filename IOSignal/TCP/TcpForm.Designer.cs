@@ -28,6 +28,7 @@ namespace IOSignal
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(TcpForm));
             this.radioButton2 = new System.Windows.Forms.RadioButton();
             this.radioButton1 = new System.Windows.Forms.RadioButton();
             this.buttonClear = new System.Windows.Forms.Button();
@@ -210,6 +211,7 @@ namespace IOSignal
             this.Controls.Add(this.label1);
             this.Controls.Add(this.comboBoxIP);
             this.Controls.Add(this.groupBox1);
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Name = "TcpForm";
             this.Text = "Form1";
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.TcpForm_FormClosing);
