@@ -30,8 +30,6 @@ namespace IOSignal
         {
             this.radioButton2 = new System.Windows.Forms.RadioButton();
             this.radioButton1 = new System.Windows.Forms.RadioButton();
-            this.labelOutName = new System.Windows.Forms.Label();
-            this.labelInName = new System.Windows.Forms.Label();
             this.buttonClear = new System.Windows.Forms.Button();
             this.buttonSend = new System.Windows.Forms.Button();
             this.textBoxSend = new System.Windows.Forms.TextBox();
@@ -43,6 +41,8 @@ namespace IOSignal
             this.groupBox1 = new System.Windows.Forms.GroupBox();
             this.button_TcpOpen = new System.Windows.Forms.Button();
             this.button_TcpClose = new System.Windows.Forms.Button();
+            this.label3 = new System.Windows.Forms.Label();
+            this.label4 = new System.Windows.Forms.Label();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDownCom)).BeginInit();
             this.groupBox1.SuspendLayout();
             this.SuspendLayout();
@@ -69,28 +69,6 @@ namespace IOSignal
             this.radioButton1.Text = "服务器";
             this.radioButton1.UseVisualStyleBackColor = true;
             // 
-            // labelOutName
-            // 
-            this.labelOutName.AutoSize = true;
-            this.labelOutName.BackColor = System.Drawing.Color.Transparent;
-            this.labelOutName.Location = new System.Drawing.Point(192, 113);
-            this.labelOutName.Name = "labelOutName";
-            this.labelOutName.Size = new System.Drawing.Size(65, 12);
-            this.labelOutName.TabIndex = 18;
-            this.labelOutName.Text = "信号名称：";
-            this.labelOutName.Visible = false;
-            // 
-            // labelInName
-            // 
-            this.labelInName.AutoSize = true;
-            this.labelInName.BackColor = System.Drawing.Color.Transparent;
-            this.labelInName.Location = new System.Drawing.Point(27, 113);
-            this.labelInName.Name = "labelInName";
-            this.labelInName.Size = new System.Drawing.Size(65, 12);
-            this.labelInName.TabIndex = 19;
-            this.labelInName.Text = "信号名称：";
-            this.labelInName.Visible = false;
-            // 
             // buttonClear
             // 
             this.buttonClear.Location = new System.Drawing.Point(589, 417);
@@ -109,26 +87,27 @@ namespace IOSignal
             this.buttonSend.TabIndex = 17;
             this.buttonSend.Text = "发送";
             this.buttonSend.UseVisualStyleBackColor = true;
+            this.buttonSend.Click += new System.EventHandler(this.buttonSend_Click);
             // 
             // textBoxSend
             // 
-            this.textBoxSend.Location = new System.Drawing.Point(385, 248);
+            this.textBoxSend.Location = new System.Drawing.Point(219, 343);
             this.textBoxSend.Multiline = true;
             this.textBoxSend.Name = "textBoxSend";
-            this.textBoxSend.Size = new System.Drawing.Size(367, 163);
+            this.textBoxSend.Size = new System.Drawing.Size(533, 68);
             this.textBoxSend.TabIndex = 14;
             // 
             // textBoxLog
             // 
-            this.textBoxLog.Location = new System.Drawing.Point(385, 79);
+            this.textBoxLog.Location = new System.Drawing.Point(219, 42);
             this.textBoxLog.Multiline = true;
             this.textBoxLog.Name = "textBoxLog";
-            this.textBoxLog.Size = new System.Drawing.Size(367, 163);
+            this.textBoxLog.Size = new System.Drawing.Size(533, 255);
             this.textBoxLog.TabIndex = 15;
             // 
             // numericUpDownCom
             // 
-            this.numericUpDownCom.Location = new System.Drawing.Point(453, 43);
+            this.numericUpDownCom.Location = new System.Drawing.Point(72, 138);
             this.numericUpDownCom.Maximum = new decimal(new int[] {
             99999999,
             0,
@@ -141,7 +120,7 @@ namespace IOSignal
             // label2
             // 
             this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(412, 46);
+            this.label2.Location = new System.Drawing.Point(31, 141);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(35, 12);
             this.label2.TabIndex = 11;
@@ -150,7 +129,7 @@ namespace IOSignal
             // label1
             // 
             this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(244, 46);
+            this.label1.Location = new System.Drawing.Point(31, 102);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(29, 12);
             this.label1.TabIndex = 12;
@@ -159,7 +138,7 @@ namespace IOSignal
             // comboBoxIP
             // 
             this.comboBoxIP.FormattingEnabled = true;
-            this.comboBoxIP.Location = new System.Drawing.Point(279, 42);
+            this.comboBoxIP.Location = new System.Drawing.Point(66, 98);
             this.comboBoxIP.Name = "comboBoxIP";
             this.comboBoxIP.Size = new System.Drawing.Size(121, 20);
             this.comboBoxIP.TabIndex = 10;
@@ -177,7 +156,7 @@ namespace IOSignal
             // 
             // button_TcpOpen
             // 
-            this.button_TcpOpen.Location = new System.Drawing.Point(546, 43);
+            this.button_TcpOpen.Location = new System.Drawing.Point(12, 209);
             this.button_TcpOpen.Name = "button_TcpOpen";
             this.button_TcpOpen.Size = new System.Drawing.Size(75, 23);
             this.button_TcpOpen.TabIndex = 20;
@@ -187,13 +166,31 @@ namespace IOSignal
             // 
             // button_TcpClose
             // 
-            this.button_TcpClose.Location = new System.Drawing.Point(627, 43);
+            this.button_TcpClose.Location = new System.Drawing.Point(93, 209);
             this.button_TcpClose.Name = "button_TcpClose";
             this.button_TcpClose.Size = new System.Drawing.Size(75, 23);
             this.button_TcpClose.TabIndex = 20;
             this.button_TcpClose.Text = "断开";
             this.button_TcpClose.UseVisualStyleBackColor = true;
             this.button_TcpClose.Click += new System.EventHandler(this.button_TcpClose_Click);
+            // 
+            // label3
+            // 
+            this.label3.AutoSize = true;
+            this.label3.Location = new System.Drawing.Point(217, 12);
+            this.label3.Name = "label3";
+            this.label3.Size = new System.Drawing.Size(35, 12);
+            this.label3.TabIndex = 12;
+            this.label3.Text = "info:";
+            // 
+            // label4
+            // 
+            this.label4.AutoSize = true;
+            this.label4.Location = new System.Drawing.Point(217, 310);
+            this.label4.Name = "label4";
+            this.label4.Size = new System.Drawing.Size(35, 12);
+            this.label4.TabIndex = 12;
+            this.label4.Text = "send:";
             // 
             // TcpForm
             // 
@@ -202,14 +199,14 @@ namespace IOSignal
             this.ClientSize = new System.Drawing.Size(763, 450);
             this.Controls.Add(this.button_TcpClose);
             this.Controls.Add(this.button_TcpOpen);
-            this.Controls.Add(this.labelOutName);
-            this.Controls.Add(this.labelInName);
             this.Controls.Add(this.buttonClear);
             this.Controls.Add(this.buttonSend);
             this.Controls.Add(this.textBoxSend);
             this.Controls.Add(this.textBoxLog);
             this.Controls.Add(this.numericUpDownCom);
             this.Controls.Add(this.label2);
+            this.Controls.Add(this.label4);
+            this.Controls.Add(this.label3);
             this.Controls.Add(this.label1);
             this.Controls.Add(this.comboBoxIP);
             this.Controls.Add(this.groupBox1);
@@ -229,8 +226,6 @@ namespace IOSignal
 
         private System.Windows.Forms.RadioButton radioButton2;
         private System.Windows.Forms.RadioButton radioButton1;
-        private System.Windows.Forms.Label labelOutName;
-        private System.Windows.Forms.Label labelInName;
         private System.Windows.Forms.Button buttonClear;
         private System.Windows.Forms.Button buttonSend;
         private System.Windows.Forms.TextBox textBoxSend;
@@ -242,6 +237,8 @@ namespace IOSignal
         private System.Windows.Forms.GroupBox groupBox1;
         private System.Windows.Forms.Button button_TcpOpen;
         private System.Windows.Forms.Button button_TcpClose;
+        private System.Windows.Forms.Label label3;
+        private System.Windows.Forms.Label label4;
     }
 }
 

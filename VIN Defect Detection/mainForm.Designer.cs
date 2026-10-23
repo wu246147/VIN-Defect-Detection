@@ -126,6 +126,7 @@ namespace VIN_Defect_Detection
             this.timer1min = new System.Windows.Forms.Timer(this.components);
             this.tableLayoutPanel1 = new System.Windows.Forms.TableLayoutPanel();
             this.tableLayoutPanel8 = new System.Windows.Forms.TableLayoutPanel();
+            this.EngravingMachineToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.menuStripsMain.SuspendLayout();
             this.groupBox5.SuspendLayout();
             this.tableLayoutPanel3.SuspendLayout();
@@ -208,35 +209,36 @@ namespace VIN_Defect_Detection
             // Cam3DToolStripMenuItem
             // 
             this.Cam3DToolStripMenuItem.Name = "Cam3DToolStripMenuItem";
-            this.Cam3DToolStripMenuItem.Size = new System.Drawing.Size(124, 22);
+            this.Cam3DToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
             this.Cam3DToolStripMenuItem.Text = "相机设置";
             this.Cam3DToolStripMenuItem.Click += new System.EventHandler(this.Cam3DToolStripMenuItem_Click);
             // 
             // CalibrationToolStripMenuItem
             // 
             this.CalibrationToolStripMenuItem.Name = "CalibrationToolStripMenuItem";
-            this.CalibrationToolStripMenuItem.Size = new System.Drawing.Size(124, 22);
+            this.CalibrationToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
             this.CalibrationToolStripMenuItem.Text = "标定设置";
             this.CalibrationToolStripMenuItem.Click += new System.EventHandler(this.CalibrationToolStripMenuItem_Click);
             // 
             // CarSetToolStripMenuItem
             // 
             this.CarSetToolStripMenuItem.Name = "CarSetToolStripMenuItem";
-            this.CarSetToolStripMenuItem.Size = new System.Drawing.Size(124, 22);
+            this.CarSetToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
             this.CarSetToolStripMenuItem.Text = "产品设置";
             this.CarSetToolStripMenuItem.Click += new System.EventHandler(this.CarSetToolStripMenuItem_Click);
             // 
             // VisionModelToolStripMenuItem
             // 
             this.VisionModelToolStripMenuItem.Name = "VisionModelToolStripMenuItem";
-            this.VisionModelToolStripMenuItem.Size = new System.Drawing.Size(124, 22);
+            this.VisionModelToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
             this.VisionModelToolStripMenuItem.Text = "模板设置";
             this.VisionModelToolStripMenuItem.Click += new System.EventHandler(this.VisionModelToolStripMenuItem_Click);
             // 
             // SignalToolStripMenuItem
             // 
             this.SignalToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.OpcToolStripMenuItem});
+            this.OpcToolStripMenuItem,
+            this.EngravingMachineToolStripMenuItem});
             this.SignalToolStripMenuItem.Name = "SignalToolStripMenuItem";
             this.SignalToolStripMenuItem.Size = new System.Drawing.Size(68, 21);
             this.SignalToolStripMenuItem.Text = "信号设置";
@@ -244,7 +246,7 @@ namespace VIN_Defect_Detection
             // OpcToolStripMenuItem
             // 
             this.OpcToolStripMenuItem.Name = "OpcToolStripMenuItem";
-            this.OpcToolStripMenuItem.Size = new System.Drawing.Size(136, 22);
+            this.OpcToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
             this.OpcToolStripMenuItem.Text = "上位机设置";
             this.OpcToolStripMenuItem.Click += new System.EventHandler(this.OpcToolStripMenuItem_Click);
             // 
@@ -1347,6 +1349,13 @@ namespace VIN_Defect_Detection
             this.tableLayoutPanel8.Size = new System.Drawing.Size(983, 25);
             this.tableLayoutPanel8.TabIndex = 48;
             // 
+            // EngravingMachineToolStripMenuItem
+            // 
+            this.EngravingMachineToolStripMenuItem.Name = "EngravingMachineToolStripMenuItem";
+            this.EngravingMachineToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.EngravingMachineToolStripMenuItem.Text = "打刻机设置";
+            this.EngravingMachineToolStripMenuItem.Click += new System.EventHandler(this.EngravingMachineToolStripMenuItem_Click);
+            // 
             // mainForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
@@ -1361,7 +1370,7 @@ namespace VIN_Defect_Detection
             this.MinimumSize = new System.Drawing.Size(1017, 726);
             this.Name = "mainForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "3D字符视觉检测系统(v2.6.14)";
+            this.Text = "3D字符视觉检测系统(v2.7.1)";
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.mainForm_FormClosing);
             this.Load += new System.EventHandler(this.mainForm_Load);
             this.Paint += new System.Windows.Forms.PaintEventHandler(this.mainForm_Paint);
@@ -1489,6 +1498,7 @@ namespace VIN_Defect_Detection
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanel8;
         private System.Windows.Forms.DataGridViewTextBoxColumn Column1;
         private System.Windows.Forms.DataGridViewTextBoxColumn Column2;
+        private System.Windows.Forms.ToolStripMenuItem EngravingMachineToolStripMenuItem;
     }
 }
 

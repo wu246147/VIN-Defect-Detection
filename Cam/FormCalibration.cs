@@ -20,6 +20,7 @@ namespace Camera
     public partial class FormCalibration : Form
     {
         ICam _cam;
+        readonly bool loadParameters;
         readonly HWindow HalconWindow_A;
         readonly HWindow HalconWindow_B;
         readonly HWindow HalconWindow;
@@ -27,9 +28,10 @@ namespace Camera
         Int32Image imageB;
         Int32Image image;
         bool isAlter = false;
-        public FormCalibration(ICam cam)
+        public FormCalibration(ICam cam, bool loadParameters = true)
         {
             this._cam = cam;
+            this.loadParameters = loadParameters;
             InitializeComponent();
             HOperatorSet.SetWindowAttr("background_color", "black");
             HalconWindow_A = hWindowControl_A.HalconWindow;
@@ -39,7 +41,7 @@ namespace Camera
 
         private void FormCalibration_Load(object sender, EventArgs e)
         {
-            _cam.Load();
+            if (loadParameters) _cam.Load();
             comboBoxParamName.Items.AddRange(_cam.GetParamNames());
             comboBoxParamName.Text = _cam.ParamName;
         }

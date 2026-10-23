@@ -38,6 +38,14 @@
     <Prefer32Bit>false</Prefer32Bit>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="GoSdkNet">
+      <HintPath>LMI\Sdk\GoSdkNet.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="kApiNet">
+      <HintPath>LMI\Sdk\kApiNet.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
     <Reference Include="halcondotnet">
       <HintPath>D:\HALCON-12.0\bin\dotnet35\halcondotnet.dll</HintPath>
     </Reference>
@@ -122,6 +130,16 @@
       <DependentUpon>FormEraserParam.cs</DependentUpon>
     </Compile>
     <Compile Include="ICam.cs" />
+    <Compile Include="LMI\LmiParam.cs" />
+    <Compile Include="LMI\LmiFrame.cs" />
+    <Compile Include="LMI\LmiDevice.cs" />
+    <Compile Include="LMI\LmiCam.cs" />
+    <Compile Include="LMI\LmiFormCamSet.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="LMI\LmiFormCamSet.Designer.cs">
+      <DependentUpon>LmiFormCamSet.cs</DependentUpon>
+    </Compile>
     <Compile Include="Int32Image.cs" />
     <Compile Include="PinnedObject.cs" />
     <Compile Include="SICK\Sick.cs" />
@@ -154,6 +172,9 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="Form3DShow.resx">
       <DependentUpon>Form3DShow.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="LMI\LmiFormCamSet.resx">
+      <DependentUpon>LmiFormCamSet.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Form3DShowParam.resx">
       <DependentUpon>Form3DShowParam.cs</DependentUpon>
@@ -217,7 +238,21 @@
       <Name>ZipClass</Name>
     </ProjectReference>
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <Content Include="LMI\Sdk\GoSdk.dll">
+      <Link>GoSdk.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="LMI\Sdk\kApi.dll">
+      <Link>kApi.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <None Include="LMI\README.md" />
+    <Content Include="LMI\Sdk\LICENSE.txt">
+      <Link>LmiSdk.LICENSE.txt</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.

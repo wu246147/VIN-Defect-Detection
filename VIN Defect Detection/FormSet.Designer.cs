@@ -31,6 +31,7 @@ namespace VIN_Defect_Detection
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormSet));
             this.groupBox1 = new System.Windows.Forms.GroupBox();
             this.radioButton_HIK = new System.Windows.Forms.RadioButton();
+            this.radioButton_LMI = new System.Windows.Forms.RadioButton();
             this.radioButton_SICK = new System.Windows.Forms.RadioButton();
             this.radioButton_KEYENCE = new System.Windows.Forms.RadioButton();
             this.radioButton_RAIVAS = new System.Windows.Forms.RadioButton();
@@ -72,6 +73,7 @@ namespace VIN_Defect_Detection
             | System.Windows.Forms.AnchorStyles.Right)));
             this.groupBox1.BackColor = System.Drawing.Color.Transparent;
             this.groupBox1.Controls.Add(this.radioButton_HIK);
+            this.groupBox1.Controls.Add(this.radioButton_LMI);
             this.groupBox1.Controls.Add(this.radioButton_SICK);
             this.groupBox1.Controls.Add(this.radioButton_KEYENCE);
             this.groupBox1.Controls.Add(this.radioButton_RAIVAS);
@@ -92,6 +94,17 @@ namespace VIN_Defect_Detection
             this.radioButton_HIK.TabStop = true;
             this.radioButton_HIK.Text = "HIK(海康)";
             this.radioButton_HIK.UseVisualStyleBackColor = true;
+            //
+            // radioButton_LMI
+            //
+            this.radioButton_LMI.AutoSize = true;
+            this.radioButton_LMI.Location = new System.Drawing.Point(13, 49);
+            this.radioButton_LMI.Name = "radioButton_LMI";
+            this.radioButton_LMI.Size = new System.Drawing.Size(125, 16);
+            this.radioButton_LMI.TabIndex = 1;
+            this.radioButton_LMI.TabStop = true;
+            this.radioButton_LMI.Text = "LMI (Gocator)";
+            this.radioButton_LMI.UseVisualStyleBackColor = true;
             // 
             // radioButton_SICK
             // 
@@ -475,6 +488,7 @@ namespace VIN_Defect_Detection
         private System.Windows.Forms.TextBox textBoxVIN前缀;
         private System.Windows.Forms.CheckBox checkBox_LDP;
         private System.Windows.Forms.RadioButton radioButton_HIK;
+        private System.Windows.Forms.RadioButton radioButton_LMI;
         private System.Windows.Forms.RadioButton radioButton_MelsecPlc;
         private System.Windows.Forms.NumericUpDown numericUpDownVIN长度;
         private System.Windows.Forms.Label label1;

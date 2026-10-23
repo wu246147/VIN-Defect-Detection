@@ -30,6 +30,9 @@ namespace VIN_Defect_Detection
         readonly bool ON = true;
         readonly bool OFF = false;
         readonly HWindow HalconWindow = null;
+
+        Tcp2 tcp = new Tcp2();
+
         ISignal io = null;
         ICam cam => vis.cam;
         readonly Vision vis = new Vision();
@@ -390,6 +393,10 @@ namespace VIN_Defect_Detection
                 else if (camName == "HIK")
                 {
                     vis.cam = new HikCam();
+                }
+                else if (camName == "LMI")
+                {
+                    vis.cam = new LmiCam();
                 }
                 else
                 {
@@ -801,15 +808,15 @@ namespace VIN_Defect_Detection
                 b = false;
                 if (mainThread != null && mainThread.IsAlive && io.IsOpen)
                 {
-                    if (io.Read(DO.Alive, out bool val))
+                    if (Read(DO.Alive, out bool val))
                     {
                         if (val == ON)
                         {
-                            io.Write(DO.Alive, OFF);
+                            Write(DO.Alive, OFF);
                         }
                         else if (val == OFF)
                         {
-                            io.Write(DO.Alive, ON);
+                            Write(DO.Alive, ON);
                         }
                     }
                 }
@@ -858,6 +865,15 @@ namespace VIN_Defect_Detection
                     ShowMessage("数据库参数加载失败！", Color.Red);
                     ready = false;
                 }
+                if (stop) return;
+                if (tcp.Load())
+                    ShowMessage("打刻机通信接口参数加载成功！");
+                else
+                {
+                    ShowMessage("打刻机通信接口参数加载失败:" + io.ErrMsg, Color.Red);
+                    ready = false;
+                }
+
                 if (stop) return;
                 if (io != null)
                 {
@@ -936,6 +952,16 @@ namespace VIN_Defect_Detection
                     }
                 }
                 if (stop) return;
+                if (tcp.Open())
+                {
+                    ShowMessage("打刻机通信接口连接成功！");
+                    if (stop) return;
+                }
+                else
+                {
+                    ShowMessage("打刻机通信接口连接失败:" + tcp.ErrMsg, Color.Red);
+                    ready = false;
+                }
                 if (io.Open())
                 {
                     ShowMessage("通信接口连接成功！");
@@ -1081,6 +1107,21 @@ namespace VIN_Defect_Detection
                         lblSysStatus.BackColor = Color.Yellow;
                     }));
 
+
+                    ShowMessage("等待打刻机连接");
+                    while (true)
+                    {
+                        if (stop) return;
+                        bool val;
+                        if (tcp.IsOpen)
+                        {
+                            ShowMessage("打刻机连接成功");
+                            break;
+                        }
+                        Thread.Sleep(60);
+                    }
+
+
                     ShowMessage("等待开始信号");
                     while (true)
                     {
@@ -1168,7 +1209,7 @@ namespace VIN_Defect_Detection
                     Car car = new Car();
                     ShowMessage("读取PLC车型");
 
-                    if (Read(DI.CarNumber, out ID))
+                    if (tcp.Read(DI.CarNumber, out ID))
                     {
                         ShowMessage("收到车型号为" + ID);
 #if 丰田一厂
@@ -1202,6 +1243,7 @@ namespace VIN_Defect_Detection
                     }
                     else
                     {
+                        ShowMessage("读取车型号失败!", Color.Red);
                         return;
                     }
 
@@ -1246,9 +1288,14 @@ namespace VIN_Defect_Detection
                     //获取车架号
                     string inVIN = "";
 #if 默认
-                    if (Read(DI.inVIN, out string in_VIN))
+                    if (tcp.Read(DI.inVIN, out string in_VIN))
                     {
                         inVIN = in_VIN.ToString();
+                    }
+                    else
+                    {
+                        ShowMessage("读取车架号失败!", Color.Red);
+                        return;
                     }
 
 #elif 丰田一厂
@@ -1477,7 +1524,7 @@ namespace VIN_Defect_Detection
                                 writeString += " ";
                             }
                         }
-                        io.Write(DO.outVIN, writeString);
+                        Write(DO.outVIN, writeString);
                         ShowMessage("写入字符为" + writeString);
 #elif 丰田一厂
                         int char0 = (int)DO.Char0;
@@ -1509,7 +1556,7 @@ namespace VIN_Defect_Detection
                     {
                         ShowMessage("跳过处理,正在写入结果");
 #if 默认
-                        io.Write(DO.outVIN, "");//""or"                 "
+                        Write(DO.outVIN, "");//""or"                 "
 #elif 丰田一厂
                         int char0 = (int)DO.Char0;
                         for (int i = 0; i < 19; i++)
@@ -1524,12 +1571,12 @@ namespace VIN_Defect_Detection
 #if 默认
                     if (bKeepOK)
                     {
-                        io.Write(DO.Result, ON);
+                        Write(DO.Result, ON);
                         ShowMessage("屏蔽报警，写入结果为True");
                     }
                     else
                     {
-                        io.Write(DO.Result, appResult ? ON : OFF);
+                        Write(DO.Result, appResult ? ON : OFF);
                         ShowMessage("写入结果为" + appResult);
                     }
 #elif 丰田一厂
@@ -2044,6 +2091,17 @@ namespace VIN_Defect_Detection
                 try
                 {
                     //清除结果输出
+                    if (tcp != null && tcp.IsOpen)
+                    {
+
+                    }
+                    tcp?.Close();
+                }
+                catch { }
+
+                try
+                {
+                    //清除结果输出
                     if (io != null && io.IsOpen)
                     {
                         foreach (DO item in Enum.GetValues(typeof(DO)))
@@ -2052,7 +2110,7 @@ namespace VIN_Defect_Detection
                             {
                                 continue;
                             }
-                            if (!io.Write(item, OFF))
+                            if (!Write(item, OFF))
                             {
                                 break;
                             }
@@ -3324,6 +3382,23 @@ namespace VIN_Defect_Detection
             else
             {
                 bKeepOK = false;
+            }
+        }
+
+        private void EngravingMachineToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            FormPassword formPassword = new FormPassword();
+            DialogResult password = formPassword.ShowDialog();
+            if (password == DialogResult.OK)
+            {
+                if (tcp != null)
+                {
+                    tcp.ShowForm();
+                }
+                else
+                {
+                    MessageBox.Show("请安装对应通信软件或重新选择通信接口！", "警告", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
             }
         }
     }

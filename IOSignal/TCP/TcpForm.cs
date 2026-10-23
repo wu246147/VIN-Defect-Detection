@@ -25,58 +25,17 @@ namespace IOSignal
             this.tcp = tcp;
 
             InitializeComponent();
-
-            string[] diNames = Enum.GetNames(typeof(DI));
-            for (int i = 0; i < diNames.Length; i++)
-            {
-                TextBox textBox = new TextBox();
-                textBox.ReadOnly = true;
-                textBox.Tag = i;
-                textBox.Size = new Size(80, 21);
-                textBox.Location = new Point(labelInName.Location.X + 70, (int)(labelInName.Location.Y - 5 + (labelInName.Size.Height * 2.5 * i)));
-                this.Controls.Add(textBox);
-                diTextBoxs.Add(textBox);
-
-                Label lbl = new Label();
-                lbl.Text = diNames[i];
-                lbl.Tag = i;
-                lbl.Location = new Point(labelInName.Location.X, (int)(labelInName.Location.Y + (labelInName.Size.Height * 2.5 * i)));
-                lbl.BackColor = Color.Transparent;
-                lbl.DoubleClick += LblIn_DoubleClick;
-                diLabels.Add(lbl);
-                this.Controls.Add(lbl);
-
-
-            }
-            string[] doNames = Enum.GetNames(typeof(DO));
-            for (int i = 0; i < doNames.Length; i++)
-            {
-
-
-                TextBox textBox = new TextBox();
-                textBox.Tag = i;
-                textBox.Size = new Size(80, 21);
-                textBox.Location = new Point(labelOutName.Location.X + 70, (int)(labelOutName.Location.Y + (labelOutName.Size.Height * 2.5 * i)));
-                this.Controls.Add(textBox);
-                doTextBoxs.Add(textBox);
-
-                Label lbl = new Label();
-                lbl.Text = doNames[i];
-                lbl.Tag = i;
-                lbl.Location = new Point(labelOutName.Location.X, (int)(labelOutName.Location.Y + (labelOutName.Size.Height * 2.5 * i)));
-                lbl.BackColor = Color.Transparent;
-                lbl.DoubleClick += LblOut_DoubleClick;
-                doLabels.Add(lbl);
-                this.Controls.Add(lbl);
-
-            }
         }
 
 
         private void TcpForm_Load(object sender, EventArgs e)
         {
-            tcp.Load();
-            if (tcp.param.type == "Server")
+            // 打开设置窗口时，正在使用的连接参数优先，避免覆盖运行中的模式和地址。
+            if (!tcp.IsOpen && !tcp.IsListening)
+            {
+                tcp.Load();
+            }
+            if (string.Equals(tcp.param.type, "Server", StringComparison.OrdinalIgnoreCase))
             {
                 radioButton1.Checked = true;
             }
@@ -87,62 +46,51 @@ namespace IOSignal
             comboBoxIP.Text = tcp.param.ip;
             numericUpDownCom.Value = tcp.param.com;
 
-            radioButton2.CheckedChanged += UpData;
+            UpdateModeText();
+            radioButton1.CheckedChanged += ModeChanged;
+            radioButton2.CheckedChanged += ModeChanged;
             comboBoxIP.TextChanged += UpData;
             numericUpDownCom.ValueChanged += UpData;
         }
+
+        private void ModeChanged(object sender, EventArgs e)
+        {
+            // 两个单选按钮会先后触发事件，只处理新选中的模式。
+            if (((RadioButton)sender).Checked)
+            {
+                UpData(sender, e);
+            }
+        }
+
+        /// <summary>
+        /// 服务器填写本机监听地址，客户端填写远端地址，并显示对应的开关操作。
+        /// </summary>
+        private void UpdateModeText()
+        {
+            bool isServer = radioButton1.Checked;
+            button_TcpOpen.Text = isServer ? "开始监听" : "连接";
+            button_TcpClose.Text = isServer ? "停止监听" : "断开";
+            label1.Text = isServer ? "本机:" : "远端:";
+            label2.Text = "端口:";
+        }
+
         bool isAlter = false;
         private void UpData(object sender, EventArgs e)
         {
             isAlter = true;
 
+            // 模式或地址变更后关闭原连接，下次打开时按新参数建立连接。
+            if (tcp.IsOpen || tcp.IsListening)
+            {
+                tcp.Close();
+                ShowText("通讯参数已修改，原连接和监听已关闭，请重新连接或开始监听");
+            }
             tcp.param.type = radioButton1.Checked ? "Server" : "Client";
             tcp.param.ip = comboBoxIP.Text;
             tcp.param.com = (int)numericUpDownCom.Value;
+            UpdateModeText();
         }
 
-        private void LblIn_DoubleClick(object sender, EventArgs e)
-        {
-            try
-            {
-                if (!tcp.IsOpen)
-                {
-                    return;
-                }
-                Label label = (Label)sender;
-                if (tcp.Read((DI)Enum.Parse(typeof(DI), label.Text), out string value))
-                {
-                    diTextBoxs[(int)label.Tag].Text = value.ToString();
-                }
-                else
-                {
-                    ShowText(tcp.ErrMsg);
-                }
-            }
-            catch (Exception ex)
-            {
-                ShowText(ex.ToString());
-            }
-        }
-        private void LblOut_DoubleClick(object sender, EventArgs e)
-        {
-            try
-            {
-                if (!tcp.IsOpen)
-                {
-                    return;
-                }
-                Label label = (Label)sender;
-                if (!tcp.Write((DO)Enum.Parse(typeof(DO), label.Text), (doTextBoxs[(int)label.Tag]).Text))
-                {
-                    ShowText(tcp.ErrMsg);
-                }
-            }
-            catch (Exception ex)
-            {
-                ShowText(ex.ToString());
-            }
-        }
 
         private void TcpForm_FormClosing(object sender, FormClosingEventArgs e)
         {
@@ -172,30 +120,33 @@ namespace IOSignal
 
         private void button_TcpOpen_Click(object sender, EventArgs e)
         {
-            if (!tcp.IsOpen)
+            // 无客户端接入时IsOpen为false，但已经启动的服务器无需重复监听。
+            if (!tcp.IsOpen && !tcp.IsListening)
             {
                 if (tcp.Open())
                 {
-                    ShowText("连接成功");
+                    tcp.reserveInfoSignal += ShowText;
+                    tcp.sendInfoSignal += ShowText;
+                    ShowText(radioButton1.Checked ? "已开始监听，等待客户端连接" : "连接成功");
                 }
                 else
                 {
-                    ShowText("连接失败:" + tcp.ErrMsg);
+                    ShowText((radioButton1.Checked ? "监听失败:" : "连接失败:") + tcp.ErrMsg);
                 }
             }
             else
             {
-                ShowText("已连接");
+                ShowText(tcp.IsOpen ? "已连接" : "正在监听，等待客户端连接");
             }
         }
 
         private void button_TcpClose_Click(object sender, EventArgs e)
         {
-            if (tcp.IsOpen)
-            {
-                tcp.Close();
-            }
-            ShowText("已断开");
+            tcp.Close();
+            tcp.reserveInfoSignal -= ShowText;
+            tcp.sendInfoSignal -= ShowText;
+
+            ShowText(radioButton1.Checked ? "已停止监听并断开客户端" : "已断开");
         }
 
         private void buttonClear_Click(object sender, EventArgs e)
@@ -205,7 +156,37 @@ namespace IOSignal
 
         void ShowText(string msg)
         {
-            textBoxLog.Text += DateTime.Now.ToString() + msg + "\r\n";
+            if (textBoxLog.InvokeRequired)
+            {
+                textBoxLog.Invoke(new Action(() =>
+                {
+                    textBoxLog.Text += DateTime.Now.ToString() + "  :" + msg + "\r\n";
+                }));
+            }
+            else
+            {
+                textBoxLog.Text += DateTime.Now.ToString() + "  :" + msg + "\r\n";
+            }
+
+        }
+
+        private void buttonSend_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (!tcp.IsOpen)
+                {
+                    return;
+                }
+                if (!tcp.SendMsg(textBoxSend.Text.ToString()))
+                {
+                    ShowText(tcp.ErrMsg);
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowText(ex.ToString());
+            }
         }
     }
 }

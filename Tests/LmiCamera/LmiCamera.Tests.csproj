@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" />
+  <PropertyGroup>
+    <Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
+    <Platform Condition="'$(Platform)' == ''">x64</Platform>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Camera.Lmi.Tests</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>7.3</LangVersion>
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="halcondotnet"><HintPath>..\..\输出文件\halcondotnet.dll</HintPath></Reference>
+    <Reference Include="GoSdkNet"><HintPath>..\..\Cam\LMI\Sdk\GoSdkNet.dll</HintPath></Reference>
+    <Reference Include="kApiNet"><HintPath>..\..\Cam\LMI\Sdk\kApiNet.dll</HintPath></Reference>
+    <ProjectReference Include="..\..\Cam\Camera.csproj">
+      <Project>{3C85E51B-FD91-43A7-A247-C91D36A32981}</Project>
+      <Name>Camera</Name>
+    </ProjectReference>
+    <Compile Include="Program.cs" />
+    <Compile Include="LegacyAdjustRegression.cs" />
+    <Content Include="..\..\输出文件\halcon.dll" Condition="Exists('..\..\输出文件\halcon.dll')">
+      <Link>halcon.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

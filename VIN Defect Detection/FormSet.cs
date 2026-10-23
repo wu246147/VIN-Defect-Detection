@@ -41,6 +41,10 @@ namespace VIN_Defect_Detection
                 {
                     radioButton_HIK.Checked = true;
                 }
+                else if (camName == "LMI")
+                {
+                    radioButton_LMI.Checked = true;
+                }
                 else
                 {
                     radioButton_RAIVAS.Checked = true;
@@ -194,6 +198,10 @@ namespace VIN_Defect_Detection
                 else if (radioButton_HIK.Checked)
                 {
                     CamName = "HIK";
+                }
+                else if (radioButton_LMI.Checked)
+                {
+                    CamName = "LMI";
                 }
                 else
                 {
