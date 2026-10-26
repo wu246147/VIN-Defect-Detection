@@ -50,6 +50,77 @@ namespace Camera
         public bool IsConnect { get { return devices[0] != null; } }
         public bool IsAcquiring { get { return acquiring; } }
         public string DeviceInfo { get { return string.Join("；", devices.Where(x => x != null).Select(x => x.Info)); } }
+        internal LmiRoiLimits ReadRoiLimits(int index)
+        {
+            lock (gate)
+            {
+                if (acquiring || index < 0 || index >= devices.Length || devices[index] == null) return null;
+                return devices[index].ReadRoiLimits();
+            }
+        }
+        internal LmiReadResult ReadCurrentSettings(LmiParam connection, LmiSubParam local)
+        {
+            lock (gate)
+            {
+                if (acquiring) throw new InvalidOperationException("请先停止采集再读取相机参数。");
+                if (!IsConnect || (local.IsTwo && devices[1] == null)) throw new InvalidOperationException("请先连接当前模式需要的 A/B 相机。");
+                if (connectedA != connection.Ip0 || (local.IsTwo && connectedB != connection.Ip1) || (!local.IsTwo && devices[1] != null))
+                    throw new InvalidOperationException("界面 IP 或单双相机模式与连接不一致，请先重新连接。");
+                var snapshots = new LmiDeviceSettings[local.IsTwo ? 2 : 1];
+                for (int i = 0; i < snapshots.Length; i++)
+                {
+                    try { snapshots[i] = devices[i].ReadSettings(); ValidateReadSettings(snapshots[i]); }
+                    catch (Exception ex) { throw new InvalidOperationException("相机 " + (i == 0 ? "A" : "B") + " 参数读取失败：" + ex.Message, ex); }
+                }
+                var a = snapshots[0];
+                if (snapshots.Length == 2) CheckReadCompatibility(a, snapshots[1]);
+                var result = local.Clone();
+                result.OutputGray = a.OutputGray; result.TriggerMode = a.TriggerMode; result.FrameTriggerMode = a.FrameTriggerMode;
+                result.Exposure = a.Exposure; result.XSpacing = a.XSpacing; result.YSpacing = a.YSpacing;
+                if (a.TriggerMode == LmiTriggerMode.编码器) result.EncoderResolution = a.EncoderResolution;
+                else result.FrameRate = a.FrameRate;
+                if (a.FrameTriggerMode == LmiFrameTriggerMode.IO) result.InputIndex = a.InputIndex;
+                result.RoiWidth = a.RoiWidth; result.RoiHeight = a.RoiHeight; result.RoiAX = a.RoiX; result.RoiAZ = a.RoiZ;
+                if (snapshots.Length == 2) { result.RoiBX = snapshots[1].RoiX; result.RoiBZ = snapshots[1].RoiZ; }
+                double totalRows = Math.Round(a.FixedLength / a.YSpacing, MidpointRounding.AwayFromZero);
+                if (totalRows > int.MaxValue || totalRows <= local.StartOffset)
+                    throw new InvalidOperationException("设备固定长度不足以容纳本地开始偏移，或换算行数超出范围；参数组未覆盖。");
+                result.CaptureRows = (int)totalRows - local.StartOffset;
+                var notes = new List<string> { "已读取设备硬件参数；请点击“保存参数”保留到当前组。软件截取、超时、深度刻度、零位、标定和硬件 ROI 写入开关已保留。" };
+                if ((long)result.ImageOffset + result.ImageRows > result.CaptureRows)
+                    notes.Add("设备采集长度为 " + result.CaptureRows + " 行，本地图像截取超出此长度，请调整图像起点/高度后保存或采集。");
+                if (Math.Abs(totalRows * a.YSpacing - a.FixedLength) > 1e-8)
+                    notes.Add("固定长度 " + a.FixedLength.ToString("G8") + " mm 已按 Y 间距换算为整数行，存在不足一行的取整。");
+                if (snapshots.Any(x => x.MaxFrameRateEnabled)) notes.Add("设备启用了最大帧率，已读回当前最大频率；本界面再次应用时将按该数值设置固定频率。");
+                return new LmiReadResult { Settings = result, Limits = snapshots.Select(x => x.Limits).ToArray(), Info = string.Join("\r\n", notes) };
+            }
+        }
+        private static void ValidateReadSettings(LmiDeviceSettings s)
+        {
+            if (s == null) throw new InvalidOperationException("设备没有返回参数。");
+            foreach (double value in new[] { s.Exposure, s.XSpacing, s.YSpacing, s.FixedLength, s.RoiWidth, s.RoiHeight,
+                s.TriggerMode == LmiTriggerMode.编码器 ? s.EncoderResolution : s.FrameRate })
+                if (double.IsNaN(value) || double.IsInfinity(value) || value <= 0) throw new InvalidOperationException("设备返回的曝光、间距、频率、运动速度或尺寸无效，无法换算到参数组。");
+            if (!Enum.IsDefined(typeof(LmiTriggerMode), s.TriggerMode) || !Enum.IsDefined(typeof(LmiFrameTriggerMode), s.FrameTriggerMode) || s.InputIndex < 0 ||
+                double.IsNaN(s.RoiX) || double.IsInfinity(s.RoiX) || double.IsNaN(s.RoiZ) || double.IsInfinity(s.RoiZ))
+                throw new InvalidOperationException("设备返回的触发或 ROI 起点无效。");
+        }
+        private static void CheckReadCompatibility(LmiDeviceSettings a, LmiDeviceSettings b)
+        {
+            if (a.TriggerMode != b.TriggerMode || a.FrameTriggerMode != b.FrameTriggerMode || a.OutputGray != b.OutputGray ||
+                a.FrameTriggerMode == LmiFrameTriggerMode.IO && a.InputIndex != b.InputIndex)
+                throw new InvalidOperationException("A/B 触发方式、灰度输出或输入索引不同，当前参数组共用这些参数，未覆盖原参数。");
+            var shared = new[] {
+                new { Name = "曝光", A = a.Exposure, B = b.Exposure }, new { Name = "X 间距", A = a.XSpacing, B = b.XSpacing },
+                new { Name = "Y 间距", A = a.YSpacing, B = b.YSpacing }, new { Name = "固定长度", A = a.FixedLength, B = b.FixedLength },
+                new { Name = "X 视野宽度", A = a.RoiWidth, B = b.RoiWidth }, new { Name = "Z 测量范围", A = a.RoiHeight, B = b.RoiHeight },
+                new { Name = a.TriggerMode == LmiTriggerMode.编码器 ? "编码器分辨率" : "连续频率",
+                    A = a.TriggerMode == LmiTriggerMode.编码器 ? a.EncoderResolution : a.FrameRate,
+                    B = b.TriggerMode == LmiTriggerMode.编码器 ? b.EncoderResolution : b.FrameRate } };
+            foreach (var item in shared)
+                if (Math.Abs(item.A - item.B) > 1e-8 * Math.Max(1, Math.Max(Math.Abs(item.A), Math.Abs(item.B))))
+                    throw new InvalidOperationException("A/B 的" + item.Name + "不一致（" + item.A.ToString("G8") + " / " + item.B.ToString("G8") + "），当前参数组共用此项，未覆盖原参数。");
+        }
         public string ErrMsg { get { return error; } }
         public event Action<string> ErrStr;
         public int CamFinish { get { return camFinish; } }
@@ -301,21 +372,24 @@ namespace Camera
         {
             lock (gate) { if (!StopCore()) throw new InvalidOperationException(ErrMsg); ClearDataCore(); }
         }
-        public bool Start() { return Start(SubParam.IoStart, SubParam.StartOffset, SubParam.ImageOffset); }
+        public bool Start() { return StartCore(SubParam.FrameTriggerMode, SubParam.StartOffset, SubParam.ImageOffset); }
         public bool Start(bool ioStart, int startOffset, int imageOffset)
+        { return StartCore(ioStart ? LmiFrameTriggerMode.IO : LmiFrameTriggerMode.软触发, startOffset, imageOffset); }
+        private bool StartCore(LmiFrameTriggerMode frameTrigger, int startOffset, int imageOffset)
         {
             lock (gate)
             {
                 if (acquiring || (acquisition != null && !acquisition.IsCompleted)) return Fail("上一轮 LMI 采集尚未结束。");
                 cancellation?.Dispose(); cancellation = new CancellationTokenSource();
                 ClearDataCore(); error = string.Empty;
-                var p = SubParam.Clone(); p.IoStart = ioStart; p.StartOffset = startOffset; p.ImageOffset = imageOffset;
+                var p = SubParam.Clone(); p.FrameTriggerMode = frameTrigger; p.StartOffset = startOffset; p.ImageOffset = imageOffset;
                 if (!ConfigureCore(p)) { camFinish = -1; imageFinish = -1; return false; }
                 try
                 {
-                    // 新固件先让 A/B 都等待，再发送软件开始；旧固件在 Arm 中兼容顺序启动。
+                    // 只有软触发发送帧开始命令；顺序和 IO 模式只启动设备。
                     for (int i = 0; i < (p.IsTwo ? 2 : 1); i++) devices[i].Arm();
-                    if (!p.IoStart) for (int i = 0; i < (p.IsTwo ? 2 : 1); i++) devices[i].Trigger();
+                    if (p.FrameTriggerMode == LmiFrameTriggerMode.软触发)
+                        for (int i = 0; i < (p.IsTwo ? 2 : 1); i++) devices[i].Trigger();
                     capturedParam = p; acquiring = true;
                     byte[] calibration = Calibration == null ? null : (byte[])Calibration.Clone();
                     Calib calib = Calib == null ? null : Calib.Clone();

@@ -6,6 +6,7 @@ using System.Net.Sockets;
 namespace Camera
 {
     public enum LmiTriggerMode { 编码器, 连续 }
+    public enum LmiFrameTriggerMode { 顺序, IO, 软触发 }
 
     [Serializable]
     public class LmiParam
@@ -35,8 +36,19 @@ namespace Camera
         public bool OutputGray { get; set; }
         [Category("1. 采集"), DisplayName("轮廓触发模式")]
         public LmiTriggerMode TriggerMode { get; set; } = LmiTriggerMode.编码器;
-        [Category("1. 采集"), DisplayName("IO 开始"), Description("等待数字输入开始固定长度曲面；关闭时由软件开始。")]
-        public bool IoStart { get; set; }
+        // 保留旧 XML 的 IoStart 字段；新模式写在其后，读取旧参数时保持原来的 IO/软件行为。
+        [Browsable(false)]
+        public bool IoStart
+        {
+            get { return FrameTriggerMode == LmiFrameTriggerMode.IO; }
+            set
+            {
+                if (value) FrameTriggerMode = LmiFrameTriggerMode.IO;
+                else if (FrameTriggerMode == LmiFrameTriggerMode.IO) FrameTriggerMode = LmiFrameTriggerMode.软触发;
+            }
+        }
+        [Category("1. 采集"), DisplayName("帧触发方式"), Description("顺序：启动后自动生成固定长度曲面；IO：等待外部数字输入；软触发：由程序发送帧开始命令。每次采集接收一帧后停止。")]
+        public LmiFrameTriggerMode FrameTriggerMode { get; set; } = LmiFrameTriggerMode.软触发;
         [Category("1. 采集"), DisplayName("开始输入索引"), Description("设备支持多个数字输入时使用；单输入设备保持 0。")]
         public int InputIndex { get; set; }
         [Category("1. 采集"), DisplayName("连续采集频率 (Hz)")]
@@ -73,17 +85,17 @@ namespace Camera
         public int ImageColumns { get; set; }
         [Category("4. 硬件 ROI"), DisplayName("设置硬件 ROI"), Description("关闭时保留设备原有 ROI。所有 ROI 数值单位为 mm。")]
         public bool SetRoi { get; set; }
-        [Category("4. 硬件 ROI"), DisplayName("A 起点 X (mm)")]
+        [Category("4. 硬件 ROI"), DisplayName("A X Start (mm)")]
         public double RoiAX { get; set; }
-        [Category("4. 硬件 ROI"), DisplayName("A 起点 Z (mm)")]
+        [Category("4. 硬件 ROI"), DisplayName("A Z Start (mm)")]
         public double RoiAZ { get; set; }
-        [Category("4. 硬件 ROI"), DisplayName("B 起点 X (mm)")]
+        [Category("4. 硬件 ROI"), DisplayName("B X Start (mm)")]
         public double RoiBX { get; set; }
-        [Category("4. 硬件 ROI"), DisplayName("B 起点 Z (mm)")]
+        [Category("4. 硬件 ROI"), DisplayName("B Z Start (mm)")]
         public double RoiBZ { get; set; }
-        [Category("4. 硬件 ROI"), DisplayName("ROI 宽度 (mm)")]
+        [Category("4. 硬件 ROI"), DisplayName("X Field of View (mm)"), Description("设备 Active Area 的 X 视野宽度；双相机共用尺寸。")]
         public double RoiWidth { get; set; } = 20;
-        [Category("4. 硬件 ROI"), DisplayName("ROI 深度 (mm)")]
+        [Category("4. 硬件 ROI"), DisplayName("Measurement Range (mm)"), Description("设备 Active Area 的 Z 测量范围；与软件灰度转换的深度视野分别设置。")]
         public double RoiHeight { get; set; } = 12;
         [Browsable(false)]
         public double DepthScale { get { return DepthRange / ushort.MaxValue; } }
@@ -92,6 +104,7 @@ namespace Camera
         internal void Validate()
         {
             if (!Enum.IsDefined(typeof(LmiTriggerMode), TriggerMode)) throw new ArgumentException("轮廓触发模式不正确。");
+            if (!Enum.IsDefined(typeof(LmiFrameTriggerMode), FrameTriggerMode)) throw new ArgumentException("帧触发方式不正确。");
             foreach (double value in new[] { FrameRate, Exposure, XSpacing, YSpacing, EncoderResolution, DepthRange, RoiWidth, RoiHeight })
                 if (double.IsNaN(value) || double.IsInfinity(value) || value <= 0) throw new ArgumentException("频率、曝光、间距、深度和 ROI 尺寸必须为有限正数。");
             foreach (double value in new[] { RoiAX, RoiAZ, RoiBX, RoiBZ })

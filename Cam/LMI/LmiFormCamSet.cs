@@ -10,6 +10,7 @@ namespace Camera
         private readonly HWindowControl[] windows = new HWindowControl[3];
         private LmiParam editingConnection;
         private LmiSubParam editingSettings;
+        private LmiRoiLimits[] readLimits;
         private bool dirty, pendingEdit, switching, editingUi, waiting, ownCapture;
         private string restoreName;
 
@@ -29,10 +30,26 @@ namespace Camera
         }
         private void ConnectClick(object sender, EventArgs e)
         {
+            readLimits = null;
             if (Run(() => Apply() && cam.Open(), "连接成功")) WriteLog(cam.DeviceInfo);
+            RefreshRoiLimits(); RefreshReadButton();
         }
-        private void DisconnectClick(object sender, EventArgs e) { Run(cam.Close, "已断开"); }
-        private void ApplyClick(object sender, EventArgs e) { Run(() => Apply() && cam.InitSet(), "参数已应用"); }
+        private void DisconnectClick(object sender, EventArgs e) { Run(cam.Close, "已断开"); readLimits = null; RefreshRoiLimits(); RefreshReadButton(); }
+        private void ApplyClick(object sender, EventArgs e) { readLimits = null; Run(() => Apply() && cam.InitSet(), "参数已应用"); RefreshRoiLimits(); RefreshReadButton(); }
+        private void ReadSettingsClick(object sender, EventArgs e)
+        {
+            Run(() =>
+            {
+                var result = cam.ReadCurrentSettings(editingConnection, editingSettings);
+                ValidateReadControls(result.Settings);
+                editingSettings = result.Settings; readLimits = result.Limits;
+                FillEditingSettings();
+                dirty = pendingEdit = true;
+                WriteLog(result.Info);
+                return true;
+            }, "已读入当前参数组“" + cam.ParamName + "”的编辑值，尚未保存。");
+            RefreshReadButton();
+        }
         private void SaveSettingsClick(object sender, EventArgs e) { if (Run(() => Apply() && cam.Save(), "参数已保存")) dirty = false; }
         private void StartClick(object sender, EventArgs e) { Start(false); }
         private void ImmediateClick(object sender, EventArgs e) { Start(true); }
@@ -94,33 +111,72 @@ namespace Camera
         private void EditProfile()
         {
             editingConnection = cam.Param.Clone(); editingSettings = cam.SubParam.Clone();
+            readLimits = null;
+            FillEditingSettings();
+            dirty = pendingEdit = false;
+        }
+        private void FillEditingSettings()
+        {
             editingUi = true;
-            ipA.Text = editingConnection.Ip0; ipB.Text = editingConnection.Ip1;
-            twoCameras.Checked = editingSettings.IsTwo; outputGray.Checked = editingSettings.OutputGray;
-            triggerMode.SelectedIndex = editingSettings.TriggerMode == LmiTriggerMode.编码器 ? 0 : 1;
-            ioStart.Checked = editingSettings.IoStart; softwareStart.Checked = !editingSettings.IoStart;
-            frequency.Value = (decimal)editingSettings.FrameRate; exposure.Value = (decimal)editingSettings.Exposure;
-            inputIndex.Value = editingSettings.InputIndex; timeout.Value = editingSettings.TimeoutMs;
-            xSpacing.Value = (decimal)editingSettings.XSpacing; ySpacing.Value = (decimal)editingSettings.YSpacing;
-            encoderResolution.Value = (decimal)editingSettings.EncoderResolution; depthRange.Value = (decimal)editingSettings.DepthRange;
-            heightCenter.Value = (decimal)editingSettings.HeightCenter; autoHeightCenter.Checked = editingSettings.AutoHeightCenter;
-            captureRows.Value = editingSettings.CaptureRows; startOffset.Value = editingSettings.StartOffset;
-            imageOffset.Value = editingSettings.ImageOffset; imageRows.Value = editingSettings.ImageRows; imageColumns.Value = editingSettings.ImageColumns;
-            setRoi.Checked = editingSettings.SetRoi;
-            roiAX.Value = (decimal)editingSettings.RoiAX; roiAZ.Value = (decimal)editingSettings.RoiAZ;
-            roiBX.Value = (decimal)editingSettings.RoiBX; roiBZ.Value = (decimal)editingSettings.RoiBZ;
-            roiWidth.Value = (decimal)editingSettings.RoiWidth; roiHeight.Value = (decimal)editingSettings.RoiHeight;
-            editingUi = false;
-            dirty = pendingEdit = false; RefreshFeatures();
+            try
+            {
+                ipA.Text = editingConnection.Ip0; ipB.Text = editingConnection.Ip1;
+                twoCameras.Checked = editingSettings.IsTwo; outputGray.Checked = editingSettings.OutputGray;
+                triggerMode.SelectedIndex = editingSettings.TriggerMode == LmiTriggerMode.编码器 ? 0 : 1;
+                sequentialStart.Checked = editingSettings.FrameTriggerMode == LmiFrameTriggerMode.顺序;
+                ioStart.Checked = editingSettings.FrameTriggerMode == LmiFrameTriggerMode.IO;
+                softwareStart.Checked = editingSettings.FrameTriggerMode == LmiFrameTriggerMode.软触发;
+                frequency.Value = (decimal)editingSettings.FrameRate; exposure.Value = (decimal)editingSettings.Exposure;
+                inputIndex.Value = editingSettings.InputIndex; timeout.Value = editingSettings.TimeoutMs;
+                xSpacing.Value = (decimal)editingSettings.XSpacing; ySpacing.Value = (decimal)editingSettings.YSpacing;
+                encoderResolution.Value = (decimal)editingSettings.EncoderResolution; depthRange.Value = (decimal)editingSettings.DepthRange;
+                heightCenter.Value = (decimal)editingSettings.HeightCenter; autoHeightCenter.Checked = editingSettings.AutoHeightCenter;
+                captureRows.Value = editingSettings.CaptureRows; startOffset.Value = editingSettings.StartOffset;
+                imageOffset.Value = editingSettings.ImageOffset; imageRows.Value = editingSettings.ImageRows; imageColumns.Value = editingSettings.ImageColumns;
+                setRoi.Checked = editingSettings.SetRoi;
+                roiAX.Value = (decimal)editingSettings.RoiAX; roiAZ.Value = (decimal)editingSettings.RoiAZ;
+                roiBX.Value = (decimal)editingSettings.RoiBX; roiBZ.Value = (decimal)editingSettings.RoiBZ;
+                roiWidth.Value = (decimal)editingSettings.RoiWidth; roiHeight.Value = (decimal)editingSettings.RoiHeight;
+            }
+            finally { editingUi = false; }
+            RefreshFeatures();
+            RefreshRoiLimits();
+        }
+        private void ValidateReadControls(LmiSubParam s)
+        {
+            CheckReadControl(exposure, s.Exposure, "曝光时间");
+            CheckReadControl(frequency, s.FrameRate, "连续采集频率");
+            CheckReadControl(inputIndex, s.InputIndex, "开始输入索引");
+            CheckReadControl(xSpacing, s.XSpacing, "X 输出间距");
+            CheckReadControl(ySpacing, s.YSpacing, "Y 采样间距");
+            CheckReadControl(encoderResolution, s.EncoderResolution, "编码器分辨率");
+            CheckReadControl(captureRows, s.CaptureRows, "采集长度（行）");
+            CheckReadControl(roiWidth, s.RoiWidth, "X 视野宽度");
+            CheckReadControl(roiHeight, s.RoiHeight, "Z 测量范围");
+            CheckReadControl(roiAX, s.RoiAX, "A 头 X 起点");
+            CheckReadControl(roiAZ, s.RoiAZ, "A 头 Z 起点");
+            if (s.IsTwo)
+            {
+                CheckReadControl(roiBX, s.RoiBX, "B 头 X 起点");
+                CheckReadControl(roiBZ, s.RoiBZ, "B 头 Z 起点");
+            }
+        }
+        private static void CheckReadControl(NumericUpDown control, double value, string name)
+        {
+            if (double.IsNaN(value) || double.IsInfinity(value) || value < (double)control.Minimum || value > (double)control.Maximum)
+                throw new InvalidOperationException(name + "超出当前界面可表示的范围，参数组未覆盖。");
         }
         private void Changed(object sender, EventArgs e)
         {
             if (editingUi || editingSettings == null) return;
+            if (sender is RadioButton && !((RadioButton)sender).Checked) return;
             dirty = pendingEdit = true;
             editingConnection.Ip0 = ipA.Text.Trim(); editingConnection.Ip1 = ipB.Text.Trim();
             editingSettings.IsTwo = twoCameras.Checked; editingSettings.OutputGray = outputGray.Checked;
             editingSettings.TriggerMode = triggerMode.SelectedIndex == 0 ? LmiTriggerMode.编码器 : LmiTriggerMode.连续;
-            editingSettings.IoStart = ioStart.Checked; editingSettings.InputIndex = (int)inputIndex.Value;
+            editingSettings.FrameTriggerMode = sequentialStart.Checked ? LmiFrameTriggerMode.顺序 :
+                ioStart.Checked ? LmiFrameTriggerMode.IO : LmiFrameTriggerMode.软触发;
+            editingSettings.InputIndex = (int)inputIndex.Value;
             editingSettings.FrameRate = (double)frequency.Value; editingSettings.Exposure = (double)exposure.Value; editingSettings.TimeoutMs = (int)timeout.Value;
             editingSettings.XSpacing = (double)xSpacing.Value; editingSettings.YSpacing = (double)ySpacing.Value;
             editingSettings.EncoderResolution = (double)encoderResolution.Value; editingSettings.DepthRange = (double)depthRange.Value;
@@ -183,11 +239,18 @@ namespace Camera
             if (two && !previews.TabPages.Contains(pageMerged)) previews.TabPages.Add(pageMerged);
             if (!two && previews.TabPages.Contains(pageMerged)) previews.TabPages.Remove(pageMerged);
             calibration.Visible = two;
-            labelRoiBX.Visible = labelRoiBZ.Visible = roiBX.Visible = roiBZ.Visible = two;
+            if (roiCameraSelection.Items.Count != (two ? 2 : 1))
+            {
+                roiCameraSelection.Items.Clear(); roiCameraSelection.Items.Add("相机 A / Main");
+                if (two) roiCameraSelection.Items.Add("相机 B / Main");
+                roiCameraSelection.SelectedIndex = 0;
+            }
+            roiCameraSelection.Enabled = two;
+            RefreshRoiCameraView();
             foreach (Control control in new Control[] { roiAX, roiAZ, roiBX, roiBZ, roiWidth, roiHeight }) control.Enabled = editingSettings.SetRoi;
             labelFrequency.Visible = frequency.Visible = editingSettings.TriggerMode == LmiTriggerMode.连续;
             labelEncoderResolution.Visible = encoderResolution.Visible = editingSettings.TriggerMode == LmiTriggerMode.编码器;
-            labelInputIndex.Visible = inputIndex.Visible = editingSettings.IoStart;
+            labelInputIndex.Visible = inputIndex.Visible = editingSettings.FrameTriggerMode == LmiFrameTriggerMode.IO;
             depthScale.Text = (editingSettings.DepthRange / ushort.MaxValue).ToString("F8") + " mm/灰度";
             heightCenter.Enabled = !editingSettings.AutoHeightCenter;
             string selectedCamera = cameraSelection.Text;
@@ -195,6 +258,38 @@ namespace Camera
             if (two) cameraSelection.Items.Add("相机 B");
             cameraSelection.SelectedItem = two && selectedCamera == "相机 B" ? "相机 B" : "相机 A";
             RefreshDisplayModes();
+            RefreshReadButton();
+        }
+        private void RoiCameraChanged(object sender, EventArgs e)
+        {
+            RefreshRoiCameraView(); RefreshRoiLimits();
+        }
+        private void RefreshRoiCameraView()
+        {
+            bool b = editingSettings != null && editingSettings.IsTwo && roiCameraSelection.SelectedIndex == 1;
+            roiAX.Visible = roiAZ.Visible = !b;
+            roiBX.Visible = roiBZ.Visible = b;
+            roiHelp.Text = editingSettings != null && editingSettings.IsTwo
+                ? "A/B 共用视野宽度与测量范围，起点分别设置。" : "单位：mm。Min / Max 为设备当前允许范围。";
+        }
+        private void RefreshRoiLimits()
+        {
+            LmiRoiLimits limits = null;
+            int index = roiCameraSelection.SelectedIndex == 1 ? 1 : 0;
+            try
+            {
+                if (cam.IsConnect)
+                    limits = readLimits == null ? cam.ReadRoiLimits(index) : index < readLimits.Length ? readLimits[index] : null;
+            }
+            catch (Exception ex) { WriteLog("读取 ROI 范围失败：" + ex.Message); }
+            roiWidthMin.Text = limits == null ? "—" : limits.WidthMin.ToString("F3");
+            roiWidthMax.Text = limits == null ? "—" : limits.WidthMax.ToString("F3");
+            roiHeightMin.Text = limits == null ? "—" : limits.HeightMin.ToString("F3");
+            roiHeightMax.Text = limits == null ? "—" : limits.HeightMax.ToString("F3");
+            roiXMin.Text = limits == null ? "—" : limits.XMin.ToString("F3");
+            roiXMax.Text = limits == null ? "—" : limits.XMax.ToString("F3");
+            roiZMin.Text = limits == null ? "—" : limits.ZMin.ToString("F3");
+            roiZMax.Text = limits == null ? "—" : limits.ZMax.ToString("F3");
         }
         private void RefreshDisplayModes()
         {
@@ -209,16 +304,20 @@ namespace Camera
             names.Enabled = parameters.Enabled = profileBar.Enabled = enabled;
             foreach (Control control in actions.Controls)
                 control.Enabled = enabled || control.Text == "停止";
+            RefreshReadButton();
         }
+        private void RefreshReadButton() { buttonReadSettings.Enabled = cam.IsConnect && !cam.IsAcquiring; }
         private void Start(bool immediate)
         {
             if (cam.IsAcquiring || !Apply()) return;
             if (Run(() => immediate ? cam.Start(false, editingSettings.StartOffset, editingSettings.ImageOffset) : cam.Start(),
-                !immediate && editingSettings.IoStart ? "等待 IO 开始和曲面数据…" : "等待曲面数据…"))
+                !immediate && editingSettings.FrameTriggerMode == LmiFrameTriggerMode.IO ? "等待 IO 开始和曲面数据…" :
+                !immediate && editingSettings.FrameTriggerMode == LmiFrameTriggerMode.顺序 ? "顺序采集已启动，等待一帧曲面数据…" : "等待曲面数据…"))
             { waiting = true; ownCapture = true; SetEditing(false); }
         }
         private void Poll(object sender, EventArgs e)
         {
+            RefreshReadButton();
             if (!waiting || cam.IsAcquiring) return;
             waiting = false; ownCapture = false; SetEditing(true);
             if (cam.CamFinish == 1)

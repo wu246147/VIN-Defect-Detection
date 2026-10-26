@@ -11,8 +11,9 @@ using System.Linq;
 using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
+using System.Xml.Serialization;
 
-internal static class Program
+internal static partial class Program
 {
     private static int passed;
     private static readonly string root = Path.Combine(Path.GetTempPath(), "LmiCameraTests-" + Guid.NewGuid().ToString("N"));
@@ -36,6 +37,9 @@ internal static class Program
             Test("single camera success, stale frame reset and repeat capture", Single);
             Test("both cameras armed before software triggers; initial calibration images retained", Dual);
             Test("IO start arms both devices without sending software triggers", IoStart);
+            Test("three frame trigger modes preserve old XML and SDK firmware mappings", FrameTriggerPersistence);
+            Test("single/dual frame start commands and immediate override match selected mode", FrameTriggerCapture);
+            Test("three UI frame choices and parameter hover descriptions stay consistent", FrameTriggerUi);
             Test("mismatched dual resolutions cannot publish images", ResolutionMismatch);
             Test("B connection failure rolls back both devices", OpenFailure);
             Test("B start failure stops both and exposes no old image", StartFailure);
@@ -48,6 +52,13 @@ internal static class Program
             Test("default PNG export stays uint2 for every preview mode and A/B selection", DefaultHeightExport);
             Test("exported LMI PNG runs the unchanged legacy horizontal and vertical correction", HeightExportWithLegacyAdjust);
             Test("UI fields match single/dual, encoder/time and ROI settings", UiFields);
+            Test("Active Area selects A/B limits without applying or losing ROI settings", RoiDeviceLayout);
+            Test("readback imports hardware values while retaining software settings and calibration", ReadHardwareSettings);
+            Test("dual readback preserves independent origins and rejects partial or incompatible results", ReadDualSettings);
+            Test("readback rejects invalid values and reports rounded length and crop conflicts", ReadInvalidSettings);
+            Test("readback requires matching connected idle cameras without reconnecting", ReadConnectionGuards);
+            Test("read button stages current group, saves explicitly and follows connection/capture state", ReadSettingsUi);
+            Test("failed read leaves all edited controls unchanged", ReadSettingsUiFailure);
             Test("stopping before UI poll preserves the resolved center when saving other settings", StopBeforeUiPoll);
             if (args.Length > 0)
             {
@@ -325,6 +336,93 @@ internal static class Program
         Check(cam.Open() && cam.Start(), cam.ErrMsg); Wait(cam);
         Check(calls.Contains("A.arm") && calls.Contains("B.arm") && !calls.Any(x => x.EndsWith(".trigger")), "IO start sent a software trigger"); cam.Close();
     }
+    private static void FrameTriggerPersistence()
+    {
+        var serializer = new XmlSerializer(typeof(LmiSubParam));
+        foreach (bool io in new[] { false, true })
+        {
+            using (var xml = new StringReader("<LmiSubParam><IoStart>" + io.ToString().ToLowerInvariant() + "</IoStart></LmiSubParam>"))
+            {
+                var legacy = (LmiSubParam)serializer.Deserialize(xml);
+                Check(legacy.FrameTriggerMode == (io ? LmiFrameTriggerMode.IO : LmiFrameTriggerMode.软触发), "Old IO/software XML changed meaning");
+            }
+        }
+        using (var xml = new StringReader("<LmiSubParam><FrameTriggerMode>顺序</FrameTriggerMode><IoStart>false</IoStart></LmiSubParam>"))
+            Check(((LmiSubParam)serializer.Deserialize(xml)).FrameTriggerMode == LmiFrameTriggerMode.顺序, "Legacy false field overwrote sequential mode");
+        foreach (LmiFrameTriggerMode mode in Enum.GetValues(typeof(LmiFrameTriggerMode)))
+        {
+            string path = Path.Combine(root, "frame-mode-" + mode);
+            var cam = new LmiCam(() => new Fake("A"), path); cam.SubParam.FrameTriggerMode = mode;
+            Check(cam.Save(), cam.ErrMsg);
+            var loaded = new LmiCam(() => new Fake("A"), path); Check(loaded.Load(), loaded.ErrMsg);
+            Check(loaded.SubParam.FrameTriggerMode == mode && loaded.SubParam.IoStart == (mode == LmiFrameTriggerMode.IO), "New frame mode lost during save/reload");
+            foreach (int minor in new[] { 2, 3 })
+            {
+                var expected = mode == LmiFrameTriggerMode.IO ? GoSurfaceGenerationStartTrigger.Digital :
+                    mode == LmiFrameTriggerMode.软触发 && minor >= 3 ? GoSurfaceGenerationStartTrigger.Software : GoSurfaceGenerationStartTrigger.Sequential;
+                Check(LmiDevice.ResolveFrameTrigger(mode, 5, minor) == expected, "Frame mode mapped to wrong SDK start trigger");
+            }
+        }
+        Throws(() => new LmiSubParam { FrameTriggerMode = (LmiFrameTriggerMode)99 }.Validate());
+    }
+    private static void FrameTriggerCapture()
+    {
+        foreach (bool two in new[] { false, true })
+            foreach (LmiFrameTriggerMode mode in Enum.GetValues(typeof(LmiFrameTriggerMode)))
+            {
+                calls.Clear();
+                var devices = two ? new[] { new Fake("A"), new Fake("B") } : new[] { new Fake("A") };
+                var cam = Camera(devices); cam.SubParam.IsTwo = two; cam.SubParam.FrameTriggerMode = mode;
+                Check(cam.Open() && cam.Start(), cam.ErrMsg); Wait(cam);
+                Check(cam.CamFinish == 1 && devices.All(d => d.ConfiguredFrameMode == mode), "Selected frame mode not passed to devices");
+                Check(calls.Count(x => x.EndsWith(".trigger")) == (mode == LmiFrameTriggerMode.软触发 ? devices.Length : 0), "Sequential/IO sent a software command, or software command missing");
+                if (two && mode == LmiFrameTriggerMode.软触发)
+                    Check(calls.IndexOf("B.arm") < calls.IndexOf("A.trigger"), "Software frame triggered before both sensors armed");
+                cam.Close();
+            }
+        foreach (LmiFrameTriggerMode savedMode in new[] { LmiFrameTriggerMode.顺序, LmiFrameTriggerMode.IO })
+        {
+            var device = new Fake("A"); var cam = Camera(device); cam.SubParam.FrameTriggerMode = savedMode;
+            Check(cam.Open() && cam.Start(false, 0, 0), cam.ErrMsg); Wait(cam);
+            Check(device.ConfiguredFrameMode == LmiFrameTriggerMode.软触发 && cam.SubParam.FrameTriggerMode == savedMode, "Immediate capture changed the stored mode or kept waiting for IO");
+            calls.Clear(); Check(cam.Start(), cam.ErrMsg); Wait(cam);
+            Check(device.ConfiguredFrameMode == savedMode && !calls.Any(x => x.EndsWith(".trigger")), "Normal start did not restore selected sequential/IO mode"); cam.Close();
+        }
+    }
+    private static void FrameTriggerUi()
+    {
+        var cam = Camera();
+        using (var form = new LmiFormCamSet(cam))
+        {
+            form.ShowInTaskbar = false; form.Opacity = 0; form.Show(); Application.DoEvents();
+            foreach (var selection in new[] {
+                new { Name = "sequentialStart", Mode = LmiFrameTriggerMode.顺序 },
+                new { Name = "ioStart", Mode = LmiFrameTriggerMode.IO },
+                new { Name = "softwareStart", Mode = LmiFrameTriggerMode.软触发 } })
+            {
+                Field<RadioButton>(form, selection.Name).Checked = true;
+                Check(Field<Control>(form, "inputIndex").Visible == (selection.Mode == LmiFrameTriggerMode.IO), "IO index displayed for wrong frame mode");
+                Check((bool)typeof(LmiFormCamSet).GetMethod("Apply", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(form, null), "UI frame choice rejected");
+                Check(cam.SubParam.FrameTriggerMode == selection.Mode, "UI frame mode differs from saved parameter");
+                typeof(LmiFormCamSet).GetMethod("EditProfile", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(form, null);
+                Check(Field<RadioButton>(form, selection.Name).Checked, "Reloaded frame choice differs from saved parameter");
+            }
+            var tooltip = Field<ToolTip>(form, "toolTip");
+            foreach (string group in new[] { "groupAcquisition", "groupImage", "roiSettings" })
+                foreach (Control control in Descendants(Field<Control>(form, group)))
+                    if (control is NumericUpDown || control is ComboBox || control is TextBox || control is CheckBox || control is RadioButton)
+                        Check(!string.IsNullOrWhiteSpace(tooltip.GetToolTip(control)), "Missing parameter hover description: " + control.Name);
+            Check(tooltip.AutoPopDelay >= 10000 && tooltip.IsBalloon, "Descriptions close too quickly or do not use a floating tooltip");
+        }
+    }
+    private static IEnumerable<Control> Descendants(Control parent)
+    {
+        foreach (Control child in parent.Controls)
+        {
+            yield return child;
+            foreach (Control nested in Descendants(child)) yield return nested;
+        }
+    }
     private static void ResolutionMismatch()
     {
         var cam = Camera(new Fake("A"), new Fake("B") { XInterval = .03 }); cam.SubParam.IsTwo = true;
@@ -396,6 +494,51 @@ internal static class Program
         }
     }
     private static T Field<T>(object owner, string name) { return (T)owner.GetType().GetField(name, BindingFlags.NonPublic | BindingFlags.Instance).GetValue(owner); }
+    private static void RoiDeviceLayout()
+    {
+        var a = new Fake("A");
+        var b = new Fake("B") { RoiLimits = new LmiRoiLimits { WidthMin = 1, WidthMax = 28, HeightMin = 2, HeightMax = 18, XMin = -17, XMax = -6, ZMin = -13, ZMax = 3 } };
+        var cam = Camera(a, b); cam.SubParam.IsTwo = true;
+        Check(cam.Open(), cam.ErrMsg);
+        int configured = calls.Count(x => x.EndsWith(".configure"));
+        using (var form = new LmiFormCamSet(cam))
+        {
+            form.ShowInTaskbar = false; form.Opacity = 0; form.Show(); Application.DoEvents();
+            var table = Field<TableLayoutPanel>(form, "roiTable");
+            Check(table.GetRow(Field<Control>(form, "roiWidth")) == 1 && table.GetRow(Field<Control>(form, "roiHeight")) == 2 &&
+                table.GetRow(Field<Control>(form, "roiXValue")) == 3 && table.GetRow(Field<Control>(form, "roiZValue")) == 4, "Active Area row mapping differs from device UI");
+            Check(Field<Label>(form, "roiWidthMax").Text == a.RoiLimits.WidthMax.ToString("F3") &&
+                Field<Label>(form, "roiZMin").Text == a.RoiLimits.ZMin.ToString("F3"), "A limits are not from A device");
+            Check(Field<Control>(form, "heightCenter").Parent == Field<Control>(form, "groupHeightMapping"), "Software zero is inside hardware ROI");
+            Field<CheckBox>(form, "autoHeightCenter").Checked = false;
+            Check(Field<Control>(form, "heightCenter").Enabled && !Field<Control>(form, "roiWidth").Enabled, "Hardware ROI toggle controls software zero");
+            Field<CheckBox>(form, "setRoi").Checked = true;
+            Field<NumericUpDown>(form, "roiWidth").Value = 23.305m;
+            Field<NumericUpDown>(form, "roiHeight").Value = 10.028m;
+            Field<NumericUpDown>(form, "roiAX").Value = -11.582m;
+            Field<NumericUpDown>(form, "roiAZ").Value = -5.085m;
+            Field<ComboBox>(form, "roiCameraSelection").SelectedIndex = 1;
+            Check(Field<Control>(form, "roiBX").Visible && !Field<Control>(form, "roiAX").Visible, "B selection displays A origin");
+            Check(Field<Label>(form, "roiWidthMax").Text == b.RoiLimits.WidthMax.ToString("F3") &&
+                Field<Label>(form, "roiZMin").Text == b.RoiLimits.ZMin.ToString("F3"), "B limits still belong to A");
+            Field<NumericUpDown>(form, "roiBX").Value = -12;
+            Field<NumericUpDown>(form, "roiBZ").Value = -4;
+            Field<ComboBox>(form, "roiCameraSelection").SelectedIndex = 0;
+            Check(Field<NumericUpDown>(form, "roiAX").Value == -11.582m && Field<NumericUpDown>(form, "roiAZ").Value == -5.085m, "Switching sensor loses A origin");
+            Check((bool)typeof(LmiFormCamSet).GetMethod("Apply", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(form, null), "ROI edits did not apply");
+            Check(cam.SubParam.RoiWidth == 23.305 && cam.SubParam.RoiHeight == 10.028 && cam.SubParam.RoiAX == -11.582 &&
+                cam.SubParam.RoiAZ == -5.085 && cam.SubParam.RoiBX == -12 && cam.SubParam.RoiBZ == -4, "Device labels map to the wrong persisted parameters");
+            Check(calls.Count(x => x.EndsWith(".configure")) == configured, "Viewing or editing limits unexpectedly writes device configuration");
+            Field<CheckBox>(form, "twoCameras").Checked = false;
+            Check(Field<ComboBox>(form, "roiCameraSelection").Items.Count == 1 && !Field<Control>(form, "roiBX").Visible, "Single camera still offers B ROI");
+            Field<CheckBox>(form, "setRoi").Checked = false;
+            Check(!Field<Control>(form, "roiAX").Enabled && !Field<Control>(form, "roiHeight").Enabled && Field<Control>(form, "heightCenter").Enabled, "ROI disable state is inconsistent");
+            typeof(LmiFormCamSet).GetMethod("DisconnectClick", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(form, new object[] { null, EventArgs.Empty });
+            Check(Field<Label>(form, "roiWidthMax").Text == "—", "Disconnected device leaves stale limits");
+            // Do not show the interactive unsaved-edits prompt when disposing this test form.
+        }
+        cam.Close();
+    }
     private static void StopBeforeUiPoll()
     {
         var cam = Camera(new Fake("A") { Heights = new[] { 9990000, 10000000, 10010000, LmiFrame.InvalidHeight } });
@@ -415,6 +558,11 @@ internal static class Program
         Console.WriteLine("UI: create form");
         var cam = new LmiCam(() => new Fake("A"), Path.Combine(root, "render"));
         cam.SubParam.IsTwo = two; cam.SubParam.OutputGray = two;
+        cam.SubParam.FrameTriggerMode = LmiFrameTriggerMode.顺序;
+        cam.SubParam.SetRoi = true; cam.SubParam.RoiWidth = 23.305; cam.SubParam.RoiHeight = 10.028;
+        cam.SubParam.RoiAX = -11.582; cam.SubParam.RoiAZ = -5.085;
+        cam.SubParam.RoiBX = -12; cam.SubParam.RoiBZ = -4;
+        Check(cam.Open(), cam.ErrMsg);
         using (var form = new LmiFormCamSet(cam))
         {
             Console.WriteLine("UI: load form");
@@ -425,19 +573,33 @@ internal static class Program
             form.Close();
             Console.WriteLine("UI: success");
         }
+        cam.Close();
     }
     private sealed class Fake : ILmiDevice
     {
         private readonly string name;
-        public bool FailOpen, FailArm, FailReceive, Block, Disposed, ReceivingAtDispose, Receiving;
+        public bool FailOpen, FailArm, FailReceive, FailRead, Block, Disposed, ReceivingAtDispose, Receiving;
+        public LmiDeviceSettings Settings;
         public double XInterval = .02;
         public int Width = 2, Height = 2;
+        public LmiFrameTriggerMode ConfiguredFrameMode;
+        public LmiRoiLimits RoiLimits = new LmiRoiLimits { WidthMin = 0, WidthMax = 27.832, HeightMin = 0, HeightMax = 17.585,
+            XMin = -16.25, XMax = -7.055, ZMin = -12.5, ZMax = 2.472 };
         public int[] Heights = { 100, 200, 300, 400 };
         public Fake(string id) { name = id; }
         public string Info { get { return name + " test device"; } }
         private void Record(string op) { lock (calls) calls.Add(name + "." + op); }
         public void Open(string ip) { Record("open"); if (FailOpen) throw new Exception("open failure"); }
-        public void Configure(LmiSubParam p, int index) { Record("configure"); }
+        public void Configure(LmiSubParam p, int index) { ConfiguredFrameMode = p.FrameTriggerMode; Record("configure"); }
+        public LmiRoiLimits ReadRoiLimits() { return RoiLimits; }
+        public LmiDeviceSettings ReadSettings()
+        {
+            Record("read");
+            if (FailRead) throw new InvalidOperationException("read failure");
+            return Settings ?? new LmiDeviceSettings { TriggerMode = LmiTriggerMode.编码器, FrameTriggerMode = LmiFrameTriggerMode.顺序,
+                Exposure = 250, XSpacing = .02, YSpacing = .02, EncoderResolution = .001, FixedLength = .04,
+                RoiX = -11.582, RoiZ = -5.085, RoiWidth = 23.305, RoiHeight = 10.028, Limits = RoiLimits };
+        }
         public void Arm() { Record("arm"); if (FailArm) throw new Exception("arm failure"); }
         public void Trigger() { Record("trigger"); }
         public LmiFrame Receive(LmiSubParam p, CancellationToken token)

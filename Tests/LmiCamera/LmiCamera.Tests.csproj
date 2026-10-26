@@ -16,6 +16,7 @@
     <Reference Include="System.Core" />
     <Reference Include="System.Drawing" />
     <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
     <Reference Include="halcondotnet"><HintPath>..\..\输出文件\halcondotnet.dll</HintPath></Reference>
     <Reference Include="GoSdkNet"><HintPath>..\..\Cam\LMI\Sdk\GoSdkNet.dll</HintPath></Reference>
     <Reference Include="kApiNet"><HintPath>..\..\Cam\LMI\Sdk\kApiNet.dll</HintPath></Reference>
@@ -24,6 +25,7 @@
       <Name>Camera</Name>
     </ProjectReference>
     <Compile Include="Program.cs" />
+    <Compile Include="ReadSettingsRegression.cs" />
     <Compile Include="LegacyAdjustRegression.cs" />
     <Content Include="..\..\输出文件\halcon.dll" Condition="Exists('..\..\输出文件\halcon.dll')">
       <Link>halcon.dll</Link>

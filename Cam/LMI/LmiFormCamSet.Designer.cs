@@ -1,4 +1,4 @@
-namespace Camera
+﻿namespace Camera
 {
     partial class LmiFormCamSet
     {
@@ -28,6 +28,7 @@ namespace Camera
             this.buttonNew = new System.Windows.Forms.Button();
             this.buttonConnect = new System.Windows.Forms.Button();
             this.buttonDisconnect = new System.Windows.Forms.Button();
+            this.buttonReadSettings = new System.Windows.Forms.Button();
             this.buttonApply = new System.Windows.Forms.Button();
             this.buttonSaveSettings = new System.Windows.Forms.Button();
             this.parameters = new System.Windows.Forms.TableLayoutPanel();
@@ -46,6 +47,7 @@ namespace Camera
             this.exposure = new System.Windows.Forms.NumericUpDown();
             this.labelStartMode = new System.Windows.Forms.Label();
             this.startModePanel = new System.Windows.Forms.FlowLayoutPanel();
+            this.sequentialStart = new System.Windows.Forms.RadioButton();
             this.softwareStart = new System.Windows.Forms.RadioButton();
             this.ioStart = new System.Windows.Forms.RadioButton();
             this.labelInputIndex = new System.Windows.Forms.Label();
@@ -74,14 +76,32 @@ namespace Camera
             this.labelDepthScale = new System.Windows.Forms.Label();
             this.depthScale = new System.Windows.Forms.Label();
             this.groupRoi = new System.Windows.Forms.GroupBox();
+            this.roiSettings = new System.Windows.Forms.TableLayoutPanel();
+            this.roiTable = new System.Windows.Forms.TableLayoutPanel();
+            this.groupHeightMapping = new System.Windows.Forms.GroupBox();
+            this.labelRoiCamera = new System.Windows.Forms.Label();
+            this.roiCameraSelection = new System.Windows.Forms.ComboBox();
+            this.labelRoiParameter = new System.Windows.Forms.Label();
+            this.labelRoiMin = new System.Windows.Forms.Label();
+            this.labelRoiValue = new System.Windows.Forms.Label();
+            this.labelRoiMax = new System.Windows.Forms.Label();
+            this.roiXValue = new System.Windows.Forms.Panel();
+            this.roiZValue = new System.Windows.Forms.Panel();
+            this.heightHelp = new System.Windows.Forms.Label();
+            this.roiWidthMin = new System.Windows.Forms.Label();
+            this.roiWidthMax = new System.Windows.Forms.Label();
+            this.roiHeightMin = new System.Windows.Forms.Label();
+            this.roiHeightMax = new System.Windows.Forms.Label();
+            this.roiXMin = new System.Windows.Forms.Label();
+            this.roiXMax = new System.Windows.Forms.Label();
+            this.roiZMin = new System.Windows.Forms.Label();
+            this.roiZMax = new System.Windows.Forms.Label();
             this.setRoi = new System.Windows.Forms.CheckBox();
             this.labelRoiAX = new System.Windows.Forms.Label();
             this.roiAX = new System.Windows.Forms.NumericUpDown();
             this.labelRoiAZ = new System.Windows.Forms.Label();
             this.roiAZ = new System.Windows.Forms.NumericUpDown();
-            this.labelRoiBX = new System.Windows.Forms.Label();
             this.roiBX = new System.Windows.Forms.NumericUpDown();
-            this.labelRoiBZ = new System.Windows.Forms.Label();
             this.roiBZ = new System.Windows.Forms.NumericUpDown();
             this.labelRoiWidth = new System.Windows.Forms.Label();
             this.roiWidth = new System.Windows.Forms.NumericUpDown();
@@ -132,6 +152,11 @@ namespace Camera
             ((System.ComponentModel.ISupportInitialize)(this.ySpacing)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.encoderResolution)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.depthRange)).BeginInit();
+            this.roiSettings.SuspendLayout();
+            this.roiTable.SuspendLayout();
+            this.roiXValue.SuspendLayout();
+            this.roiZValue.SuspendLayout();
+            this.groupHeightMapping.SuspendLayout();
             this.groupRoi.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.roiAX)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.roiAZ)).BeginInit();
@@ -165,7 +190,7 @@ namespace Camera
             this.layout.Padding = new System.Windows.Forms.Padding(8);
             this.layout.RowCount = 6;
             this.layout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 42F));
-            this.layout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 298F));
+            this.layout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 368F));
             this.layout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 42F));
             this.layout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.layout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 76F));
@@ -180,6 +205,7 @@ namespace Camera
             this.profileBar.Controls.Add(this.buttonNew);
             this.profileBar.Controls.Add(this.buttonConnect);
             this.profileBar.Controls.Add(this.buttonDisconnect);
+            this.profileBar.Controls.Add(this.buttonReadSettings);
             this.profileBar.Controls.Add(this.buttonApply);
             this.profileBar.Controls.Add(this.buttonSaveSettings);
             this.profileBar.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -238,22 +264,33 @@ namespace Camera
             this.buttonDisconnect.UseVisualStyleBackColor = true;
             this.buttonDisconnect.Click += new System.EventHandler(this.DisconnectClick);
             // 
+            // buttonReadSettings
+            //
+            this.buttonReadSettings.Enabled = false;
+            this.buttonReadSettings.Location = new System.Drawing.Point(546, 3);
+            this.buttonReadSettings.Name = "buttonReadSettings";
+            this.buttonReadSettings.Size = new System.Drawing.Size(116, 30);
+            this.buttonReadSettings.TabIndex = 5;
+            this.buttonReadSettings.Text = "读取相机参数";
+            this.buttonReadSettings.UseVisualStyleBackColor = true;
+            this.buttonReadSettings.Click += new System.EventHandler(this.ReadSettingsClick);
+            //
             // buttonApply
             // 
-            this.buttonApply.Location = new System.Drawing.Point(546, 3);
+            this.buttonApply.Location = new System.Drawing.Point(668, 3);
             this.buttonApply.Name = "buttonApply";
             this.buttonApply.Size = new System.Drawing.Size(86, 30);
-            this.buttonApply.TabIndex = 5;
+            this.buttonApply.TabIndex = 6;
             this.buttonApply.Text = "应用参数";
             this.buttonApply.UseVisualStyleBackColor = true;
             this.buttonApply.Click += new System.EventHandler(this.ApplyClick);
             // 
             // buttonSaveSettings
             // 
-            this.buttonSaveSettings.Location = new System.Drawing.Point(638, 3);
+            this.buttonSaveSettings.Location = new System.Drawing.Point(760, 3);
             this.buttonSaveSettings.Name = "buttonSaveSettings";
             this.buttonSaveSettings.Size = new System.Drawing.Size(86, 30);
-            this.buttonSaveSettings.TabIndex = 6;
+            this.buttonSaveSettings.TabIndex = 7;
             this.buttonSaveSettings.Text = "保存参数";
             this.buttonSaveSettings.UseVisualStyleBackColor = true;
             this.buttonSaveSettings.Click += new System.EventHandler(this.SaveSettingsClick);
@@ -266,13 +303,13 @@ namespace Camera
             this.parameters.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 33.33333F));
             this.parameters.Controls.Add(this.groupAcquisition, 0, 0);
             this.parameters.Controls.Add(this.groupImage, 1, 0);
-            this.parameters.Controls.Add(this.groupRoi, 2, 0);
+            this.parameters.Controls.Add(this.roiSettings, 2, 0);
             this.parameters.Dock = System.Windows.Forms.DockStyle.Fill;
             this.parameters.Location = new System.Drawing.Point(11, 53);
             this.parameters.Name = "parameters";
             this.parameters.RowCount = 1;
             this.parameters.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.parameters.Size = new System.Drawing.Size(1238, 292);
+            this.parameters.Size = new System.Drawing.Size(1238, 362);
             this.parameters.TabIndex = 1;
             // 
             // groupAcquisition
@@ -298,7 +335,7 @@ namespace Camera
             this.groupAcquisition.Dock = System.Windows.Forms.DockStyle.Fill;
             this.groupAcquisition.Location = new System.Drawing.Point(3, 3);
             this.groupAcquisition.Name = "groupAcquisition";
-            this.groupAcquisition.Size = new System.Drawing.Size(406, 286);
+            this.groupAcquisition.Size = new System.Drawing.Size(406, 356);
             this.groupAcquisition.TabIndex = 0;
             this.groupAcquisition.TabStop = false;
             this.groupAcquisition.Text = "连接与采集";
@@ -365,7 +402,7 @@ namespace Camera
             this.labelTriggerMode.Name = "labelTriggerMode";
             this.labelTriggerMode.Size = new System.Drawing.Size(170, 20);
             this.labelTriggerMode.TabIndex = 6;
-            this.labelTriggerMode.Text = "触发模式：";
+            this.labelTriggerMode.Text = "轮廓触发：";
             // 
             // triggerMode
             // 
@@ -465,16 +502,26 @@ namespace Camera
             this.labelStartMode.Name = "labelStartMode";
             this.labelStartMode.Size = new System.Drawing.Size(170, 20);
             this.labelStartMode.TabIndex = 12;
-            this.labelStartMode.Text = "开始方式：";
+            this.labelStartMode.Text = "帧触发：";
             // 
             // startModePanel
             // 
-            this.startModePanel.Controls.Add(this.softwareStart);
+            this.startModePanel.Controls.Add(this.sequentialStart);
             this.startModePanel.Controls.Add(this.ioStart);
+            this.startModePanel.Controls.Add(this.softwareStart);
             this.startModePanel.Location = new System.Drawing.Point(179, 178);
             this.startModePanel.Name = "startModePanel";
             this.startModePanel.Size = new System.Drawing.Size(205, 27);
             this.startModePanel.TabIndex = 13;
+            this.startModePanel.WrapContents = false;
+            // sequentialStart
+            this.sequentialStart.AutoSize = true;
+            this.sequentialStart.Location = new System.Drawing.Point(3, 3);
+            this.sequentialStart.Name = "sequentialStart";
+            this.sequentialStart.Size = new System.Drawing.Size(50, 21);
+            this.sequentialStart.TabIndex = 0;
+            this.sequentialStart.Text = "顺序";
+            this.sequentialStart.CheckedChanged += new System.EventHandler(this.Changed);
             // 
             // softwareStart
             // 
@@ -482,10 +529,10 @@ namespace Camera
             this.softwareStart.Checked = true;
             this.softwareStart.Location = new System.Drawing.Point(3, 3);
             this.softwareStart.Name = "softwareStart";
-            this.softwareStart.Size = new System.Drawing.Size(50, 21);
-            this.softwareStart.TabIndex = 0;
+            this.softwareStart.Size = new System.Drawing.Size(64, 21);
+            this.softwareStart.TabIndex = 2;
             this.softwareStart.TabStop = true;
-            this.softwareStart.Text = "软件";
+            this.softwareStart.Text = "软触发";
             this.softwareStart.CheckedChanged += new System.EventHandler(this.Changed);
             // 
             // ioStart
@@ -579,7 +626,7 @@ namespace Camera
             this.groupImage.Dock = System.Windows.Forms.DockStyle.Fill;
             this.groupImage.Location = new System.Drawing.Point(415, 3);
             this.groupImage.Name = "groupImage";
-            this.groupImage.Size = new System.Drawing.Size(406, 286);
+            this.groupImage.Size = new System.Drawing.Size(406, 356);
             this.groupImage.TabIndex = 1;
             this.groupImage.TabStop = false;
             this.groupImage.Text = "图像与分辨率";
@@ -605,7 +652,6 @@ namespace Camera
             this.startOffset.Name = "startOffset";
             this.startOffset.Size = new System.Drawing.Size(205, 23);
             this.startOffset.TabIndex = 1;
-            this.toolTip.SetToolTip(this.startOffset, "额外采集并丢弃的前导行；与图像起点相加后截取。");
             this.startOffset.ValueChanged += new System.EventHandler(this.Changed);
             // 
             // labelCaptureRows
@@ -718,7 +764,6 @@ namespace Camera
             this.imageColumns.Name = "imageColumns";
             this.imageColumns.Size = new System.Drawing.Size(205, 23);
             this.imageColumns.TabIndex = 9;
-            this.toolTip.SetToolTip(this.imageColumns, "0 使用设备返回的完整宽度；非 0 时从左侧截取指定宽度。");
             this.imageColumns.ValueChanged += new System.EventHandler(this.Changed);
             // 
             // labelXSpacing
@@ -753,7 +798,6 @@ namespace Camera
             this.xSpacing.Name = "xSpacing";
             this.xSpacing.Size = new System.Drawing.Size(205, 23);
             this.xSpacing.TabIndex = 11;
-            this.toolTip.SetToolTip(this.xSpacing, "支持时设置硬件间距，否则依据实际 X 坐标最近邻重采样。");
             this.xSpacing.Value = new decimal(new int[] {
             2,
             0,
@@ -832,7 +876,6 @@ namespace Camera
             this.encoderResolution.Name = "encoderResolution";
             this.encoderResolution.Size = new System.Drawing.Size(205, 23);
             this.encoderResolution.TabIndex = 15;
-            this.toolTip.SetToolTip(this.encoderResolution, "编码器和机械机构对应的 mm/tick，替代其他厂商的编码器分频参数。");
             this.encoderResolution.Value = new decimal(new int[] {
             1,
             0,
@@ -872,7 +915,6 @@ namespace Camera
             this.depthRange.Name = "depthRange";
             this.depthRange.Size = new System.Drawing.Size(205, 23);
             this.depthRange.TabIndex = 17;
-            this.toolTip.SetToolTip(this.depthRange, "16 位高度图以 0 为中心映射；超出范围的高度在 16 位图中为无效点。");
             this.depthRange.Value = new decimal(new int[] {
             12,
             0,
@@ -895,312 +937,355 @@ namespace Camera
             this.depthScale.Size = new System.Drawing.Size(205, 20);
             this.depthScale.TabIndex = 19;
             this.depthScale.Text = "-- mm/灰度";
-            // 
+            // roiSettings
+            this.roiSettings.Name = "roiSettings";
+            this.roiSettings.ColumnCount = 1;
+            this.roiSettings.RowCount = 2;
+            this.roiSettings.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.roiSettings.Location = new System.Drawing.Point(827, 3);
+            this.roiSettings.Size = new System.Drawing.Size(408, 356);
+            this.roiSettings.TabIndex = 2;
+            this.roiSettings.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.roiSettings.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 256F));
+            this.roiSettings.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.roiSettings.Controls.Add(this.groupRoi, 0, 0);
+            this.roiSettings.Controls.Add(this.groupHeightMapping, 0, 1);
             // groupRoi
-            // 
-            this.groupRoi.Controls.Add(this.setRoi);
-            this.groupRoi.Controls.Add(this.labelRoiAX);
-            this.groupRoi.Controls.Add(this.roiAX);
-            this.groupRoi.Controls.Add(this.labelRoiAZ);
-            this.groupRoi.Controls.Add(this.roiAZ);
-            this.groupRoi.Controls.Add(this.labelRoiBX);
-            this.groupRoi.Controls.Add(this.roiBX);
-            this.groupRoi.Controls.Add(this.labelRoiBZ);
-            this.groupRoi.Controls.Add(this.roiBZ);
-            this.groupRoi.Controls.Add(this.labelRoiWidth);
-            this.groupRoi.Controls.Add(this.roiWidth);
-            this.groupRoi.Controls.Add(this.labelRoiHeight);
-            this.groupRoi.Controls.Add(this.roiHeight);
-            this.groupRoi.Controls.Add(this.roiHelp);
-            this.groupRoi.Controls.Add(this.labelHeightCenter);
-            this.groupRoi.Controls.Add(this.heightCenter);
-            this.groupRoi.Controls.Add(this.autoHeightCenter);
-            this.groupRoi.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.groupRoi.Location = new System.Drawing.Point(827, 3);
             this.groupRoi.Name = "groupRoi";
-            this.groupRoi.Size = new System.Drawing.Size(408, 286);
-            this.groupRoi.TabIndex = 2;
+            this.groupRoi.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.groupRoi.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
+            this.groupRoi.Size = new System.Drawing.Size(408, 252);
+            this.groupRoi.TabIndex = 0;
             this.groupRoi.TabStop = false;
-            this.groupRoi.Text = "硬件 ROI（mm）";
-            // 
+            this.groupRoi.Text = "Active Area / 硬件 ROI（mm）";
+            this.groupRoi.Controls.Add(this.setRoi);
+            this.groupRoi.Controls.Add(this.labelRoiCamera);
+            this.groupRoi.Controls.Add(this.roiCameraSelection);
+            this.groupRoi.Controls.Add(this.roiTable);
+            this.groupRoi.Controls.Add(this.roiHelp);
             // setRoi
-            // 
-            this.setRoi.AutoSize = true;
-            this.setRoi.Location = new System.Drawing.Point(10, 27);
             this.setRoi.Name = "setRoi";
-            this.setRoi.Size = new System.Drawing.Size(235, 21);
-            this.setRoi.TabIndex = 0;
+            this.setRoi.AutoSize = true;
+            this.setRoi.Location = new System.Drawing.Point(10, 22);
             this.setRoi.Text = "设置硬件 ROI（关闭时沿用设备 ROI）";
+            this.setRoi.TabIndex = 0;
             this.setRoi.CheckedChanged += new System.EventHandler(this.Changed);
-            // 
-            // labelRoiAX
-            // 
-            this.labelRoiAX.Location = new System.Drawing.Point(10, 54);
-            this.labelRoiAX.Name = "labelRoiAX";
-            this.labelRoiAX.Size = new System.Drawing.Size(170, 20);
-            this.labelRoiAX.TabIndex = 1;
-            this.labelRoiAX.Text = "A 头 X 起点：";
-            // 
-            // roiAX
-            // 
-            this.roiAX.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.roiAX.DecimalPlaces = 4;
-            this.roiAX.Increment = new decimal(new int[] {
-            1,
-            0,
-            0,
-            196608});
-            this.roiAX.Location = new System.Drawing.Point(182, 50);
-            this.roiAX.Maximum = new decimal(new int[] {
-            100000,
-            0,
-            0,
-            0});
-            this.roiAX.Minimum = new decimal(new int[] {
-            100000,
-            0,
-            0,
-            -2147483648});
-            this.roiAX.Name = "roiAX";
-            this.roiAX.Size = new System.Drawing.Size(207, 23);
-            this.roiAX.TabIndex = 2;
-            this.roiAX.ValueChanged += new System.EventHandler(this.Changed);
-            // 
-            // labelRoiAZ
-            // 
-            this.labelRoiAZ.Location = new System.Drawing.Point(10, 80);
-            this.labelRoiAZ.Name = "labelRoiAZ";
-            this.labelRoiAZ.Size = new System.Drawing.Size(170, 20);
-            this.labelRoiAZ.TabIndex = 3;
-            this.labelRoiAZ.Text = "A 头 Z 起点：";
-            // 
-            // roiAZ
-            // 
-            this.roiAZ.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.roiAZ.DecimalPlaces = 4;
-            this.roiAZ.Increment = new decimal(new int[] {
-            1,
-            0,
-            0,
-            196608});
-            this.roiAZ.Location = new System.Drawing.Point(182, 76);
-            this.roiAZ.Maximum = new decimal(new int[] {
-            100000,
-            0,
-            0,
-            0});
-            this.roiAZ.Minimum = new decimal(new int[] {
-            100000,
-            0,
-            0,
-            -2147483648});
-            this.roiAZ.Name = "roiAZ";
-            this.roiAZ.Size = new System.Drawing.Size(207, 23);
-            this.roiAZ.TabIndex = 4;
-            this.roiAZ.ValueChanged += new System.EventHandler(this.Changed);
-            // 
-            // labelRoiBX
-            // 
-            this.labelRoiBX.Location = new System.Drawing.Point(10, 106);
-            this.labelRoiBX.Name = "labelRoiBX";
-            this.labelRoiBX.Size = new System.Drawing.Size(170, 20);
-            this.labelRoiBX.TabIndex = 5;
-            this.labelRoiBX.Text = "B 头 X 起点：";
-            // 
-            // roiBX
-            // 
-            this.roiBX.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.roiBX.DecimalPlaces = 4;
-            this.roiBX.Increment = new decimal(new int[] {
-            1,
-            0,
-            0,
-            196608});
-            this.roiBX.Location = new System.Drawing.Point(182, 102);
-            this.roiBX.Maximum = new decimal(new int[] {
-            100000,
-            0,
-            0,
-            0});
-            this.roiBX.Minimum = new decimal(new int[] {
-            100000,
-            0,
-            0,
-            -2147483648});
-            this.roiBX.Name = "roiBX";
-            this.roiBX.Size = new System.Drawing.Size(207, 23);
-            this.roiBX.TabIndex = 6;
-            this.roiBX.ValueChanged += new System.EventHandler(this.Changed);
-            // 
-            // labelRoiBZ
-            // 
-            this.labelRoiBZ.Location = new System.Drawing.Point(10, 132);
-            this.labelRoiBZ.Name = "labelRoiBZ";
-            this.labelRoiBZ.Size = new System.Drawing.Size(170, 20);
-            this.labelRoiBZ.TabIndex = 7;
-            this.labelRoiBZ.Text = "B 头 Z 起点：";
-            // 
-            // roiBZ
-            // 
-            this.roiBZ.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.roiBZ.DecimalPlaces = 4;
-            this.roiBZ.Increment = new decimal(new int[] {
-            1,
-            0,
-            0,
-            196608});
-            this.roiBZ.Location = new System.Drawing.Point(182, 128);
-            this.roiBZ.Maximum = new decimal(new int[] {
-            100000,
-            0,
-            0,
-            0});
-            this.roiBZ.Minimum = new decimal(new int[] {
-            100000,
-            0,
-            0,
-            -2147483648});
-            this.roiBZ.Name = "roiBZ";
-            this.roiBZ.Size = new System.Drawing.Size(207, 23);
-            this.roiBZ.TabIndex = 8;
-            this.roiBZ.ValueChanged += new System.EventHandler(this.Changed);
-            // 
+            // labelRoiCamera
+            this.labelRoiCamera.Name = "labelRoiCamera";
+            this.labelRoiCamera.Location = new System.Drawing.Point(10, 48);
+            this.labelRoiCamera.Size = new System.Drawing.Size(62, 22);
+            this.labelRoiCamera.Text = "传感器：";
+            // roiCameraSelection
+            this.roiCameraSelection.Name = "roiCameraSelection";
+            this.roiCameraSelection.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.roiCameraSelection.Location = new System.Drawing.Point(76, 45);
+            this.roiCameraSelection.Size = new System.Drawing.Size(165, 25);
+            this.roiCameraSelection.TabIndex = 1;
+            this.roiCameraSelection.SelectedIndexChanged += new System.EventHandler(this.RoiCameraChanged);
+            // roiTable
+            this.roiTable.Name = "roiTable";
+            this.roiTable.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right));
+            this.roiTable.Location = new System.Drawing.Point(8, 76);
+            this.roiTable.Size = new System.Drawing.Size(392, 148);
+            this.roiTable.ColumnCount = 4;
+            this.roiTable.RowCount = 5;
+            this.roiTable.TabIndex = 2;
+            this.roiTable.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 43F));
+            this.roiTable.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 17F));
+            this.roiTable.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 23F));
+            this.roiTable.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 17F));
+            this.roiTable.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 20F));
+            this.roiTable.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 32F));
+            this.roiTable.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 32F));
+            this.roiTable.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 32F));
+            this.roiTable.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 32F));
+            // labelRoiParameter
+            this.labelRoiParameter.Name = "labelRoiParameter";
+            this.labelRoiParameter.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.labelRoiParameter.Text = "参数（mm）";
+            this.labelRoiParameter.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.labelRoiParameter.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.roiTable.Controls.Add(this.labelRoiParameter, 0, 0);
+            // labelRoiMin
+            this.labelRoiMin.Name = "labelRoiMin";
+            this.labelRoiMin.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.labelRoiMin.Text = "Min";
+            this.labelRoiMin.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.labelRoiMin.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.roiTable.Controls.Add(this.labelRoiMin, 1, 0);
+            // labelRoiValue
+            this.labelRoiValue.Name = "labelRoiValue";
+            this.labelRoiValue.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.labelRoiValue.Text = "Value";
+            this.labelRoiValue.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.labelRoiValue.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.roiTable.Controls.Add(this.labelRoiValue, 2, 0);
+            // labelRoiMax
+            this.labelRoiMax.Name = "labelRoiMax";
+            this.labelRoiMax.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.labelRoiMax.Text = "Max";
+            this.labelRoiMax.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.labelRoiMax.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.roiTable.Controls.Add(this.labelRoiMax, 3, 0);
             // labelRoiWidth
-            // 
-            this.labelRoiWidth.Location = new System.Drawing.Point(10, 158);
             this.labelRoiWidth.Name = "labelRoiWidth";
-            this.labelRoiWidth.Size = new System.Drawing.Size(170, 20);
-            this.labelRoiWidth.TabIndex = 9;
-            this.labelRoiWidth.Text = "ROI 宽度：";
-            // 
-            // roiWidth
-            // 
-            this.roiWidth.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.roiWidth.DecimalPlaces = 4;
-            this.roiWidth.Increment = new decimal(new int[] {
-            1,
-            0,
-            0,
-            196608});
-            this.roiWidth.Location = new System.Drawing.Point(182, 154);
-            this.roiWidth.Maximum = new decimal(new int[] {
-            100000,
-            0,
-            0,
-            0});
-            this.roiWidth.Minimum = new decimal(new int[] {
-            1,
-            0,
-            0,
-            262144});
-            this.roiWidth.Name = "roiWidth";
-            this.roiWidth.Size = new System.Drawing.Size(207, 23);
-            this.roiWidth.TabIndex = 10;
-            this.roiWidth.Value = new decimal(new int[] {
-            20,
-            0,
-            0,
-            0});
-            this.roiWidth.ValueChanged += new System.EventHandler(this.Changed);
-            // 
+            this.labelRoiWidth.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.labelRoiWidth.Text = "X Field of View\r\nX 视野宽度";
+            this.labelRoiWidth.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.labelRoiWidth.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.labelRoiWidth.Font = new System.Drawing.Font("Microsoft YaHei UI", 8.25F);
+            this.roiTable.Controls.Add(this.labelRoiWidth, 0, 1);
+            this.roiTable.Controls.Add(this.roiWidthMin, 1, 1);
+            this.roiTable.Controls.Add(this.roiWidth, 2, 1);
+            this.roiTable.Controls.Add(this.roiWidthMax, 3, 1);
+            // roiWidthMin
+            this.roiWidthMin.Name = "roiWidthMin";
+            this.roiWidthMin.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.roiWidthMin.Text = "—";
+            this.roiWidthMin.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.roiWidthMin.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.roiWidthMin.Margin = new System.Windows.Forms.Padding(2, 5, 2, 4);
+            this.roiWidthMin.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.roiWidthMin.BackColor = System.Drawing.SystemColors.Control;
+            this.roiWidthMin.Font = new System.Drawing.Font("Microsoft YaHei UI", 8.25F);
+            // roiWidthMax
+            this.roiWidthMax.Name = "roiWidthMax";
+            this.roiWidthMax.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.roiWidthMax.Text = "—";
+            this.roiWidthMax.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.roiWidthMax.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.roiWidthMax.Margin = new System.Windows.Forms.Padding(2, 5, 2, 4);
+            this.roiWidthMax.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.roiWidthMax.BackColor = System.Drawing.SystemColors.Control;
+            this.roiWidthMax.Font = new System.Drawing.Font("Microsoft YaHei UI", 8.25F);
             // labelRoiHeight
-            // 
-            this.labelRoiHeight.Location = new System.Drawing.Point(10, 184);
             this.labelRoiHeight.Name = "labelRoiHeight";
-            this.labelRoiHeight.Size = new System.Drawing.Size(170, 20);
-            this.labelRoiHeight.TabIndex = 11;
-            this.labelRoiHeight.Text = "ROI 深度：";
-            // 
+            this.labelRoiHeight.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.labelRoiHeight.Text = "Measurement Range\r\nZ 测量范围";
+            this.labelRoiHeight.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.labelRoiHeight.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.labelRoiHeight.Font = new System.Drawing.Font("Microsoft YaHei UI", 8.25F);
+            this.roiTable.Controls.Add(this.labelRoiHeight, 0, 2);
+            this.roiTable.Controls.Add(this.roiHeightMin, 1, 2);
+            this.roiTable.Controls.Add(this.roiHeight, 2, 2);
+            this.roiTable.Controls.Add(this.roiHeightMax, 3, 2);
+            // roiHeightMin
+            this.roiHeightMin.Name = "roiHeightMin";
+            this.roiHeightMin.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.roiHeightMin.Text = "—";
+            this.roiHeightMin.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.roiHeightMin.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.roiHeightMin.Margin = new System.Windows.Forms.Padding(2, 5, 2, 4);
+            this.roiHeightMin.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.roiHeightMin.BackColor = System.Drawing.SystemColors.Control;
+            this.roiHeightMin.Font = new System.Drawing.Font("Microsoft YaHei UI", 8.25F);
+            // roiHeightMax
+            this.roiHeightMax.Name = "roiHeightMax";
+            this.roiHeightMax.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.roiHeightMax.Text = "—";
+            this.roiHeightMax.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.roiHeightMax.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.roiHeightMax.Margin = new System.Windows.Forms.Padding(2, 5, 2, 4);
+            this.roiHeightMax.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.roiHeightMax.BackColor = System.Drawing.SystemColors.Control;
+            this.roiHeightMax.Font = new System.Drawing.Font("Microsoft YaHei UI", 8.25F);
+            // labelRoiAX
+            this.labelRoiAX.Name = "labelRoiAX";
+            this.labelRoiAX.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.labelRoiAX.Text = "X Start / X 起点";
+            this.labelRoiAX.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.labelRoiAX.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.labelRoiAX.Font = new System.Drawing.Font("Microsoft YaHei UI", 8.25F);
+            this.roiTable.Controls.Add(this.labelRoiAX, 0, 3);
+            this.roiTable.Controls.Add(this.roiXMin, 1, 3);
+            this.roiTable.Controls.Add(this.roiXValue, 2, 3);
+            this.roiTable.Controls.Add(this.roiXMax, 3, 3);
+            // roiXMin
+            this.roiXMin.Name = "roiXMin";
+            this.roiXMin.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.roiXMin.Text = "—";
+            this.roiXMin.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.roiXMin.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.roiXMin.Margin = new System.Windows.Forms.Padding(2, 5, 2, 4);
+            this.roiXMin.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.roiXMin.BackColor = System.Drawing.SystemColors.Control;
+            this.roiXMin.Font = new System.Drawing.Font("Microsoft YaHei UI", 8.25F);
+            // roiXMax
+            this.roiXMax.Name = "roiXMax";
+            this.roiXMax.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.roiXMax.Text = "—";
+            this.roiXMax.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.roiXMax.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.roiXMax.Margin = new System.Windows.Forms.Padding(2, 5, 2, 4);
+            this.roiXMax.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.roiXMax.BackColor = System.Drawing.SystemColors.Control;
+            this.roiXMax.Font = new System.Drawing.Font("Microsoft YaHei UI", 8.25F);
+            // labelRoiAZ
+            this.labelRoiAZ.Name = "labelRoiAZ";
+            this.labelRoiAZ.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.labelRoiAZ.Text = "Z Start / Z 起点";
+            this.labelRoiAZ.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.labelRoiAZ.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.labelRoiAZ.Font = new System.Drawing.Font("Microsoft YaHei UI", 8.25F);
+            this.roiTable.Controls.Add(this.labelRoiAZ, 0, 4);
+            this.roiTable.Controls.Add(this.roiZMin, 1, 4);
+            this.roiTable.Controls.Add(this.roiZValue, 2, 4);
+            this.roiTable.Controls.Add(this.roiZMax, 3, 4);
+            // roiZMin
+            this.roiZMin.Name = "roiZMin";
+            this.roiZMin.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.roiZMin.Text = "—";
+            this.roiZMin.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.roiZMin.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.roiZMin.Margin = new System.Windows.Forms.Padding(2, 5, 2, 4);
+            this.roiZMin.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.roiZMin.BackColor = System.Drawing.SystemColors.Control;
+            this.roiZMin.Font = new System.Drawing.Font("Microsoft YaHei UI", 8.25F);
+            // roiZMax
+            this.roiZMax.Name = "roiZMax";
+            this.roiZMax.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.roiZMax.Text = "—";
+            this.roiZMax.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.roiZMax.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.roiZMax.Margin = new System.Windows.Forms.Padding(2, 5, 2, 4);
+            this.roiZMax.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.roiZMax.BackColor = System.Drawing.SystemColors.Control;
+            this.roiZMax.Font = new System.Drawing.Font("Microsoft YaHei UI", 8.25F);
+            // roiWidth
+            this.roiWidth.Name = "roiWidth";
+            this.roiWidth.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.roiWidth.DecimalPlaces = 4;
+            this.roiWidth.Increment = 0.001m;
+            this.roiWidth.Minimum = 0.0001m;
+            this.roiWidth.Maximum = 100000m;
+            this.roiWidth.Value = 20m;
+            this.roiWidth.Margin = new System.Windows.Forms.Padding(2, 5, 2, 4);
+            this.roiWidth.Size = new System.Drawing.Size(86, 23);
+            this.roiWidth.TabIndex = 0;
+            this.roiWidth.ValueChanged += new System.EventHandler(this.Changed);
             // roiHeight
-            // 
-            this.roiHeight.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.roiHeight.DecimalPlaces = 4;
-            this.roiHeight.Increment = new decimal(new int[] {
-            1,
-            0,
-            0,
-            196608});
-            this.roiHeight.Location = new System.Drawing.Point(182, 180);
-            this.roiHeight.Maximum = new decimal(new int[] {
-            100000,
-            0,
-            0,
-            0});
-            this.roiHeight.Minimum = new decimal(new int[] {
-            1,
-            0,
-            0,
-            262144});
             this.roiHeight.Name = "roiHeight";
-            this.roiHeight.Size = new System.Drawing.Size(207, 23);
-            this.roiHeight.TabIndex = 12;
-            this.roiHeight.Value = new decimal(new int[] {
-            12,
-            0,
-            0,
-            0});
+            this.roiHeight.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.roiHeight.DecimalPlaces = 4;
+            this.roiHeight.Increment = 0.001m;
+            this.roiHeight.Minimum = 0.0001m;
+            this.roiHeight.Maximum = 100000m;
+            this.roiHeight.Value = 12m;
+            this.roiHeight.Margin = new System.Windows.Forms.Padding(2, 5, 2, 4);
+            this.roiHeight.Size = new System.Drawing.Size(86, 23);
+            this.roiHeight.TabIndex = 1;
             this.roiHeight.ValueChanged += new System.EventHandler(this.Changed);
-            // 
+            // roiAX
+            this.roiAX.Name = "roiAX";
+            this.roiAX.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.roiAX.DecimalPlaces = 4;
+            this.roiAX.Increment = 0.001m;
+            this.roiAX.Minimum = -100000m;
+            this.roiAX.Maximum = 100000m;
+            this.roiAX.Value = 0m;
+            this.roiAX.Margin = new System.Windows.Forms.Padding(0);
+            this.roiAX.Size = new System.Drawing.Size(86, 23);
+            this.roiAX.TabIndex = 0;
+            this.roiAX.ValueChanged += new System.EventHandler(this.Changed);
+            // roiBX
+            this.roiBX.Name = "roiBX";
+            this.roiBX.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.roiBX.DecimalPlaces = 4;
+            this.roiBX.Increment = 0.001m;
+            this.roiBX.Minimum = -100000m;
+            this.roiBX.Maximum = 100000m;
+            this.roiBX.Value = 0m;
+            this.roiBX.Margin = new System.Windows.Forms.Padding(0);
+            this.roiBX.Size = new System.Drawing.Size(86, 23);
+            this.roiBX.TabIndex = 1;
+            this.roiBX.ValueChanged += new System.EventHandler(this.Changed);
+            // roiAZ
+            this.roiAZ.Name = "roiAZ";
+            this.roiAZ.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.roiAZ.DecimalPlaces = 4;
+            this.roiAZ.Increment = 0.001m;
+            this.roiAZ.Minimum = -100000m;
+            this.roiAZ.Maximum = 100000m;
+            this.roiAZ.Value = 0m;
+            this.roiAZ.Margin = new System.Windows.Forms.Padding(0);
+            this.roiAZ.Size = new System.Drawing.Size(86, 23);
+            this.roiAZ.TabIndex = 0;
+            this.roiAZ.ValueChanged += new System.EventHandler(this.Changed);
+            // roiBZ
+            this.roiBZ.Name = "roiBZ";
+            this.roiBZ.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.roiBZ.DecimalPlaces = 4;
+            this.roiBZ.Increment = 0.001m;
+            this.roiBZ.Minimum = -100000m;
+            this.roiBZ.Maximum = 100000m;
+            this.roiBZ.Value = 0m;
+            this.roiBZ.Margin = new System.Windows.Forms.Padding(0);
+            this.roiBZ.Size = new System.Drawing.Size(86, 23);
+            this.roiBZ.TabIndex = 1;
+            this.roiBZ.ValueChanged += new System.EventHandler(this.Changed);
+            // roiXValue
+            this.roiXValue.Name = "roiXValue";
+            this.roiXValue.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.roiXValue.Margin = new System.Windows.Forms.Padding(2, 5, 2, 4);
+            this.roiXValue.Controls.Add(this.roiAX);
+            this.roiXValue.Controls.Add(this.roiBX);
+            // roiZValue
+            this.roiZValue.Name = "roiZValue";
+            this.roiZValue.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.roiZValue.Margin = new System.Windows.Forms.Padding(2, 5, 2, 4);
+            this.roiZValue.Controls.Add(this.roiAZ);
+            this.roiZValue.Controls.Add(this.roiBZ);
             // roiHelp
-            // 
-            this.roiHelp.ForeColor = System.Drawing.Color.DimGray;
-            this.roiHelp.Location = new System.Drawing.Point(10, 259);
             this.roiHelp.Name = "roiHelp";
-            this.roiHelp.Size = new System.Drawing.Size(380, 20);
-            this.roiHelp.TabIndex = 13;
-            this.roiHelp.Text = "A/B 共用零位；修改后请重新标定并保存。";
-            // 
+            this.roiHelp.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right));
+            this.roiHelp.Location = new System.Drawing.Point(10, 228);
+            this.roiHelp.Size = new System.Drawing.Size(390, 18);
+            this.roiHelp.ForeColor = System.Drawing.Color.DimGray;
+            this.roiHelp.Font = new System.Drawing.Font("Microsoft YaHei UI", 8.25F);
+            this.roiHelp.Text = "单位：mm。Min / Max 为设备当前允许范围。";
+            // groupHeightMapping
+            this.groupHeightMapping.Name = "groupHeightMapping";
+            this.groupHeightMapping.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.groupHeightMapping.Margin = new System.Windows.Forms.Padding(0);
+            this.groupHeightMapping.Size = new System.Drawing.Size(408, 100);
+            this.groupHeightMapping.TabIndex = 1;
+            this.groupHeightMapping.TabStop = false;
+            this.groupHeightMapping.Text = "软件高度换算（独立于硬件 ROI）";
+            this.groupHeightMapping.Controls.Add(this.labelHeightCenter);
+            this.groupHeightMapping.Controls.Add(this.heightCenter);
+            this.groupHeightMapping.Controls.Add(this.autoHeightCenter);
+            this.groupHeightMapping.Controls.Add(this.heightHelp);
             // labelHeightCenter
-            // 
-            this.labelHeightCenter.Location = new System.Drawing.Point(10, 210);
             this.labelHeightCenter.Name = "labelHeightCenter";
-            this.labelHeightCenter.Size = new System.Drawing.Size(170, 20);
-            this.labelHeightCenter.TabIndex = 14;
+            this.labelHeightCenter.Location = new System.Drawing.Point(10, 27);
+            this.labelHeightCenter.Size = new System.Drawing.Size(170, 22);
             this.labelHeightCenter.Text = "高度零位 (mm)：";
-            // 
             // heightCenter
-            // 
-            this.heightCenter.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.heightCenter.DecimalPlaces = 5;
-            this.heightCenter.Increment = new decimal(new int[] {
-            1,
-            0,
-            0,
-            196608});
-            this.heightCenter.Location = new System.Drawing.Point(182, 206);
-            this.heightCenter.Maximum = new decimal(new int[] {
-            2147483647,
-            0,
-            0,
-            327680});
-            this.heightCenter.Minimum = new decimal(new int[] {
-            2147483647,
-            0,
-            0,
-            -2147155968});
             this.heightCenter.Name = "heightCenter";
+            this.heightCenter.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right));
+            this.heightCenter.DecimalPlaces = 5;
+            this.heightCenter.Increment = 0.001m;
+            this.heightCenter.Minimum = -21474.83647m;
+            this.heightCenter.Maximum = 21474.83647m;
+            this.heightCenter.Location = new System.Drawing.Point(182, 24);
             this.heightCenter.Size = new System.Drawing.Size(207, 23);
-            this.heightCenter.TabIndex = 15;
-            this.toolTip.SetToolTip(this.heightCenter, "固定高度零位只平移 LMI 高度，不修改深度视野、深度刻度或旧算法。A/B 共用同一零位。");
+            this.heightCenter.TabIndex = 0;
             this.heightCenter.ValueChanged += new System.EventHandler(this.Changed);
-            // 
             // autoHeightCenter
-            // 
-            this.autoHeightCenter.AutoSize = true;
-            this.autoHeightCenter.Location = new System.Drawing.Point(10, 235);
             this.autoHeightCenter.Name = "autoHeightCenter";
-            this.autoHeightCenter.Size = new System.Drawing.Size(207, 21);
-            this.autoHeightCenter.TabIndex = 16;
+            this.autoHeightCenter.AutoSize = true;
+            this.autoHeightCenter.Location = new System.Drawing.Point(10, 51);
             this.autoHeightCenter.Text = "下次采集确定高度零位（仅一次）";
-            this.toolTip.SetToolTip(this.autoHeightCenter, "仅下一次有效采集确定一次，随后关闭；确定后请保存参数。不会逐帧自动归零。");
+            this.autoHeightCenter.TabIndex = 1;
             this.autoHeightCenter.CheckedChanged += new System.EventHandler(this.Changed);
+            // heightHelp
+            this.heightHelp.Name = "heightHelp";
+            this.heightHelp.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right));
+            this.heightHelp.Location = new System.Drawing.Point(10, 76);
+            this.heightHelp.Size = new System.Drawing.Size(390, 18);
+            this.heightHelp.ForeColor = System.Drawing.Color.DimGray;
+            this.heightHelp.Font = new System.Drawing.Font("Microsoft YaHei UI", 8.25F);
+            this.heightHelp.Text = "A/B 共用零位；改变后需重做双相机标定并保存。";
             // 
             // actions
             // 
@@ -1286,7 +1371,6 @@ namespace Camera
             this.buttonSaveImage.Size = new System.Drawing.Size(110, 30);
             this.buttonSaveImage.TabIndex = 6;
             this.buttonSaveImage.Text = "保存当前图像";
-            this.toolTip.SetToolTip(this.buttonSaveImage, "默认保存检测用 16 位单通道高度图，与当前预览模式无关。当前显示图可单独导出用于预览。");
             this.buttonSaveImage.UseVisualStyleBackColor = true;
             this.buttonSaveImage.Click += new System.EventHandler(this.SaveImageClick);
             // 
@@ -1430,6 +1514,98 @@ namespace Camera
             // timer
             // 
             this.timer.Tick += new System.EventHandler(this.Poll);
+            // Parameter hover descriptions
+            this.toolTip.AutoPopDelay = 20000;
+            this.toolTip.InitialDelay = 450;
+            this.toolTip.ReshowDelay = 100;
+            this.toolTip.ShowAlways = true;
+            this.toolTip.IsBalloon = true;
+            this.toolTip.ToolTipIcon = System.Windows.Forms.ToolTipIcon.Info;
+            this.toolTip.ToolTipTitle = "LMI 参数说明";
+            this.toolTip.SetToolTip(this.names, "选择当前相机参数组。各参数组分别保存采集、ROI、固定零位及双相机标定。");
+            this.toolTip.SetToolTip(this.labelProfile, "选择当前相机参数组。各参数组分别保存采集、ROI、固定零位及双相机标定。");
+            this.toolTip.SetToolTip(this.buttonNew, "新建参数组，或复制现有参数组及其 LMI 标定；不会覆盖其他品牌相机参数。");
+            this.toolTip.SetToolTip(this.buttonConnect, "使用当前 A/B IP 建立相机连接，读取设备型号和固件。连接成功后显示 ROI 允许范围。");
+            this.toolTip.SetToolTip(this.buttonDisconnect, "停止采集并断开当前相机连接。");
+            this.toolTip.SetToolTip(this.buttonReadSettings, "连接且停止采集后，读取相机当前硬件设置到当前参数组的编辑界面，不向相机写入参数。\r\n保留本地截取、超时、深度刻度、固定零位、标定及 ROI 写入开关；需点击“保存参数”写入本机文件。\r\n双相机一并读取；共用参数不一致或任一读取失败时保留原编辑值。");
+            this.toolTip.SetToolTip(this.buttonApply, "先将界面编辑值应用到运行参数，再配置已连接的相机。修改参数后可点此检查设备是否接受；保存参数另行点击。");
+            this.toolTip.SetToolTip(this.buttonSaveSettings, "将当前参数组保存到本机参数文件，供下次启动使用。要立即配置相机，请点击“应用参数”或开始采集。");
+            this.toolTip.SetToolTip(this.ipA, "相机 A 的 IPv4 地址，应与本机网卡在可通信的网段内。");
+            this.toolTip.SetToolTip(this.labelIpA, "相机 A 的 IPv4 地址，应与本机网卡在可通信的网段内。");
+            this.toolTip.SetToolTip(this.ipB, "相机 B 的 IPv4 地址。双相机时应为另一台独立设备，不能与 A 使用相同地址。");
+            this.toolTip.SetToolTip(this.labelIpB, "相机 B 的 IPv4 地址。双相机时应为另一台独立设备，不能与 A 使用相同地址。");
+            this.toolTip.SetToolTip(this.twoCameras, "关闭：单相机 A。开启：独立 A/B 双相机，接收后标定拼接。\r\n严格同步需共同 IO 和编码器等硬件条件；依次发网络命令不保证严格同步。");
+            this.toolTip.SetToolTip(this.outputGray, "同时接收与高度图配对的灰度强度图。强度反映表面反光，不代表高度，也不用于替代 16 位检测高度图。");
+            this.toolTip.SetToolTip(this.triggerMode, "轮廓触发决定每一条轮廓何时采样：编码器按运动距离采样，连续模式按时间频率采样。\r\n下面的“帧触发”决定何时开始拼成一张固定长度曲面，两者分别设置。");
+            this.toolTip.SetToolTip(this.labelTriggerMode, "轮廓触发决定每一条轮廓何时采样：编码器按运动距离采样，连续模式按时间频率采样。\r\n下面的“帧触发”决定何时开始拼成一张固定长度曲面，两者分别设置。");
+            this.toolTip.SetToolTip(this.frequency, "连续模式每秒采集的轮廓数，单位 Hz。与 Y 采样间距共同确定移动速度：速度 = 频率 × Y 间距；以设备允许频率为准。");
+            this.toolTip.SetToolTip(this.labelFrequency, "连续模式每秒采集的轮廓数，单位 Hz。与 Y 采样间距共同确定移动速度：速度 = 频率 × Y 间距；以设备允许频率为准。");
+            this.toolTip.SetToolTip(this.exposure, "每条轮廓的曝光时间，单位 μs。根据被测表面亮度调整；过短可能缺点，过长可能饱和并限制采样频率。");
+            this.toolTip.SetToolTip(this.labelExposure, "每条轮廓的曝光时间，单位 μs。根据被测表面亮度调整；过短可能缺点，过长可能饱和并限制采样频率。");
+            this.toolTip.SetToolTip(this.startModePanel, "帧触发控制固定长度曲面的开始条件：顺序、IO 或软触发。\r\n无论哪种帧方式，都需要轮廓触发持续提供数据；编码器模式下需要实际运动。");
+            this.toolTip.SetToolTip(this.labelStartMode, "帧触发控制固定长度曲面的开始条件：顺序、IO 或软触发。\r\n无论哪种帧方式，都需要轮廓触发持续提供数据；编码器模式下需要实际运动。");
+            this.toolTip.SetToolTip(this.sequentialStart, "顺序（Sequential）：设备启动后连续生成相邻的固定长度曲面，不等待帧 IO 或帧软件命令。\r\n本程序每次开始接收一帧后停止；轮廓仍按编码器或时间触发。");
+            this.toolTip.SetToolTip(this.ioStart, "IO（External Input）：设备启动后等待数字输入脉冲开始一帧固定长度曲面。\r\n双相机可共同接入帧开始信号；本程序每次接收一帧后停止。");
+            this.toolTip.SetToolTip(this.softwareStart, "软触发（Software）：先启动相机进入等待，再由程序发送帧开始命令。\r\n5.3 以前的固件沿用顺序模式加软件启动兼容方式，不发送不支持的专用帧命令。");
+            this.toolTip.SetToolTip(this.inputIndex, "IO 帧触发使用的数字输入索引，从 0 开始。仅支持一个开始输入的设备保持 0，不能据此选择任意物理引脚。");
+            this.toolTip.SetToolTip(this.labelInputIndex, "IO 帧触发使用的数字输入索引，从 0 开始。仅支持一个开始输入的设备保持 0，不能据此选择任意物理引脚。");
+            this.toolTip.SetToolTip(this.timeout, "一次采集允许等待完整曲面的最长时间，单位 ms，包括等待 IO、轮廓数据和运动完成的时间。超时会报告失败并停止相机。");
+            this.toolTip.SetToolTip(this.labelTimeout, "一次采集允许等待完整曲面的最长时间，单位 ms，包括等待 IO、轮廓数据和运动完成的时间。超时会报告失败并停止相机。");
+            this.toolTip.SetToolTip(this.startOffset, "额外采集并丢弃的前导行数。固定曲面长度 =（开始偏移 + 采集长度）× Y 采样间距。");
+            this.toolTip.SetToolTip(this.labelStartOffset, "额外采集并丢弃的前导行数。固定曲面长度 =（开始偏移 + 采集长度）× Y 采样间距。");
+            this.toolTip.SetToolTip(this.captureRows, "固定长度采集的有效行数，另加开始偏移行。图像起点 + 图像高度不能超过此值。");
+            this.toolTip.SetToolTip(this.labelCaptureRows, "固定长度采集的有效行数，另加开始偏移行。图像起点 + 图像高度不能超过此值。");
+            this.toolTip.SetToolTip(this.imageOffset, "从有效采集区开始再跳过的行数；与开始偏移相加后确定最终图像截取起点。");
+            this.toolTip.SetToolTip(this.labelImageOffset, "从有效采集区开始再跳过的行数；与开始偏移相加后确定最终图像截取起点。");
+            this.toolTip.SetToolTip(this.imageRows, "最终输出高度图的行数。图像起点 + 图像高度不能超过采集长度。");
+            this.toolTip.SetToolTip(this.labelImageRows, "最终输出高度图的行数。图像起点 + 图像高度不能超过采集长度。");
+            this.toolTip.SetToolTip(this.imageColumns, "最终输出高度图的列数。0 保留完整宽度；非 0 从左侧截取指定列数，不能大于实际返回宽度。");
+            this.toolTip.SetToolTip(this.labelImageColumns, "最终输出高度图的列数。0 保留完整宽度；非 0 从左侧截取指定列数，不能大于实际返回宽度。");
+            this.toolTip.SetToolTip(this.xSpacing, "相邻输出列的 X 间距，单位 mm。支持时设置设备间距，否则按实际坐标最近邻重采样；加密输出不会增加测量细节。");
+            this.toolTip.SetToolTip(this.labelXSpacing, "相邻输出列的 X 间距，单位 mm。支持时设置设备间距，否则按实际坐标最近邻重采样；加密输出不会增加测量细节。");
+            this.toolTip.SetToolTip(this.ySpacing, "相邻轮廓的 Y 间距，单位 mm。编码器模式每移动该距离采一条；连续模式结合采集频率确定移动速度。");
+            this.toolTip.SetToolTip(this.labelYSpacing, "相邻轮廓的 Y 间距，单位 mm。编码器模式每移动该距离采一条；连续模式结合采集频率确定移动速度。");
+            this.toolTip.SetToolTip(this.encoderResolution, "编码器每 tick 对应的实际位移，单位 mm/tick，应按编码器及传动机构设置。与 Y 间距共同决定运动采样。");
+            this.toolTip.SetToolTip(this.labelEncoderResolution, "编码器每 tick 对应的实际位移，单位 mm/tick，应按编码器及传动机构设置。与 Y 间距共同决定运动采样。");
+            this.toolTip.SetToolTip(this.depthRange, "软件将固定高度零位两侧的此高度范围映射为 16 位整数灰度；每灰度 = 此值 / 65535 mm，超范围记为无效点 0。\r\n它决定算法的高度刻度，不是硬件 ROI 的 Measurement Range。");
+            this.toolTip.SetToolTip(this.labelDepthRange, "软件将固定高度零位两侧的此高度范围映射为 16 位整数灰度；每灰度 = 此值 / 65535 mm，超范围记为无效点 0。\r\n它决定算法的高度刻度，不是硬件 ROI 的 Measurement Range。");
+            this.toolTip.SetToolTip(this.depthScale, "检测高度图中每个灰度等级对应的毫米数 = 深度视野 / 65535。0 表示无效点，固定零位对应约 32768。");
+            this.toolTip.SetToolTip(this.labelDepthScale, "检测高度图中每个灰度等级对应的毫米数 = 深度视野 / 65535。0 表示无效点，固定零位对应约 32768。");
+            this.toolTip.SetToolTip(this.setRoi, "开启时应用下方 Active Area 尺寸和起点到设备。关闭时沿用设备已有 ROI；软件截取、重采样与固定高度零位仍生效。");
+            this.toolTip.SetToolTip(this.roiCameraSelection, "选择查看和编辑相机 A 或 B 的 ROI 起点，并显示该设备的 Min / Max。双相机共用 X 视野宽度和 Z 测量范围。");
+            this.toolTip.SetToolTip(this.labelRoiCamera, "选择查看和编辑相机 A 或 B 的 ROI 起点，并显示该设备的 Min / Max。双相机共用 X 视野宽度和 Z 测量范围。");
+            this.toolTip.SetToolTip(this.roiWidth, "X Field of View：硬件 ROI 的 X 视野宽度，单位 mm。\r\nX 右边界 = X Start + 宽度；X 中心 = X Start + 宽度 / 2。");
+            this.toolTip.SetToolTip(this.labelRoiWidth, "X Field of View：硬件 ROI 的 X 视野宽度，单位 mm。\r\nX 右边界 = X Start + 宽度；X 中心 = X Start + 宽度 / 2。");
+            this.toolTip.SetToolTip(this.roiHeight, "Measurement Range：硬件 ROI 的 Z 测量范围，单位 mm。\r\nZ 上边界 = Z Start + 此范围；与软件灰度换算的深度视野分别设置。");
+            this.toolTip.SetToolTip(this.labelRoiHeight, "Measurement Range：硬件 ROI 的 Z 测量范围，单位 mm。\r\nZ 上边界 = Z Start + 此范围；与软件灰度换算的深度视野分别设置。");
+            this.toolTip.SetToolTip(this.roiAX, "相机 A 的 X Start：ROI 左边界在传感器坐标系中的位置，单位 mm。\r\n这是起点，不是中心；让 ROI 中心为 0 时应设置为 −宽度 / 2。");
+            this.toolTip.SetToolTip(this.labelRoiAX, "当前所选相机的 X Start：ROI 左边界位置，单位 mm。\r\n中心 = X Start + 宽度 / 2；让中心为 0 时起点设为 −宽度 / 2。");
+            this.toolTip.SetToolTip(this.roiBX, "相机 B 的 X Start：ROI 左边界位置，单位 mm。B 起点单独保存；中心 = 此值 + 宽度 / 2。");
+            this.toolTip.SetToolTip(this.roiAZ, "相机 A 的 Z Start：ROI 下边界在传感器坐标系中的位置，单位 mm。\r\n这是硬件区域的位置，与软件高度零位分别设置。");
+            this.toolTip.SetToolTip(this.labelRoiAZ, "当前所选相机的 Z Start：ROI 下边界在传感器坐标系中的位置，单位 mm；与软件高度零位分别设置。");
+            this.toolTip.SetToolTip(this.roiBZ, "相机 B 的 Z Start：ROI 下边界在传感器坐标系中的位置，单位 mm。B 起点单独保存。");
+            this.toolTip.SetToolTip(this.roiTable, "Min / Max 是所选设备返回的当前允许范围，只读，连接或应用参数后读取；未连接时显示 —。\r\nValue 是当前参数组准备应用的数值；修改尺寸后起点允许范围可能变化。");
+            this.toolTip.SetToolTip(this.heightCenter, "软件将 LMI 原始 Z 减去此固定值，再按原项目规则转成 16 位高度图。A/B 共用此零位。\r\n改变零位后需重新进行双相机标定并保存；不修改硬件 ROI。");
+            this.toolTip.SetToolTip(this.labelHeightCenter, "软件将 LMI 原始 Z 减去此固定值，再按原项目规则转成 16 位高度图。A/B 共用此零位。\r\n改变零位后需重新进行双相机标定并保存；不修改硬件 ROI。");
+            this.toolTip.SetToolTip(this.autoHeightCenter, "仅用下一次有效采集确定一次高度零位，随后自动取消；确定后请保存参数。\r\n后续使用同一固定值，不逐帧归零，也不自动改变深度视野。");
+            this.toolTip.SetToolTip(this.buttonStart, "按当前帧触发方式开始一次采集：顺序启动即生成、IO 等待外部脉冲、软触发发送命令。接收一帧后停止。");
+            this.toolTip.SetToolTip(this.buttonImmediate, "本次临时按软触发开始采图，跳过已选择的 IO 等待或顺序方式。不会改写保存的帧触发选择；编码器采样仍需要运动。");
+            this.toolTip.SetToolTip(this.buttonStop, "取消当前等待和采集，停止已连接的 A/B 相机。本次未完整接收的图像不作为检测结果。");
+            this.toolTip.SetToolTip(this.calibration, "使用 A/B 完整高度数据进行双相机标定。尚未标定可查看原图；标定后才能输出拼接图用于检测。");
+            this.toolTip.SetToolTip(this.cameraSelection, "选择当前要保存或 3D 查看的是相机 A 还是 B；在拼接页中使用拼接结果。");
+            this.toolTip.SetToolTip(this.displayMode, "高度彩色、灰度为预览效果；16 位高度保留检测用灰度刻度；灰度强度为表面反光数据。\r\n预览方式不改变默认保存的检测高度图。");
+            this.toolTip.SetToolTip(this.buttonSaveImage, "默认保存单通道 16 位高度 PNG（0～65535），用于原算法。预览图仅供显示。\r\nintZip 保留原始整数高度；PLY / PCD 点云使用实际毫米坐标。");
+            this.toolTip.SetToolTip(this.buttonShow3D, "以实际毫米坐标查看当前 A/B 或拼接高度数据。3D 中显示的尺寸与检测 PNG 的整数灰度分别表达同一份高度。");
+            this.toolTip.SetToolTip(this.roiWidthMin, "Min / Max 是所选设备返回的当前允许范围，只读，连接或应用参数后读取；未连接时显示 —。\r\nValue 是当前参数组准备应用的数值；修改尺寸后起点允许范围可能变化。");
+            this.toolTip.SetToolTip(this.roiWidthMax, "Min / Max 是所选设备返回的当前允许范围，只读，连接或应用参数后读取；未连接时显示 —。\r\nValue 是当前参数组准备应用的数值；修改尺寸后起点允许范围可能变化。");
+            this.toolTip.SetToolTip(this.roiHeightMin, "Min / Max 是所选设备返回的当前允许范围，只读，连接或应用参数后读取；未连接时显示 —。\r\nValue 是当前参数组准备应用的数值；修改尺寸后起点允许范围可能变化。");
+            this.toolTip.SetToolTip(this.roiHeightMax, "Min / Max 是所选设备返回的当前允许范围，只读，连接或应用参数后读取；未连接时显示 —。\r\nValue 是当前参数组准备应用的数值；修改尺寸后起点允许范围可能变化。");
+            this.toolTip.SetToolTip(this.roiXMin, "Min / Max 是所选设备返回的当前允许范围，只读，连接或应用参数后读取；未连接时显示 —。\r\nValue 是当前参数组准备应用的数值；修改尺寸后起点允许范围可能变化。");
+            this.toolTip.SetToolTip(this.roiXMax, "Min / Max 是所选设备返回的当前允许范围，只读，连接或应用参数后读取；未连接时显示 —。\r\nValue 是当前参数组准备应用的数值；修改尺寸后起点允许范围可能变化。");
+            this.toolTip.SetToolTip(this.roiZMin, "Min / Max 是所选设备返回的当前允许范围，只读，连接或应用参数后读取；未连接时显示 —。\r\nValue 是当前参数组准备应用的数值；修改尺寸后起点允许范围可能变化。");
+            this.toolTip.SetToolTip(this.roiZMax, "Min / Max 是所选设备返回的当前允许范围，只读，连接或应用参数后读取；未连接时显示 —。\r\nValue 是当前参数组准备应用的数值；修改尺寸后起点允许范围可能变化。");
+            this.toolTip.SetToolTip(this.labelRoiMin, "Min / Max 是所选设备返回的当前允许范围，只读，连接或应用参数后读取；未连接时显示 —。\r\nValue 是当前参数组准备应用的数值；修改尺寸后起点允许范围可能变化。");
+            this.toolTip.SetToolTip(this.labelRoiMax, "Min / Max 是所选设备返回的当前允许范围，只读，连接或应用参数后读取；未连接时显示 —。\r\nValue 是当前参数组准备应用的数值；修改尺寸后起点允许范围可能变化。");
             // 
             // LmiFormCamSet
             // 
@@ -1468,6 +1644,12 @@ namespace Camera
             ((System.ComponentModel.ISupportInitialize)(this.ySpacing)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.encoderResolution)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.depthRange)).EndInit();
+            this.roiSettings.ResumeLayout(false);
+            this.roiTable.ResumeLayout(false);
+            this.roiXValue.ResumeLayout(false);
+            this.roiZValue.ResumeLayout(false);
+            this.groupHeightMapping.ResumeLayout(false);
+            this.groupHeightMapping.PerformLayout();
             this.groupRoi.ResumeLayout(false);
             this.groupRoi.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.roiAX)).EndInit();
@@ -1497,6 +1679,26 @@ namespace Camera
         private System.Windows.Forms.GroupBox groupAcquisition;
         private System.Windows.Forms.GroupBox groupImage;
         private System.Windows.Forms.GroupBox groupRoi;
+        private System.Windows.Forms.TableLayoutPanel roiSettings;
+        private System.Windows.Forms.TableLayoutPanel roiTable;
+        private System.Windows.Forms.GroupBox groupHeightMapping;
+        private System.Windows.Forms.Label labelRoiCamera;
+        private System.Windows.Forms.ComboBox roiCameraSelection;
+        private System.Windows.Forms.Label labelRoiParameter;
+        private System.Windows.Forms.Label labelRoiMin;
+        private System.Windows.Forms.Label labelRoiValue;
+        private System.Windows.Forms.Label labelRoiMax;
+        private System.Windows.Forms.Panel roiXValue;
+        private System.Windows.Forms.Panel roiZValue;
+        private System.Windows.Forms.Label heightHelp;
+        private System.Windows.Forms.Label roiWidthMin;
+        private System.Windows.Forms.Label roiWidthMax;
+        private System.Windows.Forms.Label roiHeightMin;
+        private System.Windows.Forms.Label roiHeightMax;
+        private System.Windows.Forms.Label roiXMin;
+        private System.Windows.Forms.Label roiXMax;
+        private System.Windows.Forms.Label roiZMin;
+        private System.Windows.Forms.Label roiZMax;
         private System.Windows.Forms.Label labelIpA;
         private System.Windows.Forms.TextBox ipA;
         private System.Windows.Forms.Label labelIpB;
@@ -1511,6 +1713,7 @@ namespace Camera
         private System.Windows.Forms.NumericUpDown exposure;
         private System.Windows.Forms.Label labelStartMode;
         private System.Windows.Forms.FlowLayoutPanel startModePanel;
+        private System.Windows.Forms.RadioButton sequentialStart;
         private System.Windows.Forms.RadioButton softwareStart;
         private System.Windows.Forms.RadioButton ioStart;
         private System.Windows.Forms.Label labelInputIndex;
@@ -1542,9 +1745,7 @@ namespace Camera
         private System.Windows.Forms.NumericUpDown roiAX;
         private System.Windows.Forms.Label labelRoiAZ;
         private System.Windows.Forms.NumericUpDown roiAZ;
-        private System.Windows.Forms.Label labelRoiBX;
         private System.Windows.Forms.NumericUpDown roiBX;
-        private System.Windows.Forms.Label labelRoiBZ;
         private System.Windows.Forms.NumericUpDown roiBZ;
         private System.Windows.Forms.Label labelRoiWidth;
         private System.Windows.Forms.NumericUpDown roiWidth;
@@ -1560,6 +1761,7 @@ namespace Camera
         private System.Windows.Forms.Button buttonNew;
         private System.Windows.Forms.Button buttonConnect;
         private System.Windows.Forms.Button buttonDisconnect;
+        private System.Windows.Forms.Button buttonReadSettings;
         private System.Windows.Forms.Button buttonApply;
         private System.Windows.Forms.Button buttonSaveSettings;
         private System.Windows.Forms.Button buttonStart;

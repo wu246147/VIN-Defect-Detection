@@ -10,11 +10,35 @@ using Lmi3d.Zen.Io;
 
 namespace Camera
 {
+    internal sealed class LmiRoiLimits
+    {
+        public double WidthMin, WidthMax, HeightMin, HeightMax;
+        public double XMin, XMax, ZMin, ZMax;
+    }
+    internal sealed class LmiDeviceSettings
+    {
+        public LmiTriggerMode TriggerMode;
+        public LmiFrameTriggerMode FrameTriggerMode;
+        public bool OutputGray, MaxFrameRateEnabled;
+        public int InputIndex;
+        public double Exposure, FrameRate, XSpacing, YSpacing, EncoderResolution, FixedLength;
+        public double RoiWidth, RoiHeight, RoiX, RoiZ;
+        public LmiRoiLimits Limits;
+    }
+    internal sealed class LmiReadResult
+    {
+        public LmiSubParam Settings;
+        public LmiRoiLimits[] Limits;
+        public string Info;
+    }
+
     internal interface ILmiDevice : IDisposable
     {
         string Info { get; }
         void Open(string ip);
         void Configure(LmiSubParam param, int index);
+        LmiRoiLimits ReadRoiLimits();
+        LmiDeviceSettings ReadSettings();
         void Arm();
         void Trigger();
         LmiFrame Receive(LmiSubParam param, CancellationToken cancellation);
@@ -28,12 +52,24 @@ namespace Camera
         private static bool sdkReady;
         private GoSystem system;
         private GoSensor sensor;
+        private string address;
         private bool softwareSurfaceTrigger;
         public string Info { get; private set; }
 
         // 官方 5.3 发布说明首次加入固定长度曲面的 Software StartTrigger。
         internal static bool SupportsSoftwareSurfaceTrigger(int major, int minor)
         { return major > 5 || major == 5 && minor >= 3; }
+        internal static GoSurfaceGenerationStartTrigger ResolveFrameTrigger(LmiFrameTriggerMode mode, int major, int minor)
+        {
+            switch (mode)
+            {
+                case LmiFrameTriggerMode.顺序: return GoSurfaceGenerationStartTrigger.Sequential;
+                case LmiFrameTriggerMode.IO: return GoSurfaceGenerationStartTrigger.Digital;
+                case LmiFrameTriggerMode.软触发:
+                    return SupportsSoftwareSurfaceTrigger(major, minor) ? GoSurfaceGenerationStartTrigger.Software : GoSurfaceGenerationStartTrigger.Sequential;
+                default: throw new ArgumentOutOfRangeException(nameof(mode), "帧触发方式不正确。");
+            }
+        }
 
         public void Open(string ip)
         {
@@ -60,6 +96,7 @@ namespace Camera
                 if (sensor.HasBuddy())
                     throw new InvalidOperationException("该设备已配置 Buddy。请先在设备端确认独立 A/B 相机配置，避免将合成数据当作单头数据再次拼接。");
                 sensor.EnableData(true);
+                address = ip;
             }
             catch { Dispose(); throw; }
         }
@@ -68,6 +105,71 @@ namespace Camera
         {
             if (value < min || value > max)
                 throw new ArgumentOutOfRangeException(name, string.Format("{0}={1}，设备允许范围为 {2}～{3}。", name, value, min, max));
+        }
+
+        public LmiRoiLimits ReadRoiLimits()
+        {
+            return ReadRoiLimits(sensor.Setup);
+        }
+        private static LmiRoiLimits ReadRoiLimits(GoSetup setup)
+        {
+            return new LmiRoiLimits
+            {
+                WidthMin = setup.GetActiveAreaWidthLimitMin(GoRole.Main), WidthMax = setup.GetActiveAreaWidthLimitMax(GoRole.Main),
+                HeightMin = setup.GetActiveAreaHeightLimitMin(GoRole.Main), HeightMax = setup.GetActiveAreaHeightLimitMax(GoRole.Main),
+                XMin = setup.GetActiveAreaXLimitMin(GoRole.Main), XMax = setup.GetActiveAreaXLimitMax(GoRole.Main),
+                ZMin = setup.GetActiveAreaZLimitMin(GoRole.Main), ZMax = setup.GetActiveAreaZLimitMax(GoRole.Main)
+            };
+        }
+
+        public LmiDeviceSettings ReadSettings()
+        {
+            // 使用独立的只读连接：避免旧 SDK 缓存，以及 getter 同步时提交此前失败的配置。
+            // 不启用数据、不调用 Configure/Flush/Stop；此连接没有任何待提交的 setter。
+            using (var reader = new GoSystem())
+            {
+                GoSensor source = reader.FindSensorByIpAddress(KIpAddress.Parse(address));
+                source.Connect();
+                if (!source.IsCompatible() || source.HasBuddy())
+                    throw new InvalidOperationException("设备 SDK 不兼容或已配置 Buddy，无法作为独立相机读取。");
+                GoSetup setup = source.Setup;
+                if (setup.ScanMode != GoMode.Surface || !setup.UniformSpacingEnabled)
+                    throw new InvalidOperationException("设备当前不是等间距曲面模式；本界面不能完整表示该模式，参数组未覆盖。");
+                if (setup.GetExposureMode(GoRole.Main) != GoExposureMode.Single)
+                    throw new InvalidOperationException("设备当前不是单次曝光模式，本界面不能完整表示多曝光参数。");
+                var generation = setup.GetSurfaceGeneration();
+                if (generation.GenerationType != GoSurfaceGenerationType.FixedLength)
+                    throw new InvalidOperationException("设备当前不是固定长度曲面，无法换算当前界面的采集行数。");
+                var result = new LmiDeviceSettings
+                {
+                    OutputGray = setup.IntensityEnabled, Exposure = setup.GetExposure(GoRole.Main),
+                    XSpacing = setup.GetSpacingIntervalUsed(GoRole.Main) ? setup.GetSpacingInterval(GoRole.Main) : setup.GetSpacingIntervalSystemValue(GoRole.Main),
+                    FixedLength = generation.FixedLengthLength,
+                    RoiWidth = setup.GetActiveAreaWidth(GoRole.Main), RoiHeight = setup.GetActiveAreaHeight(GoRole.Main),
+                    RoiX = setup.GetActiveAreaX(GoRole.Main), RoiZ = setup.GetActiveAreaZ(GoRole.Main), Limits = ReadRoiLimits(setup)
+                };
+                if (setup.TriggerSource == GoTrigger.Encoder)
+                {
+                    result.TriggerMode = LmiTriggerMode.编码器;
+                    result.YSpacing = setup.EncoderSpacing; result.EncoderResolution = source.Transform.EncoderResolution;
+                }
+                else if (setup.TriggerSource == GoTrigger.Time)
+                {
+                    result.TriggerMode = LmiTriggerMode.连续; result.MaxFrameRateEnabled = setup.MaxFrameRateEnabled;
+                    result.FrameRate = result.MaxFrameRateEnabled ? setup.FrameRateLimitMax : setup.FrameRate;
+                    result.YSpacing = source.Transform.Speed / result.FrameRate;
+                }
+                else throw new InvalidOperationException("设备轮廓触发不是编码器或时间模式，当前参数组无法表示。");
+                if (generation.FixedLengthStartTrigger == GoSurfaceGenerationStartTrigger.Sequential) result.FrameTriggerMode = LmiFrameTriggerMode.顺序;
+                else if (generation.FixedLengthStartTrigger == GoSurfaceGenerationStartTrigger.Digital)
+                {
+                    result.FrameTriggerMode = LmiFrameTriggerMode.IO;
+                    result.InputIndex = generation.FixedLengthTriggerExternalInputIndexUsed ? generation.FixedLengthTriggerExternalInputIndex : 0;
+                }
+                else if (generation.FixedLengthStartTrigger == GoSurfaceGenerationStartTrigger.Software) result.FrameTriggerMode = LmiFrameTriggerMode.软触发;
+                else throw new InvalidOperationException("设备帧触发方式无法由当前参数组表示。");
+                return result;
+            }
         }
 
         public void Configure(LmiSubParam p, int index)
@@ -118,10 +220,10 @@ namespace Camera
             }
             GoSurfaceGeneration generation = setup.GetSurfaceGeneration();
             generation.GenerationType = GoSurfaceGenerationType.FixedLength;
-            softwareSurfaceTrigger = !p.IoStart && SupportsSoftwareSurfaceTrigger(sensor.FirmwareVersion.Major, sensor.FirmwareVersion.Minor);
-            generation.FixedLengthStartTrigger = p.IoStart ? GoSurfaceGenerationStartTrigger.Digital :
-                softwareSurfaceTrigger ? GoSurfaceGenerationStartTrigger.Software : GoSurfaceGenerationStartTrigger.Sequential;
-            if (p.IoStart)
+            var frameTrigger = ResolveFrameTrigger(p.FrameTriggerMode, sensor.FirmwareVersion.Major, sensor.FirmwareVersion.Minor);
+            softwareSurfaceTrigger = frameTrigger == GoSurfaceGenerationStartTrigger.Software;
+            generation.FixedLengthStartTrigger = frameTrigger;
+            if (p.FrameTriggerMode == LmiFrameTriggerMode.IO)
             {
                 if (generation.FixedLengthTriggerExternalInputIndexUsed) generation.FixedLengthTriggerExternalInputIndex = p.InputIndex;
                 else if (p.InputIndex != 0) throw new ArgumentException("该设备仅支持默认开始输入，输入索引应为 0。");
