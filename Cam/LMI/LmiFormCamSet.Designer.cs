@@ -1,4 +1,4 @@
-﻿namespace Camera
+namespace Camera
 {
     /// <summary>
     /// LMI 参数窗体的设计器分部，在 InitializeComponent 中创建布局、控件、事件绑定和悬浮说明。

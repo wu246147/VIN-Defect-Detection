@@ -23,6 +23,9 @@ using System.Timers;
 using System.Windows.Forms;
 using VisionLin;
 
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+
 namespace VIN_Defect_Detection
 {
     public partial class mainForm : Form
@@ -31,7 +34,7 @@ namespace VIN_Defect_Detection
         readonly bool OFF = false;
         readonly HWindow HalconWindow = null;
 
-        Tcp2 tcp = new Tcp2();
+        //Tcp2 tcp = new Tcp2();
 
         ISignal io = null;
         ICam cam => vis.cam;
@@ -866,13 +869,13 @@ namespace VIN_Defect_Detection
                     ready = false;
                 }
                 if (stop) return;
-                if (tcp.Load())
-                    ShowMessage("打刻机通信接口参数加载成功！");
-                else
-                {
-                    ShowMessage("打刻机通信接口参数加载失败:" + io.ErrMsg, Color.Red);
-                    ready = false;
-                }
+                //if (tcp.Load())
+                //    ShowMessage("打刻机通信接口参数加载成功！");
+                //else
+                //{
+                //    ShowMessage("打刻机通信接口参数加载失败:" + io.ErrMsg, Color.Red);
+                //    ready = false;
+                //}
 
                 if (stop) return;
                 if (io != null)
@@ -952,16 +955,16 @@ namespace VIN_Defect_Detection
                     }
                 }
                 if (stop) return;
-                if (tcp.Open())
-                {
-                    ShowMessage("打刻机通信接口连接成功！");
-                    if (stop) return;
-                }
-                else
-                {
-                    ShowMessage("打刻机通信接口连接失败:" + tcp.ErrMsg, Color.Red);
-                    ready = false;
-                }
+                //if (tcp.Open())
+                //{
+                //    ShowMessage("打刻机通信接口连接成功！");
+                //    if (stop) return;
+                //}
+                //else
+                //{
+                //    ShowMessage("打刻机通信接口连接失败:" + tcp.ErrMsg, Color.Red);
+                //    ready = false;
+                //}
                 if (io.Open())
                 {
                     ShowMessage("通信接口连接成功！");
@@ -1126,7 +1129,7 @@ namespace VIN_Defect_Detection
                     {
                         if (stop) return;
                         bool val;
-                        if (tcp.IsOpen)
+                        if (io.IsOpen)
                         {
                             ShowMessage("打刻机连接成功");
                             break;
@@ -1222,7 +1225,7 @@ namespace VIN_Defect_Detection
                     Car car = new Car();
                     ShowMessage("读取PLC车型");
 
-                    if (tcp.Read(DI.CarNumber, out ID))
+                    if (Read(DI.CarNumber, out ID))
                     {
                         ShowMessage("收到车型号为" + ID);
 #if 丰田一厂
@@ -1301,7 +1304,7 @@ namespace VIN_Defect_Detection
                     //获取车架号
                     string inVIN = "";
 #if 默认
-                    if (tcp.Read(DI.inVIN, out string in_VIN))
+                    if (Read(DI.inVIN, out string in_VIN))
                     {
                         inVIN = in_VIN.ToString();
                     }
@@ -1584,12 +1587,44 @@ namespace VIN_Defect_Detection
 #if 默认
                     if (bKeepOK)
                     {
-                        Write(DO.Result, ON);
+                        if (io is Tcp)
+                        {
+                            Dictionary<string, object> result_data = new Dictionary<string, object>();
+                            result_data["code"] = 0;
+                            result_data["msg"] = "OK";
+                            result_data["vin"] = inVIN;
+                            result_data["result"] = "OK";
+
+                            string json = JsonConvert.SerializeObject(result_data);
+                            Write(DO.Result, json);
+
+                        }
+                        else
+                        {
+                            Write(DO.Result, ON);
+
+                        }
                         ShowMessage("屏蔽报警，写入结果为True");
                     }
                     else
                     {
-                        Write(DO.Result, appResult ? ON : OFF);
+                        if (io is Tcp)
+                        {
+                            Dictionary<string, object> result_data = new Dictionary<string, object>();
+                            result_data["code"] = 0;
+                            result_data["msg"] = "OK";
+                            result_data["vin"] = inVIN;
+                            result_data["result"] = appResult ? "OK" : "NG";
+                            string json = JsonConvert.SerializeObject(result_data);
+                            Write(DO.Result, json);
+
+                        }
+                        else
+                        {
+                            Write(DO.Result, appResult ? ON : OFF);
+
+                        }
+                       
                         ShowMessage("写入结果为" + appResult);
                     }
 #elif 丰田一厂
@@ -2101,16 +2136,16 @@ namespace VIN_Defect_Detection
 
                 threadDelImage?.Join();
 
-                try
-                {
-                    //清除结果输出
-                    if (tcp != null && tcp.IsOpen)
-                    {
+                //try
+                //{
+                //    //清除结果输出
+                //    if (tcp != null && tcp.IsOpen)
+                //    {
 
-                    }
-                    tcp?.Close();
-                }
-                catch { }
+                //    }
+                //    tcp?.Close();
+                //}
+                //catch { }
 
                 try
                 {
@@ -3398,21 +3433,21 @@ namespace VIN_Defect_Detection
             }
         }
 
-        private void EngravingMachineToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            FormPassword formPassword = new FormPassword();
-            DialogResult password = formPassword.ShowDialog();
-            if (password == DialogResult.OK)
-            {
-                if (tcp != null)
-                {
-                    tcp.ShowForm();
-                }
-                else
-                {
-                    MessageBox.Show("请安装对应通信软件或重新选择通信接口！", "警告", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
-            }
-        }
+        //private void EngravingMachineToolStripMenuItem_Click(object sender, EventArgs e)
+        //{
+        //    FormPassword formPassword = new FormPassword();
+        //    DialogResult password = formPassword.ShowDialog();
+        //    if (password == DialogResult.OK)
+        //    {
+        //        if (tcp != null)
+        //        {
+        //            tcp.ShowForm();
+        //        }
+        //        else
+        //        {
+        //            MessageBox.Show("请安装对应通信软件或重新选择通信接口！", "警告", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        //        }
+        //    }
+        //}
     }
 }

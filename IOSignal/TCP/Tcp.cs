@@ -375,17 +375,28 @@ namespace IOSignal
                             {
                                 if (_DI.ContainsKey(DI.inVIN))
                                 {
-                                    _DI[DI.inVIN] = "~" +info["vin"].ToString() + "~";
+                                    _DI[DI.inVIN] = "~" + info["vin"].ToString() + "~";
                                 }
                             }
+                            else
+                            {
+                                continue;
+                            }
                             // 车型
-                            if (info.ContainsKey("Type"))
+                            if (info.ContainsKey("type"))
                             {
                                 if (_DI.ContainsKey(DI.CarNumber))
                                 {
-                                    _DI[DI.CarNumber] = info["Type"].ToString();
+                                    _DI[DI.CarNumber] = info["type"].ToString();
                                 }
                             }
+                            else
+                            {
+                                continue;
+                            }
+
+                            _DI[DI.Start] = "1";
+
 
                             //回复输入
                             if (info.Count > 0)
@@ -393,10 +404,6 @@ namespace IOSignal
                                 Dictionary<string, object> data = new Dictionary<string, object>();
                                 data["code"] = 0;
                                 data["msg"] = "OK";
-
-                                data["vin"] = info["vin"].ToString();
-                                data["Type"] = (int)(info["Type"]);
-
                                 string json = JsonConvert.SerializeObject(data);
                                 SendMsg(json);
                             }
@@ -659,17 +666,6 @@ namespace IOSignal
         }
         public bool Write(DO eDO, object value, int timeout = -1)
         {
-            string s;
-            if (value is bool)
-            {
-                bool b = (bool)value;
-                s = b ? "1" : "0";
-            }
-            else
-            {
-                s = value.ToString();
-            }
-
 
             // 只需要返回结果
             if (eDO != DO.Result)
@@ -677,29 +673,10 @@ namespace IOSignal
                 return true;
             }
 
-            string strMsg = s + ",0,0,0,0,0,0,0,0,";
+            string s = (string)value;
 
-            if (SendMsg(strMsg))
+            if (SendMsg(s))
             {
-                //System.Diagnostics.Stopwatch stopwatch = System.Diagnostics.Stopwatch.StartNew();
-                //while (_IsRecv[eDO] == 0)
-                //{
-                //    if (timeout != -1 && stopwatch.ElapsedMilliseconds > timeout)
-                //    {
-                //        _errMsg = $"反馈信号{eDO}接受超时";
-                //        return false;
-                //    }
-                //    Thread.Sleep(5);
-                //}
-                //if (_IsRecv[eDO] == 1)
-                //{
-                //    return true;
-                //}
-                //else
-                //{
-                //    _errMsg = $"反馈信号{eDO}与发送不一致";
-                //    return false;
-                //}
                 return true;
             }
             else
