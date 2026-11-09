@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
@@ -131,6 +131,9 @@
     </Compile>
     <Compile Include="ICam.cs" />
     <Compile Include="LMI\LmiParam.cs" />
+    <Compile Include="LMI\LmiMotorParam.cs" />
+    <Compile Include="LMI\LmiMotor.cs" />
+    <Compile Include="LMI\LmiDiagnosticLog.cs" />
     <Compile Include="LMI\LmiFrame.cs" />
     <Compile Include="LMI\LmiDevice.cs" />
     <Compile Include="LMI\LmiCam.cs" />
@@ -139,6 +142,10 @@
     </Compile>
     <Compile Include="LMI\LmiFormCamSet.Designer.cs">
       <DependentUpon>LmiFormCamSet.cs</DependentUpon>
+    </Compile>
+    <Compile Include="LMI\LmiFormCamSet.Motor.cs">
+      <DependentUpon>LmiFormCamSet.cs</DependentUpon>
+      <SubType>Form</SubType>
     </Compile>
     <Compile Include="Int32Image.cs" />
     <Compile Include="PinnedObject.cs" />

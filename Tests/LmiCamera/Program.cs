@@ -24,6 +24,12 @@ internal static partial class Program
         try
         {
             if (args.Length > 0 && args[0] == "--native") { NativeSmoke(); return 0; }
+            if (args.Length > 0 && args[0] == "--motor")
+            {
+                RunMotorTests();
+                if (args.Length > 1) { Render(args[1], false); Render(Path.Combine(Path.GetDirectoryName(args[1]), "lmi-motor-ui-dual.png"), true); }
+                Console.WriteLine("PASS: " + passed + " tests"); return 0;
+            }
             Test("height units, invalid sentinel, negative values and large intermediates", HeightUnits);
             Test("ROI crop and height/gray alignment", Crop);
             Test("coordinate based X resampling", Resample);
@@ -60,6 +66,7 @@ internal static partial class Program
             Test("read button stages current group, saves explicitly and follows connection/capture state", ReadSettingsUi);
             Test("failed read leaves all edited controls unchanged", ReadSettingsUiFailure);
             Test("stopping before UI poll preserves the resolved center when saving other settings", StopBeforeUiPoll);
+            RunMotorTests();
             if (args.Length > 0)
             {
                 Render(args[0], false);
@@ -570,6 +577,8 @@ internal static partial class Program
             form.Show(); Application.DoEvents();
             Console.WriteLine("UI: draw");
             using (var bitmap = new Bitmap(form.Width, form.Height)) { form.DrawToBitmap(bitmap, new Rectangle(0, 0, bitmap.Width, bitmap.Height)); bitmap.Save(path); }
+            Field<TabControl>(form, "settingsTabs").SelectedIndex = 1; Application.DoEvents();
+            using (var bitmap = new Bitmap(form.Width, form.Height)) { form.DrawToBitmap(bitmap, new Rectangle(0, 0, bitmap.Width, bitmap.Height)); bitmap.Save(Path.Combine(Path.GetDirectoryName(path), Path.GetFileNameWithoutExtension(path) + "-motor.png")); }
             form.Close();
             Console.WriteLine("UI: success");
         }
@@ -588,6 +597,7 @@ internal static partial class Program
         public int[] Heights = { 100, 200, 300, 400 };
         public Fake(string id) { name = id; }
         public string Info { get { return name + " test device"; } }
+        public uint? SensorId { get { return null; } }
         private void Record(string op) { lock (calls) calls.Add(name + "." + op); }
         public void Open(string ip) { Record("open"); if (FailOpen) throw new Exception("open failure"); }
         public void Configure(LmiSubParam p, int index) { ConfiguredFrameMode = p.FrameTriggerMode; Record("configure"); }

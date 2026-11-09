@@ -1,6 +1,7 @@
 using HalconDotNet;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.Serialization.Formatters.Binary;
@@ -11,6 +12,15 @@ using System.Xml.Serialization;
 
 namespace Camera
 {
+    /// <summary>
+    /// 通过原有 ICam 接口提供 LMI 单相机或独立 A/B 双相机采集、参数组、标定及图像输出。
+    /// 每个参数组保存各自的软件截取和高度换算参数；设备资源由本实例统一管理。
+    /// </summary>
+    /// <remarks>
+    /// gate 用于串行化连接、配置与启动/停止操作；后台 acquisition 负责接收和发布完成状态。
+    /// 调用方需等待停止完成后再关闭或重连；直接访问可变 Param/SubParam 时仍需避免与采集并发修改。
+    /// Close 释放本实例拥有的设备连接，不修改旧品牌相机实现或公共检测算法。
+    /// </remarks>
     public sealed class LmiCam : ICam
     {
         private sealed class Profile
@@ -22,6 +32,25 @@ namespace Camera
         private readonly object gate = new object();
         private readonly Dictionary<string, Profile> profiles = new Dictionary<string, Profile>();
         private readonly Func<ILmiDevice> createDevice;
+        private readonly Func<ILmiMotor> createMotor;
+        private readonly LmiDiagnosticLog diagnostics;
+        private long diagnosticOperation;
+        private string reportedLogError;
+        public string DiagnosticLogPath { get { return diagnostics.FilePath; } }
+        public string DiagnosticLogError { get { return diagnostics.LastError; } }
+        public event Action<string, bool> DiagnosticLog;
+        private ILmiMotor motor;
+        private LmiMotorParam connectedMotor;
+        public bool IsMotorConnected { get { return motor != null; } }
+        public string MotorDiagnosticInfo { get; private set; } = string.Empty;
+        public string MotorInfo { get { var current = motor; return current == null ? string.Empty : current.Info; } }
+        private string acquisitionStage = string.Empty;
+        public string AcquisitionStage
+        {
+            get { return acquisitionStage; }
+            private set { if (acquisitionStage == value) return; acquisitionStage = value; TraceDiagnostic("STAGE " + value); }
+        }
+        public double? MotorPositionMm { get; private set; }
         private readonly string dataPath;
         private readonly ILmiDevice[] devices = new ILmiDevice[2];
         private string connectedA, connectedB, paramName = "默认";
@@ -38,12 +67,44 @@ namespace Camera
         private string error = string.Empty;
 
         public LmiCam() : this(() => new LmiDevice(), Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Data")) { }
-        internal LmiCam(Func<ILmiDevice> factory, string path)
+        internal LmiCam(Func<ILmiDevice> factory, string path) : this(factory, path, () => new LmiMotor()) { }
+        internal LmiCam(Func<ILmiDevice> factory, string path, Func<ILmiMotor> motorFactory)
         {
             createDevice = factory;
+            createMotor = motorFactory;
             dataPath = path;
             profiles.Add(paramName, new Profile());
+            diagnostics = new LmiDiagnosticLog(Path.Combine(dataPath, "RunLog", "LmiMotor"));
+            TraceDiagnostic("SESSION started Camera=" + typeof(LmiCam).Assembly.FullName + " location=" + typeof(LmiCam).Assembly.Location +
+                " x64=" + Environment.Is64BitProcess + " CLR=" + Environment.Version + " log=" + diagnostics.FilePath);
         }
+
+        public void RecordUiDiagnostic(string message) { diagnostics.Write("[op=" + diagnosticOperation + "] UI " + message); }
+        private void TraceDiagnostic(string message, bool detail = false)
+        {
+            string entry = "[op=" + Interlocked.Read(ref diagnosticOperation) + "] " + message;
+            diagnostics?.Write(entry);
+            try
+            {
+                DiagnosticLog?.Invoke(DateTime.Now.ToString("HH:mm:ss.fff") + " " + entry, detail);
+                string logError = diagnostics == null ? string.Empty : diagnostics.LastError;
+                if (!string.IsNullOrEmpty(logError) && logError != reportedLogError)
+                    DiagnosticLog?.Invoke("诊断日志写入失败：" + logError + "；路径=" + diagnostics.FilePath, false);
+                reportedLogError = logError;
+            }
+            catch { }
+        }
+        private void BeginDiagnosticOperation(string operation)
+        {
+            Interlocked.Increment(ref diagnosticOperation);
+            var s = SubParam;
+            TraceDiagnostic(operation + " profile=" + paramName + " cameraA=" + Param.Ip0 + " cameraB=" + Param.Ip1 + " dual=" + s.IsTwo +
+                " frameTrigger=" + s.FrameTriggerMode + " profileTrigger=" + s.TriggerMode + " exposure=" + s.Exposure + "us cameraTimeout=" + s.TimeoutMs +
+                "ms captureRows=" + s.CaptureRows + " YSpacing=" + s.YSpacing + "mm motorScan=" + s.MotorScan.Enabled + " start=" + s.MotorScan.StartMm +
+                "mm end=" + s.MotorScan.EndMm + "mm standby=" + s.MotorScan.StandbyMm + "mm; " + Param.Motor);
+        }
+        private void TraceMotor(string message) { TraceDiagnostic("MOTOR " + message, message.StartsWith("RTU ") && !message.Contains("FAILED")); }
+        private void OnMotorPosition(double position) { MotorPositionMm = position; }
 
         public LmiParam Param { get; set; } = new LmiParam();
         public LmiSubParam SubParam { get { return profiles[paramName].Param; } }
@@ -184,12 +245,14 @@ namespace Camera
             {
                 if (acquiring) throw new InvalidOperationException("请先停止采集再修改参数。");
                 settings.Validate(); connection.Validate(settings.IsTwo);
+                settings.MotorScan.Validate(connection.Motor);
                 Param = connection.Clone(); profiles[paramName].Param = settings.Clone(); ClearDataCore();
             }
         }
         private bool Fail(string message)
         {
             error = message;
+            TraceDiagnostic("ERROR " + message);
             // 订阅者异常不能破坏设备清理或采集状态。
             try { ErrStr?.Invoke(message); } catch { }
             return false;
@@ -222,6 +285,7 @@ namespace Camera
                     }
                     if (!loaded.ContainsKey(paramName)) loaded.Add(paramName, new Profile());
                     connection.Validate(loaded.Values.Any(x => x.Param.IsTwo));
+                    foreach (var profile in loaded.Values) profile.Param.MotorScan.Validate(connection.Motor);
                     Param = connection; profiles.Clear();
                     foreach (var item in loaded) profiles.Add(item.Key, item.Value);
                     ClearDataCore(); error = string.Empty; return true;
@@ -277,7 +341,7 @@ namespace Camera
                 try
                 {
                     Param.Validate(profiles.Values.Any(x => x.Param.IsTwo));
-                    foreach (var p in profiles.Values) p.Param.Validate();
+                    foreach (var p in profiles.Values) { p.Param.Validate(); p.Param.MotorScan.Validate(Param.Motor); }
                     WriteFile(Path.Combine(dataPath, "LmiParam.xml"), s => new XmlSerializer(typeof(LmiParam)).Serialize(s, Param));
                     foreach (var item in profiles)
                     {
@@ -307,13 +371,36 @@ namespace Camera
                 return OpenCore();
             }
         }
+        /// <summary>
+        /// 校验当前参数，按 A、B 顺序创建并连接当前参数组需要的设备。
+        /// 任一连接失败或 A/B 序列号相同时回滚全部实例，将具体相机编号、IP 和原始错误写入 ErrMsg。
+        /// </summary>
+        /// <returns>所有需要的设备均连接成功时返回 true；校验或连接失败、回滚后返回 false。</returns>
+        /// <remarks>
+        /// 调用方必须持有 gate，且已经关闭旧连接；本方法不开始采集或应用硬件参数。
+        /// 成功后 devices 持有连接资源，由 Close 负责释放；失败通过 Fail 通知订阅者。
+        /// </remarks>
         private bool OpenCore()
         {
             try
             {
                 SubParam.Validate(); Param.Validate(SubParam.IsTwo);
-                devices[0] = createDevice(); devices[0].Open(Param.Ip0); connectedA = Param.Ip0;
-                if (SubParam.IsTwo) { devices[1] = createDevice(); devices[1].Open(Param.Ip1); connectedB = Param.Ip1; }
+                for (int i = 0; i < (SubParam.IsTwo ? 2 : 1); i++)
+                {
+                    string ip = i == 0 ? Param.Ip0 : Param.Ip1;
+                    try
+                    {
+                        devices[i] = createDevice(); devices[i].Open(ip);
+                        // 物理 IP 与加速电脑 IP 可能指向同一设备，不能将其误当成两台独立相机。
+                        if (i == 1 && devices[0].SensorId.HasValue && devices[0].SensorId == devices[1].SensorId)
+                            throw new InvalidOperationException("A/B 实际连接到同一台相机（序列号 " + devices[0].SensorId + "），请核对两台相机的物理 IP 和 Accelerator 配置。");
+                        if (i == 0) connectedA = ip; else connectedB = ip;
+                    }
+                    catch (Exception ex)
+                    {
+                        throw new InvalidOperationException("相机 " + (i == 0 ? "A" : "B") + "（IP " + ip + "）连接失败：" + ex.Message, ex);
+                    }
+                }
                 error = string.Empty; return true;
             }
             catch (Exception ex) { DisposeDevices(); return Fail("LMI 相机连接失败：" + ex.Message); }
@@ -332,6 +419,7 @@ namespace Camera
         private bool CloseCore()
         {
             if (!StopCore()) return false;
+            DisposeMotor();
             DisposeDevices(); ClearDataCore(); return true;
         }
         public bool InitSet()
@@ -347,6 +435,7 @@ namespace Camera
             try
             {
                 p.Validate(); Param.Validate(p.IsTwo);
+                p.MotorScan.Validate(Param.Motor);
                 if (!IsConnect) throw new InvalidOperationException("请先连接相机。");
                 // 车型切换可能改变单双相机或 IP，重新建立所需连接。
                 if (connectedA != Param.Ip0 || (p.IsTwo && (devices[1] == null || connectedB != Param.Ip1)) || (!p.IsTwo && devices[1] != null))
@@ -383,33 +472,78 @@ namespace Camera
                 cancellation?.Dispose(); cancellation = new CancellationTokenSource();
                 ClearDataCore(); error = string.Empty;
                 var p = SubParam.Clone(); p.FrameTriggerMode = frameTrigger; p.StartOffset = startOffset; p.ImageOffset = imageOffset;
+                if (p.MotorScan.Enabled) p.FrameTriggerMode = LmiFrameTriggerMode.软触发;
+                BeginDiagnosticOperation("CAPTURE requested");
+                TraceDiagnostic("CAPTURE effective frameTrigger=" + p.FrameTriggerMode + " startOffset=" + p.StartOffset + " imageOffset=" + p.ImageOffset);
                 if (!ConfigureCore(p)) { camFinish = -1; imageFinish = -1; return false; }
                 try
                 {
-                    // 只有软触发发送帧开始命令；顺序和 IO 模式只启动设备。
-                    for (int i = 0; i < (p.IsTwo ? 2 : 1); i++) devices[i].Arm();
-                    if (p.FrameTriggerMode == LmiFrameTriggerMode.软触发)
-                        for (int i = 0; i < (p.IsTwo ? 2 : 1); i++) devices[i].Trigger();
+                    // 电机联动时起点到位后才启动相机；耗时运动由后台任务执行。
+                    if (!p.MotorScan.Enabled) ArmAndTrigger(p, cancellation.Token);
                     capturedParam = p; acquiring = true;
+                    AcquisitionStage = p.MotorScan.Enabled ? "电机准备移动到拍照起点" : "等待取像完成";
                     byte[] calibration = Calibration == null ? null : (byte[])Calibration.Clone();
                     Calib calib = Calib == null ? null : Calib.Clone();
                     Profile profile = profiles[paramName];
-                    acquisition = Task.Run(() => Capture(p, profile, calibration, calib, cancellation.Token));
+                    var motorSettings = Param.Motor.Clone();
+                    acquisition = Task.Run(() => Capture(p, profile, calibration, calib, motorSettings, cancellation.Token));
                     return true;
                 }
                 catch (Exception ex) { StopDevices(); acquiring = false; camFinish = -1; imageFinish = -1; return Fail("LMI 开始失败：" + ex.Message); }
             }
         }
-        private void Capture(LmiSubParam p, Profile profile, byte[] calibration, Calib calib, CancellationToken token)
+        private void ArmAndTrigger(LmiSubParam p, CancellationToken token)
         {
+            for (int i = 0; i < (p.IsTwo ? 2 : 1); i++)
+            {
+                token.ThrowIfCancellationRequested(); TraceDiagnostic("CAMERA " + (i == 0 ? "A" : "B") + " arm begin");
+                devices[i].Arm(); TraceDiagnostic("CAMERA " + (i == 0 ? "A" : "B") + " armed");
+            }
+            if (p.FrameTriggerMode == LmiFrameTriggerMode.软触发)
+                for (int i = 0; i < (p.IsTwo ? 2 : 1); i++)
+                {
+                    token.ThrowIfCancellationRequested(); TraceDiagnostic("CAMERA " + (i == 0 ? "A" : "B") + " trigger begin");
+                    devices[i].Trigger(); TraceDiagnostic("CAMERA " + (i == 0 ? "A" : "B") + " triggered");
+                }
+        }
+        private void Capture(LmiSubParam p, Profile profile, byte[] calibration, Calib calib, LmiMotorParam motorSettings, CancellationToken token)
+        {
+            var watch = Stopwatch.StartNew();
             try
             {
+                if (p.MotorScan.Enabled)
+                {
+                    EnsureMotor(motorSettings); token.ThrowIfCancellationRequested();
+                    AcquisitionStage = "电机移到拍照起点";
+                    motor.MoveTo(p.MotorScan.StartMm, motorSettings.ReturnSpeedMmPerSecond, token);
+                    MotorPositionMm = p.MotorScan.StartMm;
+                    AcquisitionStage = "起点已到位，开始拍照";
+                    ArmAndTrigger(p, token);
+                }
                 var tasks = Enumerable.Range(0, p.IsTwo ? 2 : 1).Select(i => Task.Run(() =>
                 {
-                    try { return devices[i].Receive(p, token); }
-                    catch { cancellation.Cancel(); throw; }
+                    try
+                    {
+                        TraceDiagnostic("CAMERA " + (i == 0 ? "A" : "B") + " receive begin timeout=" + p.TimeoutMs + "ms");
+                        var frame = devices[i].Receive(p, token);
+                        TraceDiagnostic("CAMERA " + (i == 0 ? "A" : "B") + " received " + frame.Width + "x" + frame.Height + " spacing=" + frame.XInterval +
+                            "," + frame.YInterval + "mm gray=" + (frame.Gray != null));
+                        return frame;
+                    }
+                    catch (Exception ex) { TraceDiagnostic("CAMERA " + (i == 0 ? "A" : "B") + " receive failed " + ex); cancellation.Cancel(); throw; }
                 })).ToArray();
-                try { Task.WaitAll(tasks); }
+                var pending = tasks.Cast<Task>().ToList();
+                if (p.MotorScan.Enabled) pending.Add(Task.Run(() =>
+                {
+                    try
+                    {
+                        AcquisitionStage = "拍照中，电机移到拍照终点";
+                        motor.MoveTo(p.MotorScan.EndMm, motorSettings.RunSpeedMmPerSecond, token);
+                        MotorPositionMm = p.MotorScan.EndMm; AcquisitionStage = "终点已到位，等待取像完成";
+                    }
+                    catch { cancellation.Cancel(); throw; }
+                }));
+                try { Task.WaitAll(pending.ToArray()); }
                 catch (AggregateException ex)
                 {
                     Exception cause = ex.Flatten().InnerExceptions.FirstOrDefault(e => !(e is OperationCanceledException));
@@ -455,19 +589,28 @@ namespace Camera
                     }
                     if (rc != 0) throw new InvalidOperationException("LMI 图像拼接失败：" + ComCamFun.GetMergeErr(rc));
                 }
-                token.ThrowIfCancellationRequested(); imageFinish = 1;
+                token.ThrowIfCancellationRequested(); imageFinish = 1; AcquisitionStage = "取像完成";
             }
             catch (OperationCanceledException) { camFinish = -2; imageFinish = -1; Fail("LMI 采集已取消。"); }
             catch (Exception ex)
             {
+                TraceDiagnostic("CAPTURE exception " + ex);
                 // 拼接失败仍保留完整的 A/B 原始图，可用于首次标定；主程序根据 ImageFinish 拦截检测。
                 if (camFinish != 1) camFinish = -1;
                 imageFinish = -1; Fail("LMI 采集/拼接失败：" + ex.Message);
             }
             finally
             {
+                if (p.MotorScan.Enabled && imageFinish != 1)
+                {
+                    string motorError = StopMotorCore();
+                    if (motorError != null) Fail(ErrMsg + "；" + motorError);
+                    AcquisitionStage = "联动取像未完成：" + ErrMsg;
+                }
                 string stopError = StopDevices();
                 if (stopError != null) { camFinish = -1; imageFinish = -1; Fail(stopError); }
+                TraceDiagnostic("CAPTURE finished elapsed=" + watch.ElapsedMilliseconds + "ms CamFinish=" + camFinish + " ImageFinish=" + imageFinish +
+                    " cancellation=" + token.IsCancellationRequested + " position=" + MotorPositionMm + " error=" + ErrMsg);
                 acquiring = false;
             }
         }
@@ -484,12 +627,106 @@ namespace Camera
         public bool Stop() { lock (gate) return StopCore(); }
         private bool StopCore()
         {
+            TraceDiagnostic("STOP requested acquiring=" + acquiring + " stage=" + AcquisitionStage);
             cancellation?.Cancel();
             if (acquisition != null && !acquisition.IsCompleted && !acquisition.Wait(10000))
                 return Fail("LMI 接收线程未退出，暂不能重新开始或释放连接。");
+            string motorError = StopMotorCore();
             string stopError = StopDevices();
+            if (motorError != null) return Fail(motorError + (stopError == null ? "" : "；" + stopError));
             if (stopError != null) return Fail(stopError);
+            TraceDiagnostic("STOP completed position=" + MotorPositionMm);
             return true;
+        }
+
+        private void EnsureMotor(LmiMotorParam p)
+        {
+            p.Validate();
+            if (motor != null && typeof(LmiMotorParam).GetProperties().All(x => Equals(x.GetValue(p, null), x.GetValue(connectedMotor, null)))) return;
+            TraceDiagnostic("MOTOR creating/replacing connection " + p);
+            DisposeMotor();
+            var candidate = createMotor();
+            candidate.Trace += TraceMotor; candidate.PositionChanged += OnMotorPosition;
+            try { candidate.Open(p); }
+            catch (Exception ex)
+            {
+                TraceDiagnostic("MOTOR connection failed " + ex);
+                candidate.Dispose(); candidate.Trace -= TraceMotor; candidate.PositionChanged -= OnMotorPosition; throw;
+            }
+            motor = candidate; connectedMotor = p.Clone(); MotorPositionMm = null;
+            TraceDiagnostic("MOTOR connected " + motor.Info);
+        }
+        private void DisposeMotor()
+        {
+            try
+            {
+                if (motor != null) { motor.Dispose(); motor.Trace -= TraceMotor; motor.PositionChanged -= OnMotorPosition; }
+            }
+            finally { motor = null; connectedMotor = null; MotorPositionMm = null; MotorDiagnosticInfo = string.Empty; }
+        }
+        private string StopMotorCore()
+        {
+            try { motor?.Stop(); return null; }
+            catch (Exception ex) { return "电机停止失败：" + ex.Message; }
+        }
+        public bool ConnectMotor()
+        {
+            lock (gate)
+            {
+                if (acquiring) return Fail("请先停止采集或电机调试。");
+                BeginDiagnosticOperation("MOTOR CONNECT requested");
+                try { EnsureMotor(Param.Motor.Clone()); MotorPositionMm = motor.ReadPosition(); return true; }
+                catch (Exception ex) { return Fail("电机连接失败：" + ex.Message); }
+            }
+        }
+        public bool ReadMotorPosition()
+        {
+            lock (gate)
+            {
+                if (acquiring) return Fail("请等待电机操作结束再读取位置。");
+                BeginDiagnosticOperation("MOTOR READ-ONLY STATUS requested (no motion/reset commands)");
+                try
+                {
+                    EnsureMotor(Param.Motor.Clone()); MotorPositionMm = motor.ReadPosition();
+                    MotorDiagnosticInfo = motor.ReadDiagnostics();
+                    return true;
+                }
+                catch (Exception ex) { MotorDiagnosticInfo = "只读诊断未完成：" + ex.Message; return Fail("读取电机状态失败：" + ex.Message); }
+            }
+        }
+        public bool MoveMotor(double positionMm) { return StartMotorAction(positionMm); }
+        public bool MoveMotorToZero() { return StartMotorAction(0); }
+        private bool StartMotorAction(double positionMm)
+        {
+            lock (gate)
+            {
+                if (acquiring || (acquisition != null && !acquisition.IsCompleted)) return Fail("请先停止采集或电机调试。");
+                try
+                {
+                    var p = Param.Motor.Clone(); p.Validate(); p.ToPosition(positionMm);
+                    BeginDiagnosticOperation("MANUAL ABSOLUTE MOVE requested target=" + positionMm + "mm");
+                    cancellation?.Dispose(); cancellation = new CancellationTokenSource(); var token = cancellation.Token;
+                    error = string.Empty; acquiring = true; AcquisitionStage = "电机移动到 " + positionMm + " mm";
+                    acquisition = Task.Run(() =>
+                    {
+                        try
+                        {
+                            EnsureMotor(p); token.ThrowIfCancellationRequested();
+                            motor.MoveTo(positionMm, p.ReturnSpeedMmPerSecond, token);
+                            MotorPositionMm = motor.ReadPosition(); AcquisitionStage = "电机操作完成";
+                        }
+                        catch (Exception ex)
+                        {
+                            TraceDiagnostic("MOTOR manual operation exception " + ex);
+                            string stopError = StopMotorCore();
+                            Fail("电机操作失败：" + ex.Message + (stopError == null ? "" : "；" + stopError)); AcquisitionStage = ErrMsg;
+                        }
+                        finally { acquiring = false; }
+                    });
+                    return true;
+                }
+                catch (Exception ex) { acquiring = false; return Fail(ex.Message); }
+            }
         }
 
         public int[] GetHeightImage(int index) { return camFinish == 1 && index >= 0 && index < 2 ? frames[index]?.Heights : null; }

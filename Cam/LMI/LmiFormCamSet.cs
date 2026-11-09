@@ -1,5 +1,7 @@
 using HalconDotNet;
 using System;
+using System.Collections.Generic;
+using System.Text;
 using System.Windows.Forms;
 
 namespace Camera
@@ -13,18 +15,27 @@ namespace Camera
         private LmiRoiLimits[] readLimits;
         private bool dirty, pendingEdit, switching, editingUi, waiting, ownCapture;
         private string restoreName;
+        private readonly Queue<string> diagnosticMessages = new Queue<string>();
+        private volatile bool showProtocolMessages;
 
-        public LmiFormCamSet(LmiCam camera)
+        public LmiFormCamSet()
         {
-            cam = camera; restoreName = cam.ParamName;
             InitializeComponent();
             windows[0] = windowA; windows[1] = windowB; windows[2] = windowMerged;
+        }
+        public LmiFormCamSet(LmiCam camera) : this()
+        {
+            cam = camera ?? throw new ArgumentNullException(nameof(camera)); restoreName = cam.ParamName;
             cam.ErrStr += OnError;
+            cam.DiagnosticLog += OnDiagnosticLog;
         }
 
         private void OnFormLoad(object sender, EventArgs e)
         {
+            if (cam == null) return; // 无设备的构造函数供 VS 设计器使用。
             RefreshNames(); EditProfile();
+            WriteLog("诊断日志：" + cam.DiagnosticLogPath);
+            if (!string.IsNullOrEmpty(cam.DiagnosticLogError)) WriteLog("日志写入失败：" + cam.DiagnosticLogError);
             if (cam.IsAcquiring) { waiting = true; SetEditing(false); }
             timer.Start();
         }
@@ -60,6 +71,7 @@ namespace Camera
             {
                 if (sync) SyncHeightCenter();
                 ownCapture = false; waiting = false; SetEditing(true);
+                motorDebug = false; RefreshMotorStatus();
             }
         }
         private void CalibrationClick(object sender, EventArgs e)
@@ -100,7 +112,34 @@ namespace Camera
         private void WriteLog(string message)
         {
             status.Text = message;
-            log.AppendText(DateTime.Now.ToString("HH:mm:ss") + " " + message + Environment.NewLine);
+            cam?.RecordUiDiagnostic(message);
+            AppendDiagnosticText(DateTime.Now.ToString("HH:mm:ss.fff") + " " + message + Environment.NewLine);
+        }
+        private void OnDiagnosticLog(string message, bool detail)
+        {
+            if (detail && !showProtocolMessages) return;
+            lock (diagnosticMessages)
+            {
+                diagnosticMessages.Enqueue(message);
+                while (diagnosticMessages.Count > 1000) diagnosticMessages.Dequeue();
+            }
+        }
+        private void FlushDiagnosticMessages()
+        {
+            var lines = new StringBuilder();
+            lock (diagnosticMessages)
+                for (int i = 0; i < 200 && diagnosticMessages.Count > 0; i++) lines.AppendLine(diagnosticMessages.Dequeue());
+            if (lines.Length > 0) AppendDiagnosticText(lines.ToString());
+        }
+        private void AppendDiagnosticText(string text)
+        {
+            log.AppendText(text);
+            if (log.TextLength > 160000)
+            {
+                int end = log.Text.IndexOf('\n', log.TextLength - 120000);
+                log.Select(0, end < 0 ? log.TextLength - 120000 : end + 1); log.SelectedText = string.Empty;
+            }
+            log.SelectionStart = log.TextLength; log.ScrollToCaret();
         }
         private void RefreshNames()
         {
@@ -137,6 +176,7 @@ namespace Camera
                 roiAX.Value = (decimal)editingSettings.RoiAX; roiAZ.Value = (decimal)editingSettings.RoiAZ;
                 roiBX.Value = (decimal)editingSettings.RoiBX; roiBZ.Value = (decimal)editingSettings.RoiBZ;
                 roiWidth.Value = (decimal)editingSettings.RoiWidth; roiHeight.Value = (decimal)editingSettings.RoiHeight;
+                FillMotorSettings();
             }
             finally { editingUi = false; }
             RefreshFeatures();
@@ -302,6 +342,7 @@ namespace Camera
         private void SetEditing(bool enabled)
         {
             names.Enabled = parameters.Enabled = profileBar.Enabled = enabled;
+            SetMotorEditing(enabled);
             foreach (Control control in actions.Controls)
                 control.Enabled = enabled || control.Text == "停止";
             RefreshReadButton();
@@ -311,15 +352,20 @@ namespace Camera
         {
             if (cam.IsAcquiring || !Apply()) return;
             if (Run(() => immediate ? cam.Start(false, editingSettings.StartOffset, editingSettings.ImageOffset) : cam.Start(),
+                editingSettings.MotorScan.Enabled ? "电机联动已启动，等待起点到位…" :
                 !immediate && editingSettings.FrameTriggerMode == LmiFrameTriggerMode.IO ? "等待 IO 开始和曲面数据…" :
                 !immediate && editingSettings.FrameTriggerMode == LmiFrameTriggerMode.顺序 ? "顺序采集已启动，等待一帧曲面数据…" : "等待曲面数据…"))
             { waiting = true; ownCapture = true; SetEditing(false); }
         }
         private void Poll(object sender, EventArgs e)
         {
+            if (cam == null) return;
+            FlushDiagnosticMessages();
             RefreshReadButton();
+            RefreshMotorStatus();
             if (!waiting || cam.IsAcquiring) return;
             waiting = false; ownCapture = false; SetEditing(true);
+            if (motorDebug) { motorDebug = false; WriteLog(cam.AcquisitionStage); return; }
             if (cam.CamFinish == 1)
             {
                 SyncHeightCenter();
@@ -356,7 +402,7 @@ namespace Camera
         }
         private void RefreshPreview()
         {
-            if (!IsHandleCreated || previews.SelectedTab == null) return;
+            if (cam == null || !IsHandleCreated || previews.SelectedTab == null) return;
             try
             {
                 cameraSelection.Enabled = previews.SelectedTab != pageMerged;
@@ -427,6 +473,7 @@ namespace Camera
         private void Show3D() { using (var form = new Form3DShow(CurrentImage(), 1, false)) form.ShowDialog(this); }
         private void OnFormClosing(object sender, FormClosingEventArgs e)
         {
+            if (cam == null) return;
             if (ownCapture && !Run(cam.Stop, "已停止采集")) { e.Cancel = true; return; }
             if ((ownCapture || waiting) && !cam.IsAcquiring) SyncHeightCenter();
             if (!SaveEdits()) { e.Cancel = true; return; }

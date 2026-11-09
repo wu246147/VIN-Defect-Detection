@@ -1003,7 +1003,11 @@ namespace VIN_Defect_Detection
                         ready = false;
                     }
                 }
+
+                //ShowMessage("111！");
+
                 if (stop) return;
+                //ShowMessage("222！");
 
                 if (bEnabled2DCam && baslerCam != null)
                 {
@@ -1032,11 +1036,14 @@ namespace VIN_Defect_Detection
                         ShowMessage("2D相机缘切！", Color.Yellow);
                     }
                 }
+                //ShowMessage("333！");
 
                 if (!ready)
                 {
                     return;
                 }
+                //ShowMessage("444！");
+
                 #endregion
                 if (stop) return;
 
@@ -1048,11 +1055,13 @@ namespace VIN_Defect_Detection
                 {
                     alive.Enabled = true;
                 }
+                //ShowMessage("555！");
 
                 threadSaveImage = new Thread(SaveImage);
                 threadSaveImage.Start();
 
-                
+
+                ShowMessage("开始循环");
 
                 System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
                 while (!stop)
@@ -1062,8 +1071,11 @@ namespace VIN_Defect_Detection
                         dataGridViewResultLog.Enabled = true;
                     }));
 
+                    ShowMessage("运行信号复位");
+
                     //中断后的操作
                     if (!Write(DO.Running, OFF)) return;
+                    ShowMessage("运行信号复位成功");
 
                     if (bEnabled2DCam && baslerCam != null)
                     {
@@ -1097,9 +1109,10 @@ namespace VIN_Defect_Detection
                             if (!Read(DI.Start, out lastStartVal)) return;
                         }
                     }
+                    ShowMessage("输出Ready信号");
 
                     if (!Write(DO.Ready, ON)) return;
-                    ShowMessage("输出Ready信号");
+                    ShowMessage("输出Ready信号成功");
 
                     lblSysStatus.BeginInvoke(new Action(() =>
                     {

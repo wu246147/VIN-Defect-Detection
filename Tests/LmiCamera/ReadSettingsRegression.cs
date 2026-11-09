@@ -50,7 +50,10 @@ internal static partial class Program
         Check(s.DepthRange == 15 && s.HeightCenter == 22 && !s.AutoHeightCenter && !s.SetRoi && s.CalibrationHeightCenter == 22 && s.LinearCalibrationHeightCenter == 22,
             "Readback changed height mapping, calibration zero or hardware ROI write policy");
         Check(object.ReferenceEquals(binary, cam.Calibration) && object.ReferenceEquals(linear, cam.Calib), "Calibration objects changed on read");
-        Check(SettingsText(cam.SubParam) == before && cam.ParamName == "123" && !Directory.Exists(Field<string>(cam, "dataPath")), "Readback committed profile or disk prematurely");
+        // 诊断日志允许持续写入；设备读回仍不能提前保存连接参数或参数组文件。
+        string dataDirectory = Field<string>(cam, "dataPath");
+        Check(SettingsText(cam.SubParam) == before && cam.ParamName == "123" && !File.Exists(Path.Combine(dataDirectory, "LmiParam.xml")) &&
+            !Directory.Exists(Path.Combine(dataDirectory, "CamSet")), "Readback committed profile or parameter files prematurely");
         Check(calls.SequenceEqual(new[] { "A.read" }), "Readback configured, restarted, triggered or stopped a device");
         Check(object.ReferenceEquals(result.Limits[0], device.Settings.Limits), "Readback lost bounds from the same snapshot");
         cam.Close();

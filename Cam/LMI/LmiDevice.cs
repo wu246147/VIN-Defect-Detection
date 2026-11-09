@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 using Lmi3d.GoSdk;
@@ -10,6 +11,25 @@ using Lmi3d.Zen.Io;
 
 namespace Camera
 {
+    /// <summary>
+    /// 保存一次 GoSDK 设备发现结果中的身份和地址信息，供直连及 Accelerator 目标匹配使用。
+    /// Address 是 SDK 当前通信地址，PhysicalAddress 仅在 IsAccelerated 为 true 时用于匹配原物理相机。
+    /// </summary>
+    /// <remarks>
+    /// 不持有 GoSensor 句柄或连接资源，字符串地址应由 SDK 规范化后填入。
+    /// 这是调用期间使用的可变快照；填充后不得并发修改，数组顺序须与持锁期间的 SDK 设备列表一致。
+    /// </remarks>
+    internal sealed class LmiDiscoveryEntry
+    {
+        /// <summary>SDK 报告的物理设备序列号，用于日志及辨别设备身份。</summary>
+        public uint Id;
+        /// <summary>设备发现信息中的当前 IPv4 通信地址；加速时可能为加速电脑地址，不含端口。</summary>
+        public string Address;
+        /// <summary>加速设备报告的原物理相机 IPv4 地址；非加速设备可为 null。</summary>
+        public string PhysicalAddress;
+        /// <summary>SDK 工作模式是否为 ACCELERATOR；不把普通虚拟传感器当作加速设备。</summary>
+        public bool IsAccelerated;
+    }
     internal sealed class LmiRoiLimits
     {
         public double WidthMin, WidthMax, HeightMin, HeightMax;
@@ -32,9 +52,15 @@ namespace Camera
         public string Info;
     }
 
+    /// <summary>
+    /// LMI 采集状态机与实际 GoSDK 设备之间的内部边界，提供身份、连接、配置、接收和停止操作。
+    /// 实现拥有本设备连接；上层串行执行生命周期操作，并在接收任务退出后 Dispose。
+    /// </summary>
     internal interface ILmiDevice : IDisposable
     {
         string Info { get; }
+        /// <summary>已连接设备的 SDK 序列号；未连接或模拟实现不提供身份时为 null。</summary>
+        uint? SensorId { get; }
         void Open(string ip);
         void Configure(LmiSubParam param, int index);
         LmiRoiLimits ReadRoiLimits();
@@ -45,7 +71,15 @@ namespace Camera
         void Stop();
     }
 
-    // 每台独立相机各用一个 GoSystem，仅操作显式连接的 sensor，避免启动网络上的其他设备。
+    /// <summary>
+    /// 封装一台独立 LMI 相机的 GoSDK 连接、硬件设置与曲面接收。
+    /// 每个实例独占一个 GoSystem，按物理 IP 或唯一通信 IP 匹配直连/加速设备，避免影响网络上的其他设备。
+    /// </summary>
+    /// <remarks>
+    /// system 拥有 sensor 的原生资源；成功 Open 后由上层 LmiCam 管理启动、接收、停止及 Dispose。
+    /// sdkLock 仅保护进程内 SDK 的首次初始化，不保证其他成员可并发访问；调用方应串行执行连接和配置，
+    /// 并在接收任务退出后释放本实例。softwareSurfaceTrigger 记录本次配置是否使用专用软件帧触发。
+    /// </remarks>
     internal sealed class LmiDevice : ILmiDevice
     {
         private static readonly object sdkLock = new object();
@@ -55,6 +89,9 @@ namespace Camera
         private string address;
         private bool softwareSurfaceTrigger;
         public string Info { get; private set; }
+        /// <summary>返回当前传感器的 SDK 序列号，用于阻止 A/B 通过不同地址重复连接同一物理设备。</summary>
+        /// <remarks>不拥有独立资源；未连接时为 null。仅在上层串行管理连接期间读取，不可与 Dispose 并发。</remarks>
+        public uint? SensorId { get { return sensor == null ? (uint?)null : sensor.Id; } }
 
         // 官方 5.3 发布说明首次加入固定长度曲面的 Software StartTrigger。
         internal static bool SupportsSoftwareSurfaceTrigger(int major, int minor)
@@ -71,34 +108,195 @@ namespace Camera
             }
         }
 
+        /// <summary>
+        /// 初始化共享 SDK，按指定 IP 匹配直连或已由现场 Accelerator 加速的设备，建立控制连接并开启数据通道。
+        /// 逐步记录当前操作，失败时附带 IP、步骤及原始错误；清理失败不能遮蔽最初的连接错误。
+        /// </summary>
+        /// <param name="ip">目标相机物理 IPv4 地址，或唯一的 SDK 通信 IPv4 地址；不得为空且不含网页端口，通常由上层校验后传入。</param>
+        /// <exception cref="InvalidOperationException">SDK 初始化、设备查找、控制连接、兼容性检查或数据通道开启失败。</exception>
+        /// <remarks>
+        /// 调用方应使用未连接的实例并串行调用。本方法分配 GoSystem 及连接资源，成功后必须调用 Dispose；
+        /// 失败时尝试释放已创建的资源。不会应用曝光、ROI、采集长度或开始采集。
+        /// </remarks>
         public void Open(string ip)
         {
-            lock (sdkLock)
-            {
-                if (!sdkReady)
-                {
-                    KApiLib.Construct();
-                    GoSdkLib.Construct();
-                    sdkReady = true;
-                }
-            }
+            string stage = "初始化 Zen 运行库";
             try
             {
+                lock (sdkLock)
+                {
+                    if (!sdkReady)
+                    {
+                        KApiLib.Construct();
+                        stage = "初始化 GoSDK 运行库";
+                        GoSdkLib.Construct();
+                        sdkReady = true;
+                    }
+                }
+                stage = "创建设备发现系统";
                 system = new GoSystem();
-                sensor = system.FindSensorByIpAddress(KIpAddress.Parse(ip));
+                stage = "按 IP 查找相机（含 Accelerator）";
+                string connectionInfo;
+                sensor = FindSensor(system, ip, out connectionInfo);
+                stage = "建立相机控制连接";
                 sensor.Connect();
+                stage = "检查固件兼容性";
                 if (!sensor.IsCompatible()) throw new InvalidOperationException("设备固件与当前 GoSDK 不兼容，请使用与该设备固件匹配的 SDK。");
+                stage = "读取设备型号与固件";
                 string model;
 #pragma warning disable 618
+                // 型号仅用于显示；旧设备无法提供该字段时保留原来的兼容行为。
                 try { model = sensor.Model; } catch { model = "未提供型号"; }
 #pragma warning restore 618
-                Info = string.Format("{0}，固件 {1}，IP {2}", model, sensor.FirmwareVersion, ip);
+                Info = string.Format("{0}，固件 {1}，{2}", model, sensor.FirmwareVersion, connectionInfo);
+                stage = "检查独立相机模式";
                 if (sensor.HasBuddy())
                     throw new InvalidOperationException("该设备已配置 Buddy。请先在设备端确认独立 A/B 相机配置，避免将合成数据当作单头数据再次拼接。");
+                stage = "打开相机数据通道";
                 sensor.EnableData(true);
                 address = ip;
             }
-            catch { Dispose(); throw; }
+            catch (Exception cause)
+            {
+                Exception cleanupError = null;
+                try { Dispose(); }
+                catch (Exception ex) { cleanupError = ex; }
+                throw BuildConnectionException(ip, stage, cause, cleanupError);
+            }
+        }
+
+        /// <summary>
+        /// 从设备发现快照中选择目标：先按加速设备的物理 IP 匹配，再按当前通信 IP 匹配。
+        /// 物理 IP 优先可区分同一加速电脑托管的多台相机，任何同级匹配歧义均报错，禁止随意取第一台。
+        /// </summary>
+        /// <param name="requestedIp">调用方已规范化的目标 IPv4 地址，不允许为空；本方法仅比较地址，不执行网络发现。</param>
+        /// <param name="entries">本次发现的设备快照数组，不允许为 null 或含 null 元素；允许空数组，调用期间不得修改。</param>
+        /// <returns>唯一匹配项在 entries 中的索引；未找到匹配项时为 -1。</returns>
+        /// <exception cref="ArgumentException">目标地址为空，或数组包含空元素。</exception>
+        /// <exception cref="ArgumentNullException">entries 为 null。</exception>
+        /// <exception cref="InvalidOperationException">多项加速物理地址或多项通信地址同时匹配，无法安全识别目标。</exception>
+        /// <remarks>不修改数组或相机，不分配原生资源；可对不同且未被并发修改的快照独立调用。</remarks>
+        internal static int SelectSensorIndex(string requestedIp, LmiDiscoveryEntry[] entries)
+        {
+            if (string.IsNullOrWhiteSpace(requestedIp)) throw new ArgumentException("目标相机地址不能为空。", nameof(requestedIp));
+            if (entries == null) throw new ArgumentNullException(nameof(entries));
+            int selected = -1;
+            for (int i = 0; i < entries.Length; i++)
+            {
+                var entry = entries[i];
+                if (entry == null) throw new ArgumentException("设备发现快照不能包含空元素。", nameof(entries));
+                if (!entry.IsAccelerated || entry.PhysicalAddress != requestedIp) continue;
+                if (selected >= 0) throw new InvalidOperationException("多个 Accelerator 设备报告相同物理 IP " + requestedIp + "，请核对现场序列号和加速配置。");
+                selected = i;
+            }
+            if (selected >= 0) return selected;
+            for (int i = 0; i < entries.Length; i++)
+            {
+                if (entries[i].Address != requestedIp) continue;
+                if (selected >= 0) throw new InvalidOperationException("通信 IP " + requestedIp + " 对应多个设备，请在相机 IP 中填写目标相机的物理 IP，不要仅填写共用的加速电脑 IP。");
+                selected = i;
+            }
+            return selected;
+        }
+
+        /// <summary>
+        /// 持有 GoSystem 状态锁读取发现列表，按物理 IP 或唯一通信 IP 选取目标，并返回其原有 SDK 对象。
+        /// 使用发现报文已携带的控制、数据等端口，不以网页 8080 端口猜测 SDK 端口，不启动或接管 Accelerator。
+        /// </summary>
+        /// <param name="owner">已经创建并完成首次自动发现的 GoSystem，不允许为 null；必须在返回对象使用期间保持存活。</param>
+        /// <param name="ip">物理相机或唯一通信目标的有效 IPv4 字符串，不得为空，也不应包含 URL 或端口。</param>
+        /// <param name="connectionInfo">成功时输出序列号、通信地址及加速映射；失败时为空字符串。</param>
+        /// <returns>由 owner 拥有的 GoSensor 借用引用；调用方不得单独释放，不会在本方法中建立控制连接。</returns>
+        /// <exception cref="ArgumentNullException">owner 为 null。</exception>
+        /// <exception cref="KException">IP 解析或读取 SDK 发现信息失败。</exception>
+        /// <exception cref="InvalidOperationException">未发现目标或目标不唯一；未发现时保留 ErrorNotFound 原始状态及当前发现列表。</exception>
+        /// <remarks>
+        /// 状态锁保证设备列表和返回索引一致，并在所有路径释放；调用方仍应避免并发 Refresh 或 Dispose owner。
+        /// 不修改设备 IP、端口或加速状态；仅在打开连接、独立参数读回时使用，不进入逐帧接收路径。
+        /// </remarks>
+        internal static GoSensor FindSensor(GoSystem owner, string ip, out string connectionInfo)
+        {
+            if (owner == null) throw new ArgumentNullException(nameof(owner));
+            connectionInfo = string.Empty;
+            string requestedIp = KIpAddress.Parse(ip).ToString();
+            owner.LockState();
+            try
+            {
+                var entries = new LmiDiscoveryEntry[checked((int)owner.SensorCount)];
+                for (int i = 0; i < entries.Length; i++)
+                {
+                    GoSensor candidate = owner.GetSensor(i);
+                    bool accelerated = candidate.AccelerationOpMode == GoDiscoveryOpMode.ACCELERATOR;
+                    entries[i] = new LmiDiscoveryEntry { Id = candidate.Id, Address = candidate.Address().Address.ToString(),
+                        IsAccelerated = accelerated, PhysicalAddress = accelerated ? candidate.AccelerationIpAddress.ToString() : null };
+                }
+                int index = SelectSensorIndex(requestedIp, entries);
+                if (index < 0)
+                {
+                    string discovered = entries.Length == 0 ? "无设备" : string.Join("；", entries.Select(x =>
+                        "序列号 " + x.Id + "，通信 IP " + x.Address + (x.IsAccelerated ? "，Accelerator 物理 IP " + x.PhysicalAddress : "")));
+                    var original = new KException(KStatus.ErrorNotFound);
+                    throw new InvalidOperationException(original.Message + "\r\nSDK 未找到目标设备 " + requestedIp + "；当前发现：" + discovered +
+                        "。请确认现场检测电脑能发现目标 Accelerator；浏览器能打开 8080 网页并不代表 SDK 发现通信可达。", original);
+                }
+                var selected = entries[index];
+                GoSensor result = owner.GetSensor(index);
+                connectionInfo = "序列号 " + selected.Id + "，通信 IP " + selected.Address;
+                if (selected.IsAccelerated)
+                {
+                    GoPortInfo ports = result.AccelerationPortInfo;
+                    connectionInfo += "，Accelerator 物理 IP " + selected.PhysicalAddress + "；SDK 控制端口 " + ports.ControlPort +
+                        "，数据端口 " + ports.DataPort + "，健康端口 " + ports.HealthPort + "，网页端口 " + ports.WebPort;
+                }
+                return result;
+            }
+            finally { owner.UnlockState(); }
+        }
+
+        /// <summary>
+        /// 将连接阶段的异常转换为包含设备地址、步骤和中文排查方向的错误，完整保留 SDK 原始名称与编号。
+        /// 仅根据状态码解释其含义，不将网络、设备占用或版本问题推断为已经确认的根因。
+        /// </summary>
+        /// <param name="ip">本次尝试连接的地址，允许为空；仅写入错误说明，不解析或修改网络配置。</param>
+        /// <param name="stage">失败时正在执行的中文操作说明，允许为空；由 Open 在调用 SDK 前更新。</param>
+        /// <param name="cause">最初的连接异常，不允许为空；作为返回异常的 InnerException 保留。</param>
+        /// <param name="cleanupError">释放失败连接时的额外异常；无清理错误时为 null。非空时同时写入说明和 Data。</param>
+        /// <returns>新建的连接异常；原始异常保持不变，额外清理异常可由 Data["CleanupException"] 取得。</returns>
+        /// <exception cref="ArgumentNullException">cause 为空。</exception>
+        /// <remarks>仅创建错误说明，不操作相机、文件或共享状态；可从不同线程独立调用。</remarks>
+        internal static InvalidOperationException BuildConnectionException(string ip, string stage, Exception cause, Exception cleanupError)
+        {
+            if (cause == null) throw new ArgumentNullException(nameof(cause));
+            string hint = string.Empty;
+            var sdkError = cause as KException;
+            if (sdkError != null)
+            {
+                switch ((int)sdkError.Status)
+                {
+                    case KStatus.ErrorNotFound:
+                        hint = "SDK 未找到目标设备，请核对相机物理 IP 和设备发现通信；已接入 Accelerator 时还需能发现加速设备，网页 8080 端口不是 SDK 采集端口。";
+                        break;
+                    case KStatus.ErrorTimeout:
+                    case KStatus.ErrorNetwork:
+                        hint = "SDK 通信超时或网络资源异常，请核对网线、网卡、路由及防火墙是否允许相机 SDK 通信。";
+                        break;
+                    case KStatus.ErrorVersion:
+                        hint = "SDK 报告版本不兼容，请核对设备固件与所用 GoSDK 版本。";
+                        break;
+                    case KStatus.ErrorBusy:
+                        hint = "设备报告忙状态，请核对其他相机客户端及设备当前工作状态。";
+                        break;
+                    case KStatus.ErrorState:
+                        hint = "当前状态不允许此操作，请结合失败步骤核对设备和连接状态。";
+                        break;
+                }
+            }
+            string message = "IP " + ip + "；步骤：" + stage + "；" + cause.Message;
+            if (hint.Length != 0) message += "\r\n" + hint;
+            if (cleanupError != null) message += "\r\n连接失败后的资源清理也发生错误：" + cleanupError.Message;
+            var result = new InvalidOperationException(message, cause);
+            if (cleanupError != null) result.Data["CleanupException"] = cleanupError;
+            return result;
         }
 
         private static void CheckRange(string name, double value, double min, double max)
@@ -122,13 +320,24 @@ namespace Camera
             };
         }
 
+        /// <summary>
+        /// 通过独立 GoSystem 重新发现并匹配同一物理相机，读取当前可由参数界面表示的硬件设置和 ROI 范围。
+        /// 与 Open 共用直连/Accelerator 匹配逻辑，避免加速后地址变化导致参数读回再次出现 -999。
+        /// </summary>
+        /// <returns>新建的设备参数快照；只含硬件读数，由上层合并保留的软件参数，不自动保存参数文件。</returns>
+        /// <exception cref="KException">SDK 发现、建立独立控制连接或读参数失败。</exception>
+        /// <exception cref="InvalidOperationException">目标未发现或有歧义，或设备模式无法由当前参数组完整表示。</exception>
+        /// <remarks>
+        /// 需在 Open 成功且停止采集后串行调用；临时 GoSystem 及所属传感器在方法退出时释放。
+        /// 不应用采集或 ROI 设置，不启用数据、不启动或停止相机，不提交原连接中可能残留的失败配置。
+        /// </remarks>
         public LmiDeviceSettings ReadSettings()
         {
             // 使用独立的只读连接：避免旧 SDK 缓存，以及 getter 同步时提交此前失败的配置。
             // 不启用数据、不调用 Configure/Flush/Stop；此连接没有任何待提交的 setter。
             using (var reader = new GoSystem())
             {
-                GoSensor source = reader.FindSensorByIpAddress(KIpAddress.Parse(address));
+                GoSensor source = FindSensor(reader, address, out _);
                 source.Connect();
                 if (!source.IsCompatible() || source.HasBuddy())
                     throw new InvalidOperationException("设备 SDK 不兼容或已配置 Buddy，无法作为独立相机读取。");

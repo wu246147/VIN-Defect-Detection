@@ -15,10 +15,13 @@ namespace Camera
         public string Ip0 { get; set; } = "192.168.1.10";
         [Category("连接"), DisplayName("相机 B IP")]
         public string Ip1 { get; set; } = "192.168.1.11";
-        public LmiParam Clone() { return (LmiParam)MemberwiseClone(); }
+        public LmiMotorParam Motor { get; set; } = new LmiMotorParam();
+        public LmiParam Clone() { var copy = (LmiParam)MemberwiseClone(); copy.Motor = Motor.Clone(); return copy; }
 
         internal void Validate(bool two)
         {
+            if (Motor == null) throw new ArgumentException("电机连接参数不能为空。");
+            Motor.Validate();
             IPAddress address;
             if (!IPAddress.TryParse(Ip0, out address) || address.AddressFamily != AddressFamily.InterNetwork)
                 throw new ArgumentException("相机 A IP 地址不正确。");
@@ -30,6 +33,7 @@ namespace Camera
     [Serializable]
     public class LmiSubParam
     {
+        public LmiMotorScanParam MotorScan { get; set; } = new LmiMotorScanParam();
         [Category("1. 采集"), DisplayName("双相机")]
         public bool IsTwo { get; set; }
         [Category("1. 采集"), DisplayName("输出灰度")]
@@ -99,10 +103,11 @@ namespace Camera
         public double RoiHeight { get; set; } = 12;
         [Browsable(false)]
         public double DepthScale { get { return DepthRange / ushort.MaxValue; } }
-        public LmiSubParam Clone() { return (LmiSubParam)MemberwiseClone(); }
+        public LmiSubParam Clone() { var copy = (LmiSubParam)MemberwiseClone(); copy.MotorScan = MotorScan.Clone(); return copy; }
 
         internal void Validate()
         {
+            if (MotorScan == null) throw new ArgumentException("电机拍照参数不能为空。");
             if (!Enum.IsDefined(typeof(LmiTriggerMode), TriggerMode)) throw new ArgumentException("轮廓触发模式不正确。");
             if (!Enum.IsDefined(typeof(LmiFrameTriggerMode), FrameTriggerMode)) throw new ArgumentException("帧触发方式不正确。");
             foreach (double value in new[] { FrameRate, Exposure, XSpacing, YSpacing, EncoderResolution, DepthRange, RoiWidth, RoiHeight })
