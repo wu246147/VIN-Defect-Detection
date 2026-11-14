@@ -18,6 +18,7 @@ namespace Camera
     /// </summary>
     /// <remarks>
     /// gate 用于串行化连接、配置与启动/停止操作；后台 acquisition 负责接收和发布完成状态。
+    /// 电机返回由独立任务负责，不延后图像完成标志；停止/关闭同时取消并等待采集及返回任务。
     /// 调用方需等待停止完成后再关闭或重连；直接访问可变 Param/SubParam 时仍需避免与采集并发修改。
     /// Close 释放本实例拥有的设备连接，不修改旧品牌相机实现或公共检测算法。
     /// </remarks>
@@ -30,6 +31,7 @@ namespace Camera
             public Calib Calib;
         }
         private readonly object gate = new object();
+        private readonly object motorReturnGate = new object();
         private readonly Dictionary<string, Profile> profiles = new Dictionary<string, Profile>();
         private readonly Func<ILmiDevice> createDevice;
         private readonly Func<ILmiMotor> createMotor;
@@ -41,7 +43,13 @@ namespace Camera
         public event Action<string, bool> DiagnosticLog;
         private ILmiMotor motor;
         private LmiMotorParam connectedMotor;
+        private volatile Task motorReturn;
+        private CancellationTokenSource motorReturnCancellation;
+        private volatile string motorReturnStage = string.Empty, motorReturnError = string.Empty;
         public bool IsMotorConnected { get { return motor != null; } }
+        public bool IsMotorReturning { get { var pending = motorReturn; return pending != null && !pending.IsCompleted; } }
+        public string MotorReturnStage { get { return motorReturnStage; } }
+        public string MotorReturnError { get { return motorReturnError; } }
         public string MotorDiagnosticInfo { get; private set; } = string.Empty;
         public string MotorInfo { get { var current = motor; return current == null ? string.Empty : current.Info; } }
         private string acquisitionStage = string.Empty;
@@ -509,10 +517,12 @@ namespace Camera
         private void Capture(LmiSubParam p, Profile profile, byte[] calibration, Calib calib, LmiMotorParam motorSettings, CancellationToken token)
         {
             var watch = Stopwatch.StartNew();
+            bool returnStarted = false;
             try
             {
                 if (p.MotorScan.Enabled)
                 {
+                    WaitForMotorReturn(token, true);
                     EnsureMotor(motorSettings); token.ThrowIfCancellationRequested();
                     AcquisitionStage = "电机移到拍照起点";
                     motor.MoveTo(p.MotorScan.StartMm, motorSettings.ReturnSpeedMmPerSecond, token);
@@ -557,6 +567,11 @@ namespace Camera
                 if (p.IsTwo && (result[0].Width != result[1].Width || result[0].Height != result[1].Height ||
                     Math.Abs(result[0].XInterval - result[1].XInterval) > 1e-9 || Math.Abs(result[0].YInterval - result[1].YInterval) > 1e-9))
                     throw new InvalidOperationException("A/B 图像尺寸或实际分辨率不同，不能进行标定拼接。");
+                if (p.MotorScan.Enabled)
+                {
+                    StartMotorReturn(motorSettings, token);
+                    returnStarted = true;
+                }
                 double min, max;
                 LmiFrame.HeightBounds(result, out min, out max);
                 if (p.AutoHeightCenter) p.HeightCenter = LmiFrame.ResolveHeightCenter(result, p.DepthRange);
@@ -601,7 +616,7 @@ namespace Camera
             }
             finally
             {
-                if (p.MotorScan.Enabled && imageFinish != 1)
+                if (p.MotorScan.Enabled && !returnStarted && imageFinish != 1)
                 {
                     string motorError = StopMotorCore();
                     if (motorError != null) Fail(ErrMsg + "；" + motorError);
@@ -628,9 +643,17 @@ namespace Camera
         private bool StopCore()
         {
             TraceDiagnostic("STOP requested acquiring=" + acquiring + " stage=" + AcquisitionStage);
-            cancellation?.Cancel();
+            // 与返回任务的创建互斥，停止后不能再启动一条遗漏取消的返回动作。
+            lock (motorReturnGate)
+            {
+                cancellation?.Cancel();
+                motorReturnCancellation?.Cancel();
+            }
             if (acquisition != null && !acquisition.IsCompleted && !acquisition.Wait(10000))
                 return Fail("LMI 接收线程未退出，暂不能重新开始或释放连接。");
+            var returning = motorReturn;
+            if (returning != null && !returning.IsCompleted && !returning.Wait(10000))
+                return Fail("电机返回线程未退出，暂不能重新开始或释放连接。");
             string motorError = StopMotorCore();
             string stopError = StopDevices();
             if (motorError != null) return Fail(motorError + (stopError == null ? "" : "；" + stopError));
@@ -641,6 +664,7 @@ namespace Camera
 
         private void EnsureMotor(LmiMotorParam p)
         {
+            if (IsMotorReturning) throw new InvalidOperationException("电机正在后台返回0mm，请等待返回完成或先停止。");
             p.Validate();
             if (motor != null && typeof(LmiMotorParam).GetProperties().All(x => Equals(x.GetValue(p, null), x.GetValue(connectedMotor, null)))) return;
             TraceDiagnostic("MOTOR creating/replacing connection " + p);
@@ -662,7 +686,81 @@ namespace Camera
             {
                 if (motor != null) { motor.Dispose(); motor.Trace -= TraceMotor; motor.PositionChanged -= OnMotorPosition; }
             }
-            finally { motor = null; connectedMotor = null; MotorPositionMm = null; MotorDiagnosticInfo = string.Empty; }
+            finally
+            {
+                motor = null; connectedMotor = null; MotorPositionMm = null; MotorDiagnosticInfo = string.Empty;
+                lock (motorReturnGate)
+                {
+                    motorReturnCancellation?.Dispose(); motorReturnCancellation = null; motorReturn = null;
+                    motorReturnStage = motorReturnError = string.Empty;
+                }
+            }
+        }
+        private void StartMotorReturn(LmiMotorParam settings, CancellationToken captureToken)
+        {
+            lock (motorReturnGate)
+            {
+                captureToken.ThrowIfCancellationRequested();
+                if (IsMotorReturning) throw new InvalidOperationException("上一轮电机返回尚未结束。");
+                motorReturnCancellation?.Dispose();
+                motorReturnCancellation = new CancellationTokenSource();
+                var token = motorReturnCancellation.Token;
+                var current = motor;
+                var snapshot = settings.Clone();
+                long sourceOperation = Interlocked.Read(ref diagnosticOperation);
+                motorReturnError = string.Empty; motorReturnStage = "取像结束，电机后台返回0mm";
+                TraceDiagnostic("RETURN scheduled sourceOp=" + sourceOperation + " target=0mm speed=" + snapshot.ReturnSpeedMmPerSecond + "mm/s; image processing continues independently");
+                motorReturn = Task.Run(() =>
+                {
+                    bool succeeded = false; var watch = Stopwatch.StartNew();
+                    try
+                    {
+                        token.ThrowIfCancellationRequested();
+                        TraceDiagnostic("RETURN begin sourceOp=" + sourceOperation + " target=0mm");
+                        current.MoveTo(0, snapshot.ReturnSpeedMmPerSecond, token);
+                        token.ThrowIfCancellationRequested();
+                        MotorPositionMm = current.ReadPosition();
+                        token.ThrowIfCancellationRequested();
+                        succeeded = true; motorReturnStage = "电机已返回0mm，等待下次取像";
+                        TraceDiagnostic("RETURN completed sourceOp=" + sourceOperation + " elapsed=" + watch.ElapsedMilliseconds + "ms position=" + MotorPositionMm);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        motorReturnStage = "电机后台返回已停止";
+                        TraceDiagnostic("RETURN cancelled sourceOp=" + sourceOperation + " elapsed=" + watch.ElapsedMilliseconds + "ms");
+                    }
+                    catch (Exception ex)
+                    {
+                        motorReturnError = "电机后台返回0mm失败：" + ex.Message;
+                        motorReturnStage = motorReturnError;
+                        // 返回故障不修改采集标志、图像或ErrMsg；下一轮电机动作前再拦截。
+                        TraceDiagnostic("RETURN failed sourceOp=" + sourceOperation + " elapsed=" + watch.ElapsedMilliseconds + "ms; captured images retained. " + ex);
+                    }
+                    finally
+                    {
+                        if (!succeeded)
+                            try { current.Stop(); }
+                            catch (Exception ex)
+                            {
+                                motorReturnError += " 电机返回停止失败：" + ex.Message; motorReturnStage = motorReturnError;
+                                TraceDiagnostic("RETURN stop failed sourceOp=" + sourceOperation + " " + ex);
+                            }
+                    }
+                });
+            }
+        }
+        private void WaitForMotorReturn(CancellationToken token, bool requireSuccess)
+        {
+            var returning = motorReturn;
+            if (returning != null && !returning.IsCompleted)
+            {
+                AcquisitionStage = "等待上一轮电机返回0mm";
+                TraceDiagnostic("MOTOR waiting for previous background return before issuing another movement");
+                returning.Wait(token);
+            }
+            token.ThrowIfCancellationRequested();
+            if (requireSuccess && !string.IsNullOrEmpty(motorReturnError))
+                throw new InvalidOperationException(motorReturnError + "；请检查电机并手动移动成功后再开始下一轮取像。");
         }
         private string StopMotorCore()
         {
@@ -673,7 +771,7 @@ namespace Camera
         {
             lock (gate)
             {
-                if (acquiring) return Fail("请先停止采集或电机调试。");
+                if (acquiring || IsMotorReturning) return Fail("请先停止采集、电机调试或后台返回。");
                 BeginDiagnosticOperation("MOTOR CONNECT requested");
                 try { EnsureMotor(Param.Motor.Clone()); MotorPositionMm = motor.ReadPosition(); return true; }
                 catch (Exception ex) { return Fail("电机连接失败：" + ex.Message); }
@@ -683,7 +781,7 @@ namespace Camera
         {
             lock (gate)
             {
-                if (acquiring) return Fail("请等待电机操作结束再读取位置。");
+                if (acquiring || IsMotorReturning) return Fail("请等待电机操作或后台返回结束再读取状态。");
                 BeginDiagnosticOperation("MOTOR READ-ONLY STATUS requested (no motion/reset commands)");
                 try
                 {
@@ -711,8 +809,10 @@ namespace Camera
                     {
                         try
                         {
+                            WaitForMotorReturn(token, false);
                             EnsureMotor(p); token.ThrowIfCancellationRequested();
                             motor.MoveTo(positionMm, p.ReturnSpeedMmPerSecond, token);
+                            motorReturnError = string.Empty; motorReturnStage = string.Empty;
                             MotorPositionMm = motor.ReadPosition(); AcquisitionStage = "电机操作完成";
                         }
                         catch (Exception ex)

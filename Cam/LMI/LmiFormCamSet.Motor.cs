@@ -19,6 +19,7 @@ namespace Camera
                 "Camera=" + typeof(LmiCam).Assembly.FullName + Environment.NewLine +
                 "参数组=" + cam.ParamName + " 相机已连接=" + cam.IsConnect + " 电机已连接=" + cam.IsMotorConnected +
                 " 运动方式=立即值绝对定位 执行中=" + cam.IsAcquiring + " 阶段=" + cam.AcquisitionStage + " 位置=" + cam.MotorPositionMm + Environment.NewLine +
+                "后台返回=" + cam.IsMotorReturning + " 返回状态=" + cam.MotorReturnStage + " 返回错误=" + cam.MotorReturnError + Environment.NewLine +
                 "界面编辑参数：" + editingConnection.Motor + Environment.NewLine +
                 "联动=" + editingSettings.MotorScan.Enabled + " 起点=" + editingSettings.MotorScan.StartMm + " 终点=" + editingSettings.MotorScan.EndMm +
                 " 待命=" + editingSettings.MotorScan.StandbyMm + Environment.NewLine +
@@ -92,6 +93,7 @@ namespace Camera
         }
         private void SetMotorEditing(bool enabled)
         {
+            enabled = enabled && (cam == null || !cam.IsMotorReturning);
             // 停止按钮保留可用；采集时禁止修改参数和启动另一条手动运动。
             foreach (var number in new NumericUpDown[] { motorStation, motorCommunicationTimeout, motorMoveTimeout, motorPulses, motorLead, motorTravel,
                 motorReturnSpeed, motorRunSpeed, motorTolerance, motorAcceleration, motorDeceleration, motorStart, motorEnd, motorStandby, motorTarget }) number.Enabled = enabled;
@@ -103,7 +105,8 @@ namespace Camera
         {
             var position = cam.MotorPositionMm;
             motorPosition.Text = position.HasValue ? position.Value.ToString("F3") : "未读取";
-            motorStage.Text = cam.IsAcquiring ? cam.AcquisitionStage : cam.IsMotorConnected ?
+            motorStage.Text = cam.IsMotorReturning || !string.IsNullOrEmpty(cam.MotorReturnError) ? cam.MotorReturnStage :
+                cam.IsAcquiring ? cam.AcquisitionStage : !string.IsNullOrEmpty(cam.MotorReturnStage) ? cam.MotorReturnStage : cam.IsMotorConnected ?
                 "电机已连接，绝对坐标定位；" + cam.AcquisitionStage : "电机未连接";
         }
     }

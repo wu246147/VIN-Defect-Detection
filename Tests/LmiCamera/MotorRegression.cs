@@ -27,6 +27,11 @@ internal static partial class Program
         Test("parameterless settings form loads in a WinForms designer host with the motor page", MotorDesignerHost);
         Test("existing field mapping and absent ORG/home-complete mappings allow direct scans", MotorNoHomeMappings);
         Test("read-only status diagnoses an active oF alarm without control or reset writes", MotorReadOnlyDiagnostics);
+        Test("background zero return starts after full acquisition and does not delay image processing", MotorBackgroundReturn);
+        Test("next scan and manual move wait for the previous return without concurrent motor commands", MotorReturnSerialization);
+        Test("stop and close cancel a background return without losing a completed image or disposing a moving motor", MotorReturnStop);
+        Test("background return failure retains images, reports separately and gates only the next scan", MotorReturnFailure);
+        Test("image merge failure after receipt does not interrupt the independent motor return", MotorReturnDuringMergeFailure);
     }
     private static void MotorProtocol()
     {
@@ -106,6 +111,7 @@ internal static partial class Program
         public int[] CommunicationInputs = { 4, 5, 32, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
         public int[] CommunicationOutputs = { 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
         public int[] HardwareOutputs = { 1, 28, 2, 76, 0 };
+        public readonly List<int> Targets = new List<int>();
         private int position, commandPosition, communicationControls;
         public byte[] Exchange(byte[] q)
         {
@@ -139,7 +145,7 @@ internal static partial class Program
                 Writes++;
                 if (address >= 0x4000 && address <= 0x43ff) ParameterWrites++;
                 Func<int, int> data = index => unchecked((int)((uint)q[7 + index * 4] << 24 | (uint)q[8 + index * 4] << 16 | (uint)q[9 + index * 4] << 8 | q[10 + index * 4]));
-                if (address == 0x5100) { Check(data(0) == 0, "Controller used incremental command"); Target = commandPosition = data(1); Speed = data(2); }
+                if (address == 0x5100) { Check(data(0) == 0, "Controller used incremental command"); Target = commandPosition = data(1); Speed = data(2); Targets.Add(Target); }
                 return Alpha7Protocol.WithCrc(q.Take(6));
             }
             if (q[1] == 5)
@@ -233,8 +239,9 @@ internal static partial class Program
             Check(report.Contains("界面编辑参数") && report.Contains("运行参数") && report.Contains("RDY=OUTH1") && report.Contains(cam.DiagnosticLogPath), "Copied diagnostic context is incomplete");
             UiAction(form, "ClearMotorLogClick"); Check(File.ReadAllText(cam.DiagnosticLogPath).Contains(" TX "), "Clearing UI deleted persistent diagnostics");
             Check(cam.Open() && cam.Start(), cam.ErrMsg); Wait(cam);
+            WaitMotorReturn(cam);
             file = File.ReadAllText(cam.DiagnosticLogPath);
-            Check(!file.Contains("HOME begin") && file.Contains("mode=absolute") && file.Contains("MOVE completed") && file.Contains("CAMERA A triggered") && file.Contains("CAPTURE finished") && file.Contains("op="), "Motion/camera correlation is incomplete");
+            Check(!file.Contains("HOME begin") && file.Contains("mode=absolute") && file.Contains("MOVE completed") && file.Contains("CAMERA A triggered") && file.Contains("CAPTURE finished") && file.Contains("RETURN completed") && file.Contains("sourceOp=") && file.Contains("op="), "Motion/camera/return correlation is incomplete");
             driver.FailCommunication = true;
             Check(!cam.ReadMotorPosition(), "Injected communication failure ignored");
             file = File.ReadAllText(cam.DiagnosticLogPath);
@@ -301,7 +308,8 @@ internal static partial class Program
         cam.UpdateSettings(new LmiParam(), new LmiSubParam { CaptureRows = 2, ImageRows = 2, ImageColumns = 2,
             MotorScan = new LmiMotorScanParam { Enabled = true, StartMm = -5, EndMm = 135 } });
         Check(cam.Open() && cam.Start(), cam.ErrMsg); Wait(cam);
-        Check(cam.ImageFinish == 1 && scanDriver.Starts == 2 && scanDriver.Target == 81000, "Scan required an ORG/home-complete mapping: " + cam.ErrMsg);
+        WaitMotorReturn(cam);
+        Check(cam.ImageFinish == 1 && scanDriver.Starts == 3 && scanDriver.Targets.SequenceEqual(new[] { -3000, 81000, 0 }), "Scan/return required an ORG/home-complete mapping: " + cam.ErrMsg);
         cam.Close();
         Check(scanDriver.HomeCoilWrites == 0 && scanDriver.HomeParameterReads == 0 && scanDriver.ParameterWrites == 0, "Scan/close touched homing or coordinate settings");
     }
@@ -357,8 +365,9 @@ internal static partial class Program
             cam.UpdateSettings(new LmiParam(), new LmiSubParam { CaptureRows = 2, ImageRows = 2, ImageColumns = 2,
                 MotorScan = new LmiMotorScanParam { Enabled = true, StartMm = coordinates[0], EndMm = coordinates[1] } });
             Check(cam.Open() && cam.Start(), cam.ErrMsg); Wait(cam);
-            Check(cam.CamFinish == 1 && cam.ImageFinish == 1 && driver.Target == coordinates[1] * 600 &&
-                cam.MotorPositionMm == coordinates[1], "Signed scan failed: " + cam.ErrMsg);
+            WaitMotorReturn(cam);
+            Check(cam.CamFinish == 1 && cam.ImageFinish == 1 && driver.Targets.SequenceEqual(new[] { (int)(coordinates[0] * 600), (int)(coordinates[1] * 600), 0 }) &&
+                cam.MotorPositionMm == 0 && driver.HomeCoilWrites == 0 && driver.ParameterWrites == 0, "Signed scan/return failed: " + cam.ErrMsg);
             cam.Close();
         }
     }
@@ -372,6 +381,11 @@ internal static partial class Program
     private static void Until(Func<bool> condition)
     {
         Check(SpinWait.SpinUntil(condition, 3000), "Expected asynchronous operation did not occur");
+    }
+    private static void WaitMotorReturn(LmiCam cam)
+    {
+        Until(() => !cam.IsMotorReturning);
+        Check(string.IsNullOrEmpty(cam.MotorReturnError), cam.MotorReturnError);
     }
     private static void MotorScanSequence()
     {
@@ -401,6 +415,7 @@ internal static partial class Program
             var cam = MotorCamera(motor, new Fake("A") { Block = failure == 2, FailReceive = failure == 3 });
             Check(cam.Open() && cam.Start(), cam.ErrMsg); Wait(cam);
             Check(cam.CamFinish < 0 && cam.ImageFinish < 0 && cam.GetHeightImage(0) == null, "Failure published scan output");
+            Check(!cam.IsMotorReturning && !motor.Targets.Contains(0), "A failed scan started an automatic return");
             if (failure < 2) Check(!calls.Contains("A.arm"), "Start failure triggered camera");
             if (failure > 0) Check(motor.Stops > 0, "Failure did not stop motor");
             Check(cam.ErrMsg.Contains(failure == 3 ? "receive failure" : "motor failure"), "Original failure lost: " + cam.ErrMsg); cam.Close(); calls.Clear();
@@ -449,26 +464,27 @@ internal static partial class Program
     {
         var motor = new FakeMotor(); var cam = MotorCamera(motor, new Fake("A"), new Fake("A2"));
         Check(cam.Open() && cam.Start(), cam.ErrMsg); Wait(cam);
-        Check(motor.Targets.SequenceEqual(new[] { 10.0, 130.0 }) && calls.IndexOf("motor.start.arrived") < calls.IndexOf("A.trigger") && cam.ImageFinish == 1,
+        WaitMotorReturn(cam);
+        Check(motor.Targets.SequenceEqual(new[] { 10.0, 130.0, 0 }) && calls.IndexOf("motor.start.arrived") < calls.IndexOf("A.trigger") && cam.ImageFinish == 1,
             "First scan did not go directly to its start coordinate");
-        Check(cam.Start(), cam.ErrMsg); Wait(cam);
+        Check(cam.Start(), cam.ErrMsg); Wait(cam); WaitMotorReturn(cam);
         cam.CopyParam("默认", "direct-scan"); cam.ParamName = "direct-scan";
-        Check(cam.Start(), cam.ErrMsg); Wait(cam);
-        Check(motor.Targets.Count == 6 && cam.ImageFinish == 1, "Repeated/profile scan added an unexpected movement");
-        Check(cam.Close() && cam.Open() && cam.Start(), cam.ErrMsg); Wait(cam);
-        Check(motor.Targets.Count == 8 && cam.ImageFinish == 1, "Reconnect added a zero/search movement");
+        Check(cam.Start(), cam.ErrMsg); Wait(cam); WaitMotorReturn(cam);
+        Check(motor.Targets.Count == 9 && cam.ImageFinish == 1, "Repeated/profile scan added an unexpected movement");
+        Check(cam.Close() && cam.Open() && cam.Start(), cam.ErrMsg); Wait(cam); WaitMotorReturn(cam);
+        Check(motor.Targets.Count == 12 && cam.ImageFinish == 1, "Reconnect added an unexpected movement");
         var connection = cam.Param.Clone(); connection.Motor.LeadMm = 6;
         cam.UpdateSettings(connection, cam.SubParam.Clone());
-        Check(cam.Start(), cam.ErrMsg); Wait(cam);
-        Check(motor.Targets.Count == 10 && cam.ImageFinish == 1 && motor.Targets.All(x => x == 10 || x == 130), "Changed settings triggered a zero/search movement"); cam.Close();
+        Check(cam.Start(), cam.ErrMsg); Wait(cam); WaitMotorReturn(cam);
+        Check(motor.Targets.Count == 15 && cam.ImageFinish == 1 && motor.Targets.All(x => x == 10 || x == 130 || x == 0), "Changed settings added an unexpected movement"); cam.Close();
         foreach (bool cancelled in new[] { false, true })
         {
             motor = new FakeMotor { FailStart = !cancelled, BlockStart = cancelled }; cam = MotorCamera(motor, new Fake("A"));
             Check(cam.Open() && cam.Start(), cam.ErrMsg);
             if (cancelled) { Until(() => motor.Starting); Check(cam.Stop(), cam.ErrMsg); } else Wait(cam);
             motor.FailStart = false; motor.BlockStart = false;
-            Check(cam.Start(), cam.ErrMsg); Wait(cam);
-            Check(cam.ImageFinish == 1 && motor.Targets.SequenceEqual(new[] { 10.0, 10.0, 130.0 }), "Failure/cancellation recovery added an unexpected movement");
+            Check(cam.Start(), cam.ErrMsg); Wait(cam); WaitMotorReturn(cam);
+            Check(cam.ImageFinish == 1 && motor.Targets.SequenceEqual(new[] { 10.0, 10.0, 130.0, 0 }), "Failure/cancellation recovery added an unexpected movement");
             cam.Close(); calls.Clear();
         }
         motor = new FakeMotor(); cam = MotorCamera(motor, new Fake("A")); cam.SubParam.MotorScan.Enabled = false;
@@ -497,10 +513,111 @@ internal static partial class Program
         cam.Close();
         Check(driver.HomeCoilWrites == 0 && driver.HomeParameterReads == 0 && driver.ParameterWrites == 0, "Manual preset/zero/stop sent a homing or parameter command");
     }
+    private static void MotorBackgroundReturn()
+    {
+        var motor = new FakeMotor { BlockReturn = true }; var device = new Fake("A") { Block = true };
+        var cam = MotorCamera(motor, device);
+        Check(cam.Open() && cam.Start(), cam.ErrMsg); Until(() => motor.EndArrived);
+        Check(!cam.IsMotorReturning && motor.Targets.SequenceEqual(new[] { 10.0, 130.0 }), "Return started before the image was received");
+        device.Block = false; Wait(cam); Until(() => motor.Returning);
+        Check(cam.IsMotorReturning && !cam.IsAcquiring && cam.CamFinish == 1 && cam.ImageFinish == 1,
+            "A blocked return delayed acquisition/image completion");
+        var pixels = cam.GetHeightImage(0).ToArray();
+        using (var image = cam.GetMergeHeightHImage())
+            Check(image != null && image.IsInitialized() && cam.GetGrayImage(0) != null, "Images were unavailable to processing while returning");
+        using (var form = new LmiFormCamSet(cam))
+        {
+            UiAction(form, "OnFormLoad"); UiAction(form, "Poll");
+            Check(!Field<Button>(form, "motorMove").Enabled && !Field<Button>(form, "motorConnect").Enabled && Field<Button>(form, "motorStop").Enabled &&
+                Field<Label>(form, "motorStage").Text.Contains("后台返回"), "Return was hidden or allowed competing manual commands");
+            motor.BlockReturn = false; WaitMotorReturn(cam); UiAction(form, "Poll");
+            Check(Field<Button>(form, "motorMove").Enabled && cam.MotorPositionMm == 0, "Motor controls were not released after return");
+        }
+        Check(cam.CamFinish == 1 && cam.ImageFinish == 1 && cam.GetHeightImage(0).SequenceEqual(pixels) && !motor.ConcurrentMove, "Return changed captured data or overlapped moves");
+        string log = File.ReadAllText(cam.DiagnosticLogPath);
+        Check(log.Contains("RETURN scheduled") && log.Contains("RETURN completed") && log.Contains("sourceOp="), "Return lifecycle was not logged");
+        cam.Close();
+    }
+    private static void MotorReturnSerialization()
+    {
+        foreach (bool manual in new[] { false, true })
+        {
+            var motor = new FakeMotor { BlockReturn = true }; var cam = MotorCamera(motor, new Fake("A"));
+            Check(cam.Open() && cam.Start(), cam.ErrMsg); Wait(cam); Until(() => motor.Returning);
+            Check(!cam.ReadMotorPosition() && !cam.ConnectMotor(), "Read/reconnect competed with the returning motor");
+            cam.Param.Motor.ReturnSpeedMmPerSecond = 12;
+            Check(manual ? cam.MoveMotor(25) : cam.Start(), cam.ErrMsg);
+            Until(() => cam.AcquisitionStage.Contains("等待上一轮"));
+            Check(cam.IsAcquiring && motor.Targets.SequenceEqual(new[] { 10.0, 130.0, 0 }) && !motor.Disposed && motor.LastSpeed == 50,
+                "Next action overlapped/disposed the old return or changed its settings snapshot");
+            motor.BlockReturn = false; Wait(cam); WaitMotorReturn(cam);
+            Check(!motor.ConcurrentMove && !motor.MovingAtDispose && motor.Targets.SequenceEqual(manual ? new[] { 10.0, 130.0, 0, 25 } : new[] { 10.0, 130.0, 0, 10, 130, 0 }),
+                "Queued motor operations ran out of order");
+            if (!manual) Check(cam.CamFinish == 1 && cam.ImageFinish == 1, "Next scan failed after waiting for return");
+            cam.Close(); calls.Clear();
+        }
+    }
+    private static void MotorReturnStop()
+    {
+        foreach (bool close in new[] { false, true })
+        {
+            var motor = new FakeMotor { BlockReturn = true }; var cam = MotorCamera(motor, new Fake("A"));
+            Check(cam.Open() && cam.Start(), cam.ErrMsg); Wait(cam); Until(() => motor.Returning);
+            var pixels = cam.GetHeightImage(0).ToArray();
+            Check(close ? cam.Close() : cam.Stop(), cam.ErrMsg);
+            Check(!cam.IsMotorReturning && !motor.Moving && motor.Stops > 0 && !motor.MovingAtDispose && !motor.ConcurrentMove, "Stop/close did not join the returning motor");
+            if (!close)
+            {
+                Check(cam.CamFinish == 1 && cam.ImageFinish == 1 && cam.GetHeightImage(0).SequenceEqual(pixels), "Cancelling return invalidated a completed image");
+                Check(cam.MotorReturnStage.Contains("已停止"), "Return cancellation state was not reported");
+                cam.Close();
+            }
+            else Check(motor.Disposed && !cam.IsMotorConnected, "Close did not release the idle motor");
+            calls.Clear();
+        }
+        var queuedMotor = new FakeMotor { BlockReturn = true }; var queuedCam = MotorCamera(queuedMotor, new Fake("A"));
+        Check(queuedCam.Open() && queuedCam.Start(), queuedCam.ErrMsg); Wait(queuedCam); Until(() => queuedMotor.Returning);
+        Check(queuedCam.Start(), queuedCam.ErrMsg); Until(() => queuedCam.AcquisitionStage.Contains("等待上一轮"));
+        Check(queuedCam.Stop(), queuedCam.ErrMsg);
+        Check(!queuedCam.IsAcquiring && !queuedCam.IsMotorReturning && queuedCam.ImageFinish < 0 &&
+            queuedMotor.Targets.SequenceEqual(new[] { 10.0, 130.0, 0 }) && !queuedMotor.ConcurrentMove,
+            "Stop allowed a queued scan to start moving after cancellation");
+        Check(queuedCam.Close() && !queuedMotor.MovingAtDispose, queuedCam.ErrMsg);
+    }
+    private static void MotorReturnFailure()
+    {
+        var motor = new FakeMotor { FailReturn = true }; var cam = MotorCamera(motor, new Fake("A"));
+        Check(cam.Open() && cam.Start(), cam.ErrMsg); Wait(cam); Until(() => !cam.IsMotorReturning);
+        Check(cam.CamFinish == 1 && cam.ImageFinish == 1 && cam.GetHeightImage(0) != null && string.IsNullOrEmpty(cam.ErrMsg) &&
+            cam.MotorReturnError.Contains("motor failure") && motor.Stops > 0, "Return fault changed image completion or was not reported separately");
+        Check(File.ReadAllText(cam.DiagnosticLogPath).Contains("RETURN failed"), "Return fault was not persisted");
+        Check(cam.Start(), cam.ErrMsg); Wait(cam);
+        Check(cam.ImageFinish < 0 && motor.Targets.Count == 3 && cam.ErrMsg.Contains("后台返回0mm失败"), "A new scan ignored the previous return failure");
+        motor.FailReturn = false;
+        Check(cam.MoveMotorToZero(), cam.ErrMsg); Wait(cam);
+        Check(string.IsNullOrEmpty(cam.MotorReturnError), "Successful manual recovery did not clear the return error");
+        Check(cam.Start(), cam.ErrMsg); Wait(cam); WaitMotorReturn(cam);
+        Check(cam.ImageFinish == 1 && motor.Targets.SequenceEqual(new[] { 10.0, 130.0, 0, 0, 10, 130, 0 }), "Recovery failed to resume scan/return");
+        cam.Close();
+    }
+    private static void MotorReturnDuringMergeFailure()
+    {
+        var motor = new FakeMotor { BlockReturn = true }; var a = new Fake("A"); var b = new Fake("B") { Block = true };
+        var cam = MotorCamera(motor, a, b); cam.SubParam.IsTwo = true;
+        Check(cam.Open() && cam.Start(), cam.ErrMsg); Until(() => motor.EndArrived && !a.Receiving);
+        Check(!cam.IsMotorReturning && motor.Targets.Count == 2, "Return did not wait for both cameras");
+        b.Block = false; Wait(cam); Until(() => motor.Returning);
+        Check(cam.CamFinish == 1 && cam.ImageFinish < 0 && cam.IsMotorReturning && cam.GetHeightImage(0) != null && cam.GetHeightImage(1) != null,
+            "Merge failure interrupted return or lost calibration images");
+        motor.BlockReturn = false; WaitMotorReturn(cam);
+        Check(cam.CamFinish == 1 && cam.ImageFinish < 0 && cam.MotorPositionMm == 0, "Return changed image failure state");
+        cam.Close();
+    }
     private sealed class FakeMotor : ILmiMotor
     {
-        public volatile bool BlockStart, BlockEnd, Starting, Ending, EndArrived, Moving;
-        public bool FailOpen, FailStart, FailEnd, Disposed, MovingAtDispose;
+        public volatile bool BlockStart, BlockEnd, BlockReturn, Starting, Ending, Returning, EndArrived, Moving;
+        public bool FailOpen, FailStart, FailEnd, FailReturn, Disposed, MovingAtDispose, ConcurrentMove;
+        private int activeMoves;
         public string Info { get { return "模拟电机绝对定位信号分配"; } }
         public event Action<string> Trace { add { } remove { } }
         public event Action<double> PositionChanged { add { } remove { } }
@@ -512,17 +629,19 @@ internal static partial class Program
         public void Open(LmiMotorParam p) { OpenDataBits = p.DataBits; Record("open"); if (FailOpen) throw new IOException("motor failure open"); }
         public void MoveTo(double mm, double speed, CancellationToken token)
         {
-            bool end = mm == 130; Moving = true;
+            if (Interlocked.Increment(ref activeMoves) > 1)
+            { ConcurrentMove = true; Interlocked.Decrement(ref activeMoves); throw new InvalidOperationException("Concurrent motor move"); }
+            bool end = mm == 130, zero = mm == 0; Moving = true;
             try
             {
-                token.ThrowIfCancellationRequested(); LastTarget = mm; LastSpeed = speed; Targets.Add(mm); Record(end ? "end" : "start");
-                if (end) Ending = true; else Starting = true;
-                if (end ? FailEnd : FailStart) throw new TimeoutException("motor failure move");
-                while (end ? BlockEnd : BlockStart) { token.ThrowIfCancellationRequested(); Thread.Sleep(5); }
+                token.ThrowIfCancellationRequested(); LastTarget = mm; LastSpeed = speed; Targets.Add(mm); Record(zero ? "return" : end ? "end" : "start");
+                if (zero) Returning = true; else if (end) Ending = true; else Starting = true;
+                if (zero ? FailReturn : end ? FailEnd : FailStart) throw new TimeoutException("motor failure move");
+                while (zero ? BlockReturn : end ? BlockEnd : BlockStart) { token.ThrowIfCancellationRequested(); Thread.Sleep(5); }
                 token.ThrowIfCancellationRequested(); position = mm;
-                Record(end ? "end.arrived" : "start.arrived"); if (end) EndArrived = true;
+                Record(zero ? "return.arrived" : end ? "end.arrived" : "start.arrived"); if (end) EndArrived = true;
             }
-            finally { Moving = false; }
+            finally { Moving = false; Returning = false; Interlocked.Decrement(ref activeMoves); }
         }
         public double ReadPosition() { return position; }
         public string ReadDiagnostics() { Record("diagnostics"); return "read-only driver diagnostics"; }

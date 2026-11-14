@@ -363,6 +363,7 @@ namespace Camera
             FlushDiagnosticMessages();
             RefreshReadButton();
             RefreshMotorStatus();
+            SetMotorEditing(!cam.IsAcquiring);
             if (!waiting || cam.IsAcquiring) return;
             waiting = false; ownCapture = false; SetEditing(true);
             if (motorDebug) { motorDebug = false; WriteLog(cam.AcquisitionStage); return; }

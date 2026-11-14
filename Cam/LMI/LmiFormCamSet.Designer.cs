@@ -286,9 +286,9 @@ namespace Camera
             this.groupPreviewB.SuspendLayout();
             this.pageMerged.SuspendLayout();
             this.SuspendLayout();
-            //
+            // 
             // layout
-            //
+            // 
             this.layout.ColumnCount = 1;
             this.layout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.layout.Controls.Add(this.profileBar, 0, 0);
@@ -310,9 +310,9 @@ namespace Camera
             this.layout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 26F));
             this.layout.Size = new System.Drawing.Size(1260, 858);
             this.layout.TabIndex = 0;
-            //
+            // 
             // profileBar
-            //
+            // 
             this.profileBar.Controls.Add(this.labelProfile);
             this.profileBar.Controls.Add(this.names);
             this.profileBar.Controls.Add(this.buttonNew);
@@ -327,9 +327,9 @@ namespace Camera
             this.profileBar.Size = new System.Drawing.Size(1238, 36);
             this.profileBar.TabIndex = 0;
             this.profileBar.WrapContents = false;
-            //
+            // 
             // labelProfile
-            //
+            // 
             this.labelProfile.AutoSize = true;
             this.labelProfile.Location = new System.Drawing.Point(3, 8);
             this.labelProfile.Margin = new System.Windows.Forms.Padding(3, 8, 3, 3);
@@ -338,9 +338,9 @@ namespace Camera
             this.labelProfile.TabIndex = 0;
             this.labelProfile.Text = "参数组：";
             this.toolTip.SetToolTip(this.labelProfile, "选择当前相机参数组。各参数组分别保存采集、ROI、固定零位及双相机标定。");
-            //
+            // 
             // names
-            //
+            // 
             this.names.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.names.Location = new System.Drawing.Point(65, 3);
             this.names.Name = "names";
@@ -348,9 +348,9 @@ namespace Camera
             this.names.TabIndex = 1;
             this.toolTip.SetToolTip(this.names, "选择当前相机参数组。各参数组分别保存采集、ROI、固定零位及双相机标定。");
             this.names.SelectedIndexChanged += new System.EventHandler(this.SelectProfile);
-            //
+            // 
             // buttonNew
-            //
+            // 
             this.buttonNew.Location = new System.Drawing.Point(256, 3);
             this.buttonNew.Name = "buttonNew";
             this.buttonNew.Size = new System.Drawing.Size(100, 30);
@@ -359,9 +359,9 @@ namespace Camera
             this.toolTip.SetToolTip(this.buttonNew, "新建参数组，或复制现有参数组及其 LMI 标定；不会覆盖其他品牌相机参数。");
             this.buttonNew.UseVisualStyleBackColor = true;
             this.buttonNew.Click += new System.EventHandler(this.NewProfileClick);
-            //
+            // 
             // buttonConnect
-            //
+            // 
             this.buttonConnect.Location = new System.Drawing.Point(362, 3);
             this.buttonConnect.Name = "buttonConnect";
             this.buttonConnect.Size = new System.Drawing.Size(86, 30);
@@ -371,9 +371,9 @@ namespace Camera
         "口；不接管或停止加速器。连接成功后日志显示实际通信地址和端口。");
             this.buttonConnect.UseVisualStyleBackColor = true;
             this.buttonConnect.Click += new System.EventHandler(this.ConnectClick);
-            //
+            // 
             // buttonDisconnect
-            //
+            // 
             this.buttonDisconnect.Location = new System.Drawing.Point(454, 3);
             this.buttonDisconnect.Name = "buttonDisconnect";
             this.buttonDisconnect.Size = new System.Drawing.Size(86, 30);
@@ -382,9 +382,9 @@ namespace Camera
             this.toolTip.SetToolTip(this.buttonDisconnect, "停止采集并断开当前相机连接。");
             this.buttonDisconnect.UseVisualStyleBackColor = true;
             this.buttonDisconnect.Click += new System.EventHandler(this.DisconnectClick);
-            //
+            // 
             // buttonReadSettings
-            //
+            // 
             this.buttonReadSettings.Enabled = false;
             this.buttonReadSettings.Location = new System.Drawing.Point(546, 3);
             this.buttonReadSettings.Name = "buttonReadSettings";
@@ -395,9 +395,9 @@ namespace Camera
         "参数”写入本机文件。\r\n双相机一并读取；共用参数不一致或任一读取失败时保留原编辑值。");
             this.buttonReadSettings.UseVisualStyleBackColor = true;
             this.buttonReadSettings.Click += new System.EventHandler(this.ReadSettingsClick);
-            //
+            // 
             // buttonApply
-            //
+            // 
             this.buttonApply.Location = new System.Drawing.Point(668, 3);
             this.buttonApply.Name = "buttonApply";
             this.buttonApply.Size = new System.Drawing.Size(86, 30);
@@ -406,9 +406,9 @@ namespace Camera
             this.toolTip.SetToolTip(this.buttonApply, "先将界面编辑值应用到运行参数，再配置已连接的相机。修改参数后可点此检查设备是否接受；保存参数另行点击。");
             this.buttonApply.UseVisualStyleBackColor = true;
             this.buttonApply.Click += new System.EventHandler(this.ApplyClick);
-            //
+            // 
             // buttonSaveSettings
-            //
+            // 
             this.buttonSaveSettings.Location = new System.Drawing.Point(760, 3);
             this.buttonSaveSettings.Name = "buttonSaveSettings";
             this.buttonSaveSettings.Size = new System.Drawing.Size(86, 30);
@@ -417,9 +417,9 @@ namespace Camera
             this.toolTip.SetToolTip(this.buttonSaveSettings, "将当前参数组保存到本机参数文件，供下次启动使用。要立即配置相机，请点击“应用参数”或开始采集。");
             this.buttonSaveSettings.UseVisualStyleBackColor = true;
             this.buttonSaveSettings.Click += new System.EventHandler(this.SaveSettingsClick);
-            //
+            // 
             // settingsTabs
-            //
+            // 
             this.settingsTabs.Controls.Add(this.cameraSettingsPage);
             this.settingsTabs.Controls.Add(this.motorPage);
             this.settingsTabs.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -428,18 +428,18 @@ namespace Camera
             this.settingsTabs.SelectedIndex = 0;
             this.settingsTabs.Size = new System.Drawing.Size(1238, 390);
             this.settingsTabs.TabIndex = 1;
-            //
+            // 
             // cameraSettingsPage
-            //
+            // 
             this.cameraSettingsPage.Controls.Add(this.parameters);
             this.cameraSettingsPage.Location = new System.Drawing.Point(4, 26);
             this.cameraSettingsPage.Name = "cameraSettingsPage";
             this.cameraSettingsPage.Size = new System.Drawing.Size(1230, 360);
             this.cameraSettingsPage.TabIndex = 0;
             this.cameraSettingsPage.Text = "相机参数";
-            //
+            // 
             // parameters
-            //
+            // 
             this.parameters.ColumnCount = 3;
             this.parameters.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 33.33333F));
             this.parameters.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 33.33333F));
@@ -454,9 +454,9 @@ namespace Camera
             this.parameters.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.parameters.Size = new System.Drawing.Size(1230, 360);
             this.parameters.TabIndex = 1;
-            //
+            // 
             // groupAcquisition
-            //
+            // 
             this.groupAcquisition.Controls.Add(this.labelIpA);
             this.groupAcquisition.Controls.Add(this.ipA);
             this.groupAcquisition.Controls.Add(this.labelIpB);
@@ -482,9 +482,9 @@ namespace Camera
             this.groupAcquisition.TabIndex = 0;
             this.groupAcquisition.TabStop = false;
             this.groupAcquisition.Text = "连接与采集";
-            //
+            // 
             // labelIpA
-            //
+            // 
             this.labelIpA.Location = new System.Drawing.Point(10, 28);
             this.labelIpA.Name = "labelIpA";
             this.labelIpA.Size = new System.Drawing.Size(170, 20);
@@ -492,10 +492,10 @@ namespace Camera
             this.labelIpA.Text = "相机 A IP：";
             this.toolTip.SetToolTip(this.labelIpA, "相机 A 的 IPv4 地址，仅填写 IP，不填写 http:// 或 :8080。\r\n使用 Accelerator 时建议仍填相机物理 IP，程序自动匹配发现列" +
         "表中的加速入口。若填写加速电脑 IP，该地址必须只对应一台已发现设备。");
-            //
+            // 
             // ipA
-            //
-            this.ipA.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+            // 
+            this.ipA.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.ipA.Location = new System.Drawing.Point(182, 24);
             this.ipA.Name = "ipA";
@@ -504,9 +504,9 @@ namespace Camera
             this.toolTip.SetToolTip(this.ipA, "相机 A 的 IPv4 地址，仅填写 IP，不填写 http:// 或 :8080。\r\n使用 Accelerator 时建议仍填相机物理 IP，程序自动匹配发现列" +
         "表中的加速入口。若填写加速电脑 IP，该地址必须只对应一台已发现设备。");
             this.ipA.TextChanged += new System.EventHandler(this.Changed);
-            //
+            // 
             // labelIpB
-            //
+            // 
             this.labelIpB.Location = new System.Drawing.Point(10, 54);
             this.labelIpB.Name = "labelIpB";
             this.labelIpB.Size = new System.Drawing.Size(170, 20);
@@ -514,10 +514,10 @@ namespace Camera
             this.labelIpB.Text = "相机 B IP：";
             this.toolTip.SetToolTip(this.labelIpB, "相机 B 的物理 IPv4 地址，不填写网页端口。双相机时必须指向另一台独立相机。\r\n两台相机由同一 Accelerator 电脑加速时，请分别填写各自物理 IP" +
         "，程序使用各自的 SDK 端口，避免混淆 A/B。");
-            //
+            // 
             // ipB
-            //
-            this.ipB.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+            // 
+            this.ipB.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.ipB.Location = new System.Drawing.Point(182, 50);
             this.ipB.Name = "ipB";
@@ -526,9 +526,9 @@ namespace Camera
             this.toolTip.SetToolTip(this.ipB, "相机 B 的物理 IPv4 地址，不填写网页端口。双相机时必须指向另一台独立相机。\r\n两台相机由同一 Accelerator 电脑加速时，请分别填写各自物理 IP" +
         "，程序使用各自的 SDK 端口，避免混淆 A/B。");
             this.ipB.TextChanged += new System.EventHandler(this.Changed);
-            //
+            // 
             // twoCameras
-            //
+            // 
             this.twoCameras.AutoSize = true;
             this.twoCameras.Location = new System.Drawing.Point(10, 79);
             this.twoCameras.Name = "twoCameras";
@@ -537,9 +537,9 @@ namespace Camera
             this.twoCameras.Text = "双相机（A+B）";
             this.toolTip.SetToolTip(this.twoCameras, "关闭：单相机 A。开启：独立 A/B 双相机，接收后标定拼接。\r\n严格同步需共同 IO 和编码器等硬件条件；依次发网络命令不保证严格同步。");
             this.twoCameras.CheckedChanged += new System.EventHandler(this.Changed);
-            //
+            // 
             // outputGray
-            //
+            // 
             this.outputGray.AutoSize = true;
             this.outputGray.Location = new System.Drawing.Point(218, 79);
             this.outputGray.Name = "outputGray";
@@ -548,19 +548,19 @@ namespace Camera
             this.outputGray.Text = "输出灰度";
             this.toolTip.SetToolTip(this.outputGray, "同时接收与高度图配对的灰度强度图。强度反映表面反光，不代表高度，也不用于替代 16 位检测高度图。");
             this.outputGray.CheckedChanged += new System.EventHandler(this.Changed);
-            //
+            // 
             // labelTriggerMode
-            //
+            // 
             this.labelTriggerMode.Location = new System.Drawing.Point(10, 106);
             this.labelTriggerMode.Name = "labelTriggerMode";
             this.labelTriggerMode.Size = new System.Drawing.Size(170, 20);
             this.labelTriggerMode.TabIndex = 6;
             this.labelTriggerMode.Text = "轮廓触发：";
             this.toolTip.SetToolTip(this.labelTriggerMode, "轮廓触发决定每一条轮廓何时采样：编码器按运动距离采样，连续模式按时间频率采样。\r\n下面的“帧触发”决定何时开始拼成一张固定长度曲面，两者分别设置。");
-            //
+            // 
             // triggerMode
-            //
-            this.triggerMode.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+            // 
+            this.triggerMode.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.triggerMode.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.triggerMode.Items.AddRange(new object[] {
@@ -572,19 +572,19 @@ namespace Camera
             this.triggerMode.TabIndex = 7;
             this.toolTip.SetToolTip(this.triggerMode, "轮廓触发决定每一条轮廓何时采样：编码器按运动距离采样，连续模式按时间频率采样。\r\n下面的“帧触发”决定何时开始拼成一张固定长度曲面，两者分别设置。");
             this.triggerMode.SelectedIndexChanged += new System.EventHandler(this.Changed);
-            //
+            // 
             // labelFrequency
-            //
+            // 
             this.labelFrequency.Location = new System.Drawing.Point(10, 132);
             this.labelFrequency.Name = "labelFrequency";
             this.labelFrequency.Size = new System.Drawing.Size(170, 20);
             this.labelFrequency.TabIndex = 8;
             this.labelFrequency.Text = "连续采集频率 (Hz)：";
             this.toolTip.SetToolTip(this.labelFrequency, "连续模式每秒采集的轮廓数，单位 Hz。与 Y 采样间距共同确定移动速度：速度 = 频率 × Y 间距；以设备允许频率为准。");
-            //
+            // 
             // frequency
-            //
-            this.frequency.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+            // 
+            this.frequency.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.frequency.DecimalPlaces = 2;
             this.frequency.Increment = new decimal(new int[] {
@@ -613,19 +613,19 @@ namespace Camera
             0,
             0});
             this.frequency.ValueChanged += new System.EventHandler(this.Changed);
-            //
+            // 
             // labelExposure
-            //
+            // 
             this.labelExposure.Location = new System.Drawing.Point(10, 158);
             this.labelExposure.Name = "labelExposure";
             this.labelExposure.Size = new System.Drawing.Size(170, 20);
             this.labelExposure.TabIndex = 10;
             this.labelExposure.Text = "曝光时间 (μs)：";
             this.toolTip.SetToolTip(this.labelExposure, "每条轮廓的曝光时间，单位 μs。根据被测表面亮度调整；过短可能缺点，过长可能饱和并限制采样频率。");
-            //
+            // 
             // exposure
-            //
-            this.exposure.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+            // 
+            this.exposure.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.exposure.DecimalPlaces = 2;
             this.exposure.Increment = new decimal(new int[] {
@@ -654,18 +654,18 @@ namespace Camera
             0,
             0});
             this.exposure.ValueChanged += new System.EventHandler(this.Changed);
-            //
+            // 
             // labelStartMode
-            //
+            // 
             this.labelStartMode.Location = new System.Drawing.Point(10, 184);
             this.labelStartMode.Name = "labelStartMode";
             this.labelStartMode.Size = new System.Drawing.Size(170, 20);
             this.labelStartMode.TabIndex = 12;
             this.labelStartMode.Text = "帧触发：";
             this.toolTip.SetToolTip(this.labelStartMode, "帧触发控制固定长度曲面的开始条件：顺序、IO 或软触发。\r\n无论哪种帧方式，都需要轮廓触发持续提供数据；编码器模式下需要实际运动。");
-            //
+            // 
             // startModePanel
-            //
+            // 
             this.startModePanel.Controls.Add(this.sequentialStart);
             this.startModePanel.Controls.Add(this.ioStart);
             this.startModePanel.Controls.Add(this.softwareStart);
@@ -675,9 +675,9 @@ namespace Camera
             this.startModePanel.TabIndex = 13;
             this.toolTip.SetToolTip(this.startModePanel, "帧触发控制固定长度曲面的开始条件：顺序、IO 或软触发。\r\n无论哪种帧方式，都需要轮廓触发持续提供数据；编码器模式下需要实际运动。");
             this.startModePanel.WrapContents = false;
-            //
+            // 
             // sequentialStart
-            //
+            // 
             this.sequentialStart.AutoSize = true;
             this.sequentialStart.Location = new System.Drawing.Point(3, 3);
             this.sequentialStart.Name = "sequentialStart";
@@ -686,9 +686,9 @@ namespace Camera
             this.sequentialStart.Text = "顺序";
             this.toolTip.SetToolTip(this.sequentialStart, "顺序（Sequential）：设备启动后连续生成相邻的固定长度曲面，不等待帧 IO 或帧软件命令。\r\n本程序每次开始接收一帧后停止；轮廓仍按编码器或时间触发。");
             this.sequentialStart.CheckedChanged += new System.EventHandler(this.Changed);
-            //
+            // 
             // ioStart
-            //
+            // 
             this.ioStart.AutoSize = true;
             this.ioStart.Location = new System.Drawing.Point(59, 3);
             this.ioStart.Name = "ioStart";
@@ -697,9 +697,9 @@ namespace Camera
             this.ioStart.Text = "IO";
             this.toolTip.SetToolTip(this.ioStart, "IO（External Input）：设备启动后等待数字输入脉冲开始一帧固定长度曲面。\r\n双相机可共同接入帧开始信号；本程序每次接收一帧后停止。");
             this.ioStart.CheckedChanged += new System.EventHandler(this.Changed);
-            //
+            // 
             // softwareStart
-            //
+            // 
             this.softwareStart.AutoSize = true;
             this.softwareStart.Checked = true;
             this.softwareStart.Location = new System.Drawing.Point(105, 3);
@@ -710,19 +710,19 @@ namespace Camera
             this.softwareStart.Text = "软触发";
             this.toolTip.SetToolTip(this.softwareStart, "软触发（Software）：先启动相机进入等待，再由程序发送帧开始命令。\r\n5.3 以前的固件沿用顺序模式加软件启动兼容方式，不发送不支持的专用帧命令。");
             this.softwareStart.CheckedChanged += new System.EventHandler(this.Changed);
-            //
+            // 
             // labelInputIndex
-            //
+            // 
             this.labelInputIndex.Location = new System.Drawing.Point(10, 210);
             this.labelInputIndex.Name = "labelInputIndex";
             this.labelInputIndex.Size = new System.Drawing.Size(170, 20);
             this.labelInputIndex.TabIndex = 14;
             this.labelInputIndex.Text = "开始输入索引：";
             this.toolTip.SetToolTip(this.labelInputIndex, "IO 帧触发使用的数字输入索引，从 0 开始。仅支持一个开始输入的设备保持 0，不能据此选择任意物理引脚。");
-            //
+            // 
             // inputIndex
-            //
-            this.inputIndex.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+            // 
+            this.inputIndex.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.inputIndex.Location = new System.Drawing.Point(182, 206);
             this.inputIndex.Maximum = new decimal(new int[] {
@@ -735,19 +735,19 @@ namespace Camera
             this.inputIndex.TabIndex = 15;
             this.toolTip.SetToolTip(this.inputIndex, "IO 帧触发使用的数字输入索引，从 0 开始。仅支持一个开始输入的设备保持 0，不能据此选择任意物理引脚。");
             this.inputIndex.ValueChanged += new System.EventHandler(this.Changed);
-            //
+            // 
             // labelTimeout
-            //
+            // 
             this.labelTimeout.Location = new System.Drawing.Point(10, 236);
             this.labelTimeout.Name = "labelTimeout";
             this.labelTimeout.Size = new System.Drawing.Size(170, 20);
             this.labelTimeout.TabIndex = 16;
             this.labelTimeout.Text = "采集超时 (ms)：";
             this.toolTip.SetToolTip(this.labelTimeout, "一次采集允许等待完整曲面的最长时间，单位 ms，包括等待 IO、轮廓数据和运动完成的时间。超时会报告失败并停止相机。");
-            //
+            // 
             // timeout
-            //
-            this.timeout.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+            // 
+            this.timeout.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.timeout.Location = new System.Drawing.Point(182, 232);
             this.timeout.Maximum = new decimal(new int[] {
@@ -770,9 +770,9 @@ namespace Camera
             0,
             0});
             this.timeout.ValueChanged += new System.EventHandler(this.Changed);
-            //
+            // 
             // groupImage
-            //
+            // 
             this.groupImage.Controls.Add(this.labelStartOffset);
             this.groupImage.Controls.Add(this.startOffset);
             this.groupImage.Controls.Add(this.labelCaptureRows);
@@ -800,19 +800,19 @@ namespace Camera
             this.groupImage.TabIndex = 1;
             this.groupImage.TabStop = false;
             this.groupImage.Text = "图像与分辨率";
-            //
+            // 
             // labelStartOffset
-            //
+            // 
             this.labelStartOffset.Location = new System.Drawing.Point(10, 28);
             this.labelStartOffset.Name = "labelStartOffset";
             this.labelStartOffset.Size = new System.Drawing.Size(170, 20);
             this.labelStartOffset.TabIndex = 0;
             this.labelStartOffset.Text = "开始偏移 (行)：";
             this.toolTip.SetToolTip(this.labelStartOffset, "额外采集并丢弃的前导行数。固定曲面长度 =（开始偏移 + 采集长度）× Y 采样间距。");
-            //
+            // 
             // startOffset
-            //
-            this.startOffset.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+            // 
+            this.startOffset.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.startOffset.Location = new System.Drawing.Point(182, 24);
             this.startOffset.Maximum = new decimal(new int[] {
@@ -825,19 +825,19 @@ namespace Camera
             this.startOffset.TabIndex = 1;
             this.toolTip.SetToolTip(this.startOffset, "额外采集并丢弃的前导行数。固定曲面长度 =（开始偏移 + 采集长度）× Y 采样间距。");
             this.startOffset.ValueChanged += new System.EventHandler(this.Changed);
-            //
+            // 
             // labelCaptureRows
-            //
+            // 
             this.labelCaptureRows.Location = new System.Drawing.Point(10, 54);
             this.labelCaptureRows.Name = "labelCaptureRows";
             this.labelCaptureRows.Size = new System.Drawing.Size(170, 20);
             this.labelCaptureRows.TabIndex = 2;
             this.labelCaptureRows.Text = "采集长度 (行)：";
             this.toolTip.SetToolTip(this.labelCaptureRows, "固定长度采集的有效行数，另加开始偏移行。图像起点 + 图像高度不能超过此值。");
-            //
+            // 
             // captureRows
-            //
-            this.captureRows.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+            // 
+            this.captureRows.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.captureRows.Location = new System.Drawing.Point(182, 50);
             this.captureRows.Maximum = new decimal(new int[] {
@@ -860,19 +860,19 @@ namespace Camera
             0,
             0});
             this.captureRows.ValueChanged += new System.EventHandler(this.Changed);
-            //
+            // 
             // labelImageOffset
-            //
+            // 
             this.labelImageOffset.Location = new System.Drawing.Point(10, 80);
             this.labelImageOffset.Name = "labelImageOffset";
             this.labelImageOffset.Size = new System.Drawing.Size(170, 20);
             this.labelImageOffset.TabIndex = 4;
             this.labelImageOffset.Text = "图像起点 (行)：";
             this.toolTip.SetToolTip(this.labelImageOffset, "从有效采集区开始再跳过的行数；与开始偏移相加后确定最终图像截取起点。");
-            //
+            // 
             // imageOffset
-            //
-            this.imageOffset.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+            // 
+            this.imageOffset.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.imageOffset.Location = new System.Drawing.Point(182, 76);
             this.imageOffset.Maximum = new decimal(new int[] {
@@ -885,19 +885,19 @@ namespace Camera
             this.imageOffset.TabIndex = 5;
             this.toolTip.SetToolTip(this.imageOffset, "从有效采集区开始再跳过的行数；与开始偏移相加后确定最终图像截取起点。");
             this.imageOffset.ValueChanged += new System.EventHandler(this.Changed);
-            //
+            // 
             // labelImageRows
-            //
+            // 
             this.labelImageRows.Location = new System.Drawing.Point(10, 106);
             this.labelImageRows.Name = "labelImageRows";
             this.labelImageRows.Size = new System.Drawing.Size(170, 20);
             this.labelImageRows.TabIndex = 6;
             this.labelImageRows.Text = "图像高度 (行)：";
             this.toolTip.SetToolTip(this.labelImageRows, "最终输出高度图的行数。图像起点 + 图像高度不能超过采集长度。");
-            //
+            // 
             // imageRows
-            //
-            this.imageRows.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+            // 
+            this.imageRows.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.imageRows.Location = new System.Drawing.Point(182, 102);
             this.imageRows.Maximum = new decimal(new int[] {
@@ -920,19 +920,19 @@ namespace Camera
             0,
             0});
             this.imageRows.ValueChanged += new System.EventHandler(this.Changed);
-            //
+            // 
             // labelImageColumns
-            //
+            // 
             this.labelImageColumns.Location = new System.Drawing.Point(10, 132);
             this.labelImageColumns.Name = "labelImageColumns";
             this.labelImageColumns.Size = new System.Drawing.Size(170, 20);
             this.labelImageColumns.TabIndex = 8;
             this.labelImageColumns.Text = "图像宽度 (0=完整)：";
             this.toolTip.SetToolTip(this.labelImageColumns, "最终输出高度图的列数。0 保留完整宽度；非 0 从左侧截取指定列数，不能大于实际返回宽度。");
-            //
+            // 
             // imageColumns
-            //
-            this.imageColumns.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+            // 
+            this.imageColumns.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.imageColumns.Location = new System.Drawing.Point(182, 128);
             this.imageColumns.Maximum = new decimal(new int[] {
@@ -945,19 +945,19 @@ namespace Camera
             this.imageColumns.TabIndex = 9;
             this.toolTip.SetToolTip(this.imageColumns, "最终输出高度图的列数。0 保留完整宽度；非 0 从左侧截取指定列数，不能大于实际返回宽度。");
             this.imageColumns.ValueChanged += new System.EventHandler(this.Changed);
-            //
+            // 
             // labelXSpacing
-            //
+            // 
             this.labelXSpacing.Location = new System.Drawing.Point(10, 158);
             this.labelXSpacing.Name = "labelXSpacing";
             this.labelXSpacing.Size = new System.Drawing.Size(170, 20);
             this.labelXSpacing.TabIndex = 10;
             this.labelXSpacing.Text = "X 输出间距 (mm)：";
             this.toolTip.SetToolTip(this.labelXSpacing, "相邻输出列的 X 间距，单位 mm。支持时设置设备间距，否则按实际坐标最近邻重采样；加密输出不会增加测量细节。");
-            //
+            // 
             // xSpacing
-            //
-            this.xSpacing.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+            // 
+            this.xSpacing.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.xSpacing.DecimalPlaces = 6;
             this.xSpacing.Increment = new decimal(new int[] {
@@ -986,19 +986,19 @@ namespace Camera
             0,
             131072});
             this.xSpacing.ValueChanged += new System.EventHandler(this.Changed);
-            //
+            // 
             // labelYSpacing
-            //
+            // 
             this.labelYSpacing.Location = new System.Drawing.Point(10, 184);
             this.labelYSpacing.Name = "labelYSpacing";
             this.labelYSpacing.Size = new System.Drawing.Size(170, 20);
             this.labelYSpacing.TabIndex = 12;
             this.labelYSpacing.Text = "Y 采样间距 (mm)：";
             this.toolTip.SetToolTip(this.labelYSpacing, "相邻轮廓的 Y 间距，单位 mm。编码器模式每移动该距离采一条；连续模式结合采集频率确定移动速度。");
-            //
+            // 
             // ySpacing
-            //
-            this.ySpacing.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+            // 
+            this.ySpacing.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.ySpacing.DecimalPlaces = 6;
             this.ySpacing.Increment = new decimal(new int[] {
@@ -1027,19 +1027,19 @@ namespace Camera
             0,
             131072});
             this.ySpacing.ValueChanged += new System.EventHandler(this.Changed);
-            //
+            // 
             // labelEncoderResolution
-            //
+            // 
             this.labelEncoderResolution.Location = new System.Drawing.Point(10, 210);
             this.labelEncoderResolution.Name = "labelEncoderResolution";
             this.labelEncoderResolution.Size = new System.Drawing.Size(170, 20);
             this.labelEncoderResolution.TabIndex = 14;
             this.labelEncoderResolution.Text = "编码器分辨率 (mm/tick)：";
             this.toolTip.SetToolTip(this.labelEncoderResolution, "编码器每 tick 对应的实际位移，单位 mm/tick，应按编码器及传动机构设置。与 Y 间距共同决定运动采样。");
-            //
+            // 
             // encoderResolution
-            //
-            this.encoderResolution.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+            // 
+            this.encoderResolution.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.encoderResolution.DecimalPlaces = 8;
             this.encoderResolution.Increment = new decimal(new int[] {
@@ -1068,9 +1068,9 @@ namespace Camera
             0,
             196608});
             this.encoderResolution.ValueChanged += new System.EventHandler(this.Changed);
-            //
+            // 
             // labelDepthRange
-            //
+            // 
             this.labelDepthRange.Location = new System.Drawing.Point(10, 236);
             this.labelDepthRange.Name = "labelDepthRange";
             this.labelDepthRange.Size = new System.Drawing.Size(170, 20);
@@ -1078,10 +1078,10 @@ namespace Camera
             this.labelDepthRange.Text = "深度视野 (mm)：";
             this.toolTip.SetToolTip(this.labelDepthRange, "软件将固定高度零位两侧的此高度范围映射为 16 位整数灰度；每灰度 = 此值 / 65535 mm，超范围记为无效点 0。\r\n它决定算法的高度刻度，不是硬件 RO" +
         "I 的 Measurement Range。");
-            //
+            // 
             // depthRange
-            //
-            this.depthRange.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+            // 
+            this.depthRange.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.depthRange.DecimalPlaces = 4;
             this.depthRange.Increment = new decimal(new int[] {
@@ -1111,27 +1111,27 @@ namespace Camera
             0,
             0});
             this.depthRange.ValueChanged += new System.EventHandler(this.Changed);
-            //
+            // 
             // labelDepthScale
-            //
+            // 
             this.labelDepthScale.Location = new System.Drawing.Point(10, 262);
             this.labelDepthScale.Name = "labelDepthScale";
             this.labelDepthScale.Size = new System.Drawing.Size(170, 20);
             this.labelDepthScale.TabIndex = 18;
             this.labelDepthScale.Text = "高度图换算：";
             this.toolTip.SetToolTip(this.labelDepthScale, "检测高度图中每个灰度等级对应的毫米数 = 深度视野 / 65535。0 表示无效点，固定零位对应约 32768。");
-            //
+            // 
             // depthScale
-            //
+            // 
             this.depthScale.Location = new System.Drawing.Point(182, 262);
             this.depthScale.Name = "depthScale";
             this.depthScale.Size = new System.Drawing.Size(205, 20);
             this.depthScale.TabIndex = 19;
             this.depthScale.Text = "-- mm/灰度";
             this.toolTip.SetToolTip(this.depthScale, "检测高度图中每个灰度等级对应的毫米数 = 深度视野 / 65535。0 表示无效点，固定零位对应约 32768。");
-            //
+            // 
             // roiSettings
-            //
+            // 
             this.roiSettings.ColumnCount = 1;
             this.roiSettings.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.roiSettings.Controls.Add(this.groupRoi, 0, 0);
@@ -1144,9 +1144,9 @@ namespace Camera
             this.roiSettings.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.roiSettings.Size = new System.Drawing.Size(406, 354);
             this.roiSettings.TabIndex = 2;
-            //
+            // 
             // groupRoi
-            //
+            // 
             this.groupRoi.Controls.Add(this.setRoi);
             this.groupRoi.Controls.Add(this.labelRoiCamera);
             this.groupRoi.Controls.Add(this.roiCameraSelection);
@@ -1160,9 +1160,9 @@ namespace Camera
             this.groupRoi.TabIndex = 0;
             this.groupRoi.TabStop = false;
             this.groupRoi.Text = "Active Area / 硬件 ROI（mm）";
-            //
+            // 
             // setRoi
-            //
+            // 
             this.setRoi.AutoSize = true;
             this.setRoi.Location = new System.Drawing.Point(10, 22);
             this.setRoi.Name = "setRoi";
@@ -1171,18 +1171,18 @@ namespace Camera
             this.setRoi.Text = "设置硬件 ROI（关闭时沿用设备 ROI）";
             this.toolTip.SetToolTip(this.setRoi, "开启时应用下方 Active Area 尺寸和起点到设备。关闭时沿用设备已有 ROI；软件截取、重采样与固定高度零位仍生效。");
             this.setRoi.CheckedChanged += new System.EventHandler(this.Changed);
-            //
+            // 
             // labelRoiCamera
-            //
+            // 
             this.labelRoiCamera.Location = new System.Drawing.Point(10, 48);
             this.labelRoiCamera.Name = "labelRoiCamera";
             this.labelRoiCamera.Size = new System.Drawing.Size(62, 22);
             this.labelRoiCamera.TabIndex = 1;
             this.labelRoiCamera.Text = "传感器：";
             this.toolTip.SetToolTip(this.labelRoiCamera, "选择查看和编辑相机 A 或 B 的 ROI 起点，并显示该设备的 Min / Max。双相机共用 X 视野宽度和 Z 测量范围。");
-            //
+            // 
             // roiCameraSelection
-            //
+            // 
             this.roiCameraSelection.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.roiCameraSelection.Location = new System.Drawing.Point(76, 45);
             this.roiCameraSelection.Name = "roiCameraSelection";
@@ -1190,10 +1190,10 @@ namespace Camera
             this.roiCameraSelection.TabIndex = 1;
             this.toolTip.SetToolTip(this.roiCameraSelection, "选择查看和编辑相机 A 或 B 的 ROI 起点，并显示该设备的 Min / Max。双相机共用 X 视野宽度和 Z 测量范围。");
             this.roiCameraSelection.SelectedIndexChanged += new System.EventHandler(this.RoiCameraChanged);
-            //
+            // 
             // roiTable
-            //
-            this.roiTable.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+            // 
+            this.roiTable.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.roiTable.ColumnCount = 4;
             this.roiTable.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 43F));
@@ -1232,9 +1232,9 @@ namespace Camera
             this.roiTable.TabIndex = 2;
             this.toolTip.SetToolTip(this.roiTable, "Min / Max 是所选设备返回的当前允许范围，只读，连接或应用参数后读取；未连接时显示 —。\r\nValue 是当前参数组准备应用的数值；修改尺寸后起点允许范围" +
         "可能变化。");
-            //
+            // 
             // labelRoiParameter
-            //
+            // 
             this.labelRoiParameter.Dock = System.Windows.Forms.DockStyle.Fill;
             this.labelRoiParameter.Location = new System.Drawing.Point(2, 0);
             this.labelRoiParameter.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
@@ -1243,9 +1243,9 @@ namespace Camera
             this.labelRoiParameter.TabIndex = 0;
             this.labelRoiParameter.Text = "参数（mm）";
             this.labelRoiParameter.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            //
+            // 
             // labelRoiMin
-            //
+            // 
             this.labelRoiMin.Dock = System.Windows.Forms.DockStyle.Fill;
             this.labelRoiMin.Location = new System.Drawing.Point(169, 0);
             this.labelRoiMin.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
@@ -1256,9 +1256,9 @@ namespace Camera
             this.labelRoiMin.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             this.toolTip.SetToolTip(this.labelRoiMin, "Min / Max 是所选设备返回的当前允许范围，只读，连接或应用参数后读取；未连接时显示 —。\r\nValue 是当前参数组准备应用的数值；修改尺寸后起点允许范围" +
         "可能变化。");
-            //
+            // 
             // labelRoiValue
-            //
+            // 
             this.labelRoiValue.Dock = System.Windows.Forms.DockStyle.Fill;
             this.labelRoiValue.Location = new System.Drawing.Point(235, 0);
             this.labelRoiValue.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
@@ -1267,9 +1267,9 @@ namespace Camera
             this.labelRoiValue.TabIndex = 2;
             this.labelRoiValue.Text = "Value";
             this.labelRoiValue.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            //
+            // 
             // labelRoiMax
-            //
+            // 
             this.labelRoiMax.Dock = System.Windows.Forms.DockStyle.Fill;
             this.labelRoiMax.Location = new System.Drawing.Point(324, 0);
             this.labelRoiMax.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
@@ -1280,9 +1280,9 @@ namespace Camera
             this.labelRoiMax.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             this.toolTip.SetToolTip(this.labelRoiMax, "Min / Max 是所选设备返回的当前允许范围，只读，连接或应用参数后读取；未连接时显示 —。\r\nValue 是当前参数组准备应用的数值；修改尺寸后起点允许范围" +
         "可能变化。");
-            //
+            // 
             // labelRoiWidth
-            //
+            // 
             this.labelRoiWidth.Dock = System.Windows.Forms.DockStyle.Fill;
             this.labelRoiWidth.Font = new System.Drawing.Font("Microsoft YaHei UI", 8.25F);
             this.labelRoiWidth.Location = new System.Drawing.Point(2, 20);
@@ -1294,9 +1294,9 @@ namespace Camera
             this.labelRoiWidth.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.toolTip.SetToolTip(this.labelRoiWidth, "X Field of View：硬件 ROI 的 X 视野宽度，单位 mm。\r\nX 右边界 = X Start + 宽度；X 中心 = X Start + 宽度 " +
         "/ 2。");
-            //
+            // 
             // roiWidthMin
-            //
+            // 
             this.roiWidthMin.BackColor = System.Drawing.SystemColors.Control;
             this.roiWidthMin.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.roiWidthMin.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -1310,9 +1310,9 @@ namespace Camera
             this.roiWidthMin.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             this.toolTip.SetToolTip(this.roiWidthMin, "Min / Max 是所选设备返回的当前允许范围，只读，连接或应用参数后读取；未连接时显示 —。\r\nValue 是当前参数组准备应用的数值；修改尺寸后起点允许范围" +
         "可能变化。");
-            //
+            // 
             // roiWidth
-            //
+            // 
             this.roiWidth.DecimalPlaces = 4;
             this.roiWidth.Dock = System.Windows.Forms.DockStyle.Fill;
             this.roiWidth.Increment = new decimal(new int[] {
@@ -1343,9 +1343,9 @@ namespace Camera
             0,
             0});
             this.roiWidth.ValueChanged += new System.EventHandler(this.Changed);
-            //
+            // 
             // roiWidthMax
-            //
+            // 
             this.roiWidthMax.BackColor = System.Drawing.SystemColors.Control;
             this.roiWidthMax.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.roiWidthMax.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -1359,9 +1359,9 @@ namespace Camera
             this.roiWidthMax.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             this.toolTip.SetToolTip(this.roiWidthMax, "Min / Max 是所选设备返回的当前允许范围，只读，连接或应用参数后读取；未连接时显示 —。\r\nValue 是当前参数组准备应用的数值；修改尺寸后起点允许范围" +
         "可能变化。");
-            //
+            // 
             // labelRoiHeight
-            //
+            // 
             this.labelRoiHeight.Dock = System.Windows.Forms.DockStyle.Fill;
             this.labelRoiHeight.Font = new System.Drawing.Font("Microsoft YaHei UI", 8.25F);
             this.labelRoiHeight.Location = new System.Drawing.Point(2, 52);
@@ -1373,9 +1373,9 @@ namespace Camera
             this.labelRoiHeight.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.toolTip.SetToolTip(this.labelRoiHeight, "Measurement Range：硬件 ROI 的 Z 测量范围，单位 mm。\r\nZ 上边界 = Z Start + 此范围；与软件灰度换算的深度视野分别设置。" +
         "");
-            //
+            // 
             // roiHeightMin
-            //
+            // 
             this.roiHeightMin.BackColor = System.Drawing.SystemColors.Control;
             this.roiHeightMin.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.roiHeightMin.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -1389,9 +1389,9 @@ namespace Camera
             this.roiHeightMin.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             this.toolTip.SetToolTip(this.roiHeightMin, "Min / Max 是所选设备返回的当前允许范围，只读，连接或应用参数后读取；未连接时显示 —。\r\nValue 是当前参数组准备应用的数值；修改尺寸后起点允许范围" +
         "可能变化。");
-            //
+            // 
             // roiHeight
-            //
+            // 
             this.roiHeight.DecimalPlaces = 4;
             this.roiHeight.Dock = System.Windows.Forms.DockStyle.Fill;
             this.roiHeight.Increment = new decimal(new int[] {
@@ -1422,9 +1422,9 @@ namespace Camera
             0,
             0});
             this.roiHeight.ValueChanged += new System.EventHandler(this.Changed);
-            //
+            // 
             // roiHeightMax
-            //
+            // 
             this.roiHeightMax.BackColor = System.Drawing.SystemColors.Control;
             this.roiHeightMax.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.roiHeightMax.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -1438,9 +1438,9 @@ namespace Camera
             this.roiHeightMax.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             this.toolTip.SetToolTip(this.roiHeightMax, "Min / Max 是所选设备返回的当前允许范围，只读，连接或应用参数后读取；未连接时显示 —。\r\nValue 是当前参数组准备应用的数值；修改尺寸后起点允许范围" +
         "可能变化。");
-            //
+            // 
             // labelRoiAX
-            //
+            // 
             this.labelRoiAX.Dock = System.Windows.Forms.DockStyle.Fill;
             this.labelRoiAX.Font = new System.Drawing.Font("Microsoft YaHei UI", 8.25F);
             this.labelRoiAX.Location = new System.Drawing.Point(2, 84);
@@ -1451,9 +1451,9 @@ namespace Camera
             this.labelRoiAX.Text = "X Start / X 起点";
             this.labelRoiAX.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.toolTip.SetToolTip(this.labelRoiAX, "当前所选相机的 X Start：ROI 左边界位置，单位 mm。\r\n中心 = X Start + 宽度 / 2；让中心为 0 时起点设为 −宽度 / 2。");
-            //
+            // 
             // roiXMin
-            //
+            // 
             this.roiXMin.BackColor = System.Drawing.SystemColors.Control;
             this.roiXMin.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.roiXMin.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -1467,9 +1467,9 @@ namespace Camera
             this.roiXMin.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             this.toolTip.SetToolTip(this.roiXMin, "Min / Max 是所选设备返回的当前允许范围，只读，连接或应用参数后读取；未连接时显示 —。\r\nValue 是当前参数组准备应用的数值；修改尺寸后起点允许范围" +
         "可能变化。");
-            //
+            // 
             // roiXValue
-            //
+            // 
             this.roiXValue.Controls.Add(this.roiAX);
             this.roiXValue.Controls.Add(this.roiBX);
             this.roiXValue.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -1478,9 +1478,9 @@ namespace Camera
             this.roiXValue.Name = "roiXValue";
             this.roiXValue.Size = new System.Drawing.Size(85, 23);
             this.roiXValue.TabIndex = 12;
-            //
+            // 
             // roiAX
-            //
+            // 
             this.roiAX.DecimalPlaces = 4;
             this.roiAX.Dock = System.Windows.Forms.DockStyle.Fill;
             this.roiAX.Increment = new decimal(new int[] {
@@ -1505,9 +1505,9 @@ namespace Camera
             this.roiAX.TabIndex = 0;
             this.toolTip.SetToolTip(this.roiAX, "相机 A 的 X Start：ROI 左边界在传感器坐标系中的位置，单位 mm。\r\n这是起点，不是中心；让 ROI 中心为 0 时应设置为 −宽度 / 2。");
             this.roiAX.ValueChanged += new System.EventHandler(this.Changed);
-            //
+            // 
             // roiBX
-            //
+            // 
             this.roiBX.DecimalPlaces = 4;
             this.roiBX.Dock = System.Windows.Forms.DockStyle.Fill;
             this.roiBX.Increment = new decimal(new int[] {
@@ -1532,9 +1532,9 @@ namespace Camera
             this.roiBX.TabIndex = 1;
             this.toolTip.SetToolTip(this.roiBX, "相机 B 的 X Start：ROI 左边界位置，单位 mm。B 起点单独保存；中心 = 此值 + 宽度 / 2。");
             this.roiBX.ValueChanged += new System.EventHandler(this.Changed);
-            //
+            // 
             // roiXMax
-            //
+            // 
             this.roiXMax.BackColor = System.Drawing.SystemColors.Control;
             this.roiXMax.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.roiXMax.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -1548,9 +1548,9 @@ namespace Camera
             this.roiXMax.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             this.toolTip.SetToolTip(this.roiXMax, "Min / Max 是所选设备返回的当前允许范围，只读，连接或应用参数后读取；未连接时显示 —。\r\nValue 是当前参数组准备应用的数值；修改尺寸后起点允许范围" +
         "可能变化。");
-            //
+            // 
             // labelRoiAZ
-            //
+            // 
             this.labelRoiAZ.Dock = System.Windows.Forms.DockStyle.Fill;
             this.labelRoiAZ.Font = new System.Drawing.Font("Microsoft YaHei UI", 8.25F);
             this.labelRoiAZ.Location = new System.Drawing.Point(2, 116);
@@ -1561,9 +1561,9 @@ namespace Camera
             this.labelRoiAZ.Text = "Z Start / Z 起点";
             this.labelRoiAZ.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.toolTip.SetToolTip(this.labelRoiAZ, "当前所选相机的 Z Start：ROI 下边界在传感器坐标系中的位置，单位 mm；与软件高度零位分别设置。");
-            //
+            // 
             // roiZMin
-            //
+            // 
             this.roiZMin.BackColor = System.Drawing.SystemColors.Control;
             this.roiZMin.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.roiZMin.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -1577,9 +1577,9 @@ namespace Camera
             this.roiZMin.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             this.toolTip.SetToolTip(this.roiZMin, "Min / Max 是所选设备返回的当前允许范围，只读，连接或应用参数后读取；未连接时显示 —。\r\nValue 是当前参数组准备应用的数值；修改尺寸后起点允许范围" +
         "可能变化。");
-            //
+            // 
             // roiZValue
-            //
+            // 
             this.roiZValue.Controls.Add(this.roiAZ);
             this.roiZValue.Controls.Add(this.roiBZ);
             this.roiZValue.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -1588,9 +1588,9 @@ namespace Camera
             this.roiZValue.Name = "roiZValue";
             this.roiZValue.Size = new System.Drawing.Size(85, 23);
             this.roiZValue.TabIndex = 16;
-            //
+            // 
             // roiAZ
-            //
+            // 
             this.roiAZ.DecimalPlaces = 4;
             this.roiAZ.Dock = System.Windows.Forms.DockStyle.Fill;
             this.roiAZ.Increment = new decimal(new int[] {
@@ -1615,9 +1615,9 @@ namespace Camera
             this.roiAZ.TabIndex = 0;
             this.toolTip.SetToolTip(this.roiAZ, "相机 A 的 Z Start：ROI 下边界在传感器坐标系中的位置，单位 mm。\r\n这是硬件区域的位置，与软件高度零位分别设置。");
             this.roiAZ.ValueChanged += new System.EventHandler(this.Changed);
-            //
+            // 
             // roiBZ
-            //
+            // 
             this.roiBZ.DecimalPlaces = 4;
             this.roiBZ.Dock = System.Windows.Forms.DockStyle.Fill;
             this.roiBZ.Increment = new decimal(new int[] {
@@ -1642,9 +1642,9 @@ namespace Camera
             this.roiBZ.TabIndex = 1;
             this.toolTip.SetToolTip(this.roiBZ, "相机 B 的 Z Start：ROI 下边界在传感器坐标系中的位置，单位 mm。B 起点单独保存。");
             this.roiBZ.ValueChanged += new System.EventHandler(this.Changed);
-            //
+            // 
             // roiZMax
-            //
+            // 
             this.roiZMax.BackColor = System.Drawing.SystemColors.Control;
             this.roiZMax.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.roiZMax.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -1658,10 +1658,10 @@ namespace Camera
             this.roiZMax.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             this.toolTip.SetToolTip(this.roiZMax, "Min / Max 是所选设备返回的当前允许范围，只读，连接或应用参数后读取；未连接时显示 —。\r\nValue 是当前参数组准备应用的数值；修改尺寸后起点允许范围" +
         "可能变化。");
-            //
+            // 
             // roiHelp
-            //
-            this.roiHelp.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+            // 
+            this.roiHelp.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.roiHelp.Font = new System.Drawing.Font("Microsoft YaHei UI", 8.25F);
             this.roiHelp.ForeColor = System.Drawing.Color.DimGray;
@@ -1670,9 +1670,9 @@ namespace Camera
             this.roiHelp.Size = new System.Drawing.Size(388, 18);
             this.roiHelp.TabIndex = 3;
             this.roiHelp.Text = "单位：mm。Min / Max 为设备当前允许范围。";
-            //
+            // 
             // groupHeightMapping
-            //
+            // 
             this.groupHeightMapping.Controls.Add(this.labelHeightCenter);
             this.groupHeightMapping.Controls.Add(this.heightCenter);
             this.groupHeightMapping.Controls.Add(this.autoHeightCenter);
@@ -1685,19 +1685,19 @@ namespace Camera
             this.groupHeightMapping.TabIndex = 1;
             this.groupHeightMapping.TabStop = false;
             this.groupHeightMapping.Text = "软件高度换算（独立于硬件 ROI）";
-            //
+            // 
             // labelHeightCenter
-            //
+            // 
             this.labelHeightCenter.Location = new System.Drawing.Point(10, 27);
             this.labelHeightCenter.Name = "labelHeightCenter";
             this.labelHeightCenter.Size = new System.Drawing.Size(170, 22);
             this.labelHeightCenter.TabIndex = 0;
             this.labelHeightCenter.Text = "高度零位 (mm)：";
             this.toolTip.SetToolTip(this.labelHeightCenter, "软件将 LMI 原始 Z 减去此固定值，再按原项目规则转成 16 位高度图。A/B 共用此零位。\r\n改变零位后需重新进行双相机标定并保存；不修改硬件 ROI。");
-            //
+            // 
             // heightCenter
-            //
-            this.heightCenter.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+            // 
+            this.heightCenter.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.heightCenter.DecimalPlaces = 5;
             this.heightCenter.Increment = new decimal(new int[] {
@@ -1721,9 +1721,9 @@ namespace Camera
             this.heightCenter.TabIndex = 0;
             this.toolTip.SetToolTip(this.heightCenter, "软件将 LMI 原始 Z 减去此固定值，再按原项目规则转成 16 位高度图。A/B 共用此零位。\r\n改变零位后需重新进行双相机标定并保存；不修改硬件 ROI。");
             this.heightCenter.ValueChanged += new System.EventHandler(this.Changed);
-            //
+            // 
             // autoHeightCenter
-            //
+            // 
             this.autoHeightCenter.AutoSize = true;
             this.autoHeightCenter.Location = new System.Drawing.Point(10, 51);
             this.autoHeightCenter.Name = "autoHeightCenter";
@@ -1732,10 +1732,10 @@ namespace Camera
             this.autoHeightCenter.Text = "下次采集确定高度零位（仅一次）";
             this.toolTip.SetToolTip(this.autoHeightCenter, "仅用下一次有效采集确定一次高度零位，随后自动取消；确定后请保存参数。\r\n后续使用同一固定值，不逐帧归零，也不自动改变深度视野。");
             this.autoHeightCenter.CheckedChanged += new System.EventHandler(this.Changed);
-            //
+            // 
             // heightHelp
-            //
-            this.heightHelp.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+            // 
+            this.heightHelp.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.heightHelp.Font = new System.Drawing.Font("Microsoft YaHei UI", 8.25F);
             this.heightHelp.ForeColor = System.Drawing.Color.DimGray;
@@ -1744,9 +1744,9 @@ namespace Camera
             this.heightHelp.Size = new System.Drawing.Size(388, 18);
             this.heightHelp.TabIndex = 2;
             this.heightHelp.Text = "A/B 共用零位；改变后需重做双相机标定并保存。";
-            //
+            // 
             // motorPage
-            //
+            // 
             this.motorPage.AutoScroll = true;
             this.motorPage.Controls.Add(this.motorColumns);
             this.motorPage.Location = new System.Drawing.Point(4, 26);
@@ -1754,9 +1754,9 @@ namespace Camera
             this.motorPage.Size = new System.Drawing.Size(1230, 360);
             this.motorPage.TabIndex = 1;
             this.motorPage.Text = "电机参数与调试";
-            //
+            // 
             // motorColumns
-            //
+            // 
             this.motorColumns.AutoSize = true;
             this.motorColumns.ColumnCount = 4;
             this.motorColumns.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
@@ -1775,11 +1775,11 @@ namespace Camera
             this.motorColumns.RowCount = 2;
             this.motorColumns.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 280F));
             this.motorColumns.RowStyles.Add(new System.Windows.Forms.RowStyle());
-            this.motorColumns.Size = new System.Drawing.Size(1230, 330);
+            this.motorColumns.Size = new System.Drawing.Size(1230, 313);
             this.motorColumns.TabIndex = 0;
-            //
+            // 
             // motorCommunicationGroup
-            //
+            // 
             this.motorCommunicationGroup.Controls.Add(this.motorCommunicationTable);
             this.motorCommunicationGroup.Dock = System.Windows.Forms.DockStyle.Fill;
             this.motorCommunicationGroup.Location = new System.Drawing.Point(5, 5);
@@ -1789,9 +1789,9 @@ namespace Camera
             this.motorCommunicationGroup.TabIndex = 0;
             this.motorCommunicationGroup.TabStop = false;
             this.motorCommunicationGroup.Text = "通信串口";
-            //
+            // 
             // motorCommunicationTable
-            //
+            // 
             this.motorCommunicationTable.AutoSize = true;
             this.motorCommunicationTable.ColumnCount = 2;
             this.motorCommunicationTable.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 54F));
@@ -1824,11 +1824,11 @@ namespace Camera
             this.motorCommunicationTable.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.motorCommunicationTable.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.motorCommunicationTable.RowStyles.Add(new System.Windows.Forms.RowStyle());
-            this.motorCommunicationTable.Size = new System.Drawing.Size(290, 220);
+            this.motorCommunicationTable.Size = new System.Drawing.Size(290, 240);
             this.motorCommunicationTable.TabIndex = 0;
-            //
+            // 
             // motorPortLabel
-            //
+            // 
             this.motorPortLabel.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.motorPortLabel.AutoSize = true;
             this.motorPortLabel.Location = new System.Drawing.Point(3, 7);
@@ -1837,9 +1837,9 @@ namespace Camera
             this.motorPortLabel.Size = new System.Drawing.Size(44, 17);
             this.motorPortLabel.TabIndex = 0;
             this.motorPortLabel.Text = "串口号";
-            //
+            // 
             // motorPort
-            //
+            // 
             this.motorPort.Dock = System.Windows.Forms.DockStyle.Fill;
             this.motorPort.Location = new System.Drawing.Point(159, 3);
             this.motorPort.Name = "motorPort";
@@ -1847,20 +1847,20 @@ namespace Camera
             this.motorPort.TabIndex = 1;
             this.motorPort.Text = "COM2";
             this.motorPort.TextChanged += new System.EventHandler(this.MotorChanged);
-            //
+            // 
             // motorBaudLabel
-            //
+            // 
             this.motorBaudLabel.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.motorBaudLabel.AutoSize = true;
-            this.motorBaudLabel.Location = new System.Drawing.Point(3, 35);
+            this.motorBaudLabel.Location = new System.Drawing.Point(3, 37);
             this.motorBaudLabel.Margin = new System.Windows.Forms.Padding(3, 6, 3, 3);
             this.motorBaudLabel.Name = "motorBaudLabel";
             this.motorBaudLabel.Size = new System.Drawing.Size(44, 17);
             this.motorBaudLabel.TabIndex = 2;
             this.motorBaudLabel.Text = "波特率";
-            //
+            // 
             // motorBaud
-            //
+            // 
             this.motorBaud.Dock = System.Windows.Forms.DockStyle.Fill;
             this.motorBaud.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.motorBaud.Items.AddRange(new object[] {
@@ -1873,20 +1873,20 @@ namespace Camera
             this.motorBaud.Size = new System.Drawing.Size(128, 25);
             this.motorBaud.TabIndex = 3;
             this.motorBaud.SelectedIndexChanged += new System.EventHandler(this.MotorChanged);
-            //
+            // 
             // motorDataBitsLabel
-            //
+            // 
             this.motorDataBitsLabel.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.motorDataBitsLabel.AutoSize = true;
-            this.motorDataBitsLabel.Location = new System.Drawing.Point(3, 61);
+            this.motorDataBitsLabel.Location = new System.Drawing.Point(3, 68);
             this.motorDataBitsLabel.Margin = new System.Windows.Forms.Padding(3, 6, 3, 3);
             this.motorDataBitsLabel.Name = "motorDataBitsLabel";
             this.motorDataBitsLabel.Size = new System.Drawing.Size(56, 17);
             this.motorDataBitsLabel.TabIndex = 4;
             this.motorDataBitsLabel.Text = "数据位数";
-            //
+            // 
             // motorDataBits
-            //
+            // 
             this.motorDataBits.Dock = System.Windows.Forms.DockStyle.Fill;
             this.motorDataBits.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.motorDataBits.Items.AddRange(new object[] {
@@ -1894,77 +1894,77 @@ namespace Camera
             6,
             7,
             8});
-            this.motorDataBits.Location = new System.Drawing.Point(159, 58);
+            this.motorDataBits.Location = new System.Drawing.Point(159, 63);
             this.motorDataBits.Name = "motorDataBits";
             this.motorDataBits.Size = new System.Drawing.Size(128, 25);
             this.motorDataBits.TabIndex = 5;
             this.toolTip.SetToolTip(this.motorDataBits, "串口数据位数，默认8位，必须与设备设置一致。α7E Modbus RTU 使用8位。");
             this.motorDataBits.SelectedIndexChanged += new System.EventHandler(this.MotorChanged);
-            //
+            // 
             // motorParityLabel
-            //
+            // 
             this.motorParityLabel.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.motorParityLabel.AutoSize = true;
-            this.motorParityLabel.Location = new System.Drawing.Point(3, 87);
+            this.motorParityLabel.Location = new System.Drawing.Point(3, 99);
             this.motorParityLabel.Margin = new System.Windows.Forms.Padding(3, 6, 3, 3);
             this.motorParityLabel.Name = "motorParityLabel";
             this.motorParityLabel.Size = new System.Drawing.Size(44, 17);
             this.motorParityLabel.TabIndex = 6;
             this.motorParityLabel.Text = "校验位";
-            //
+            // 
             // motorParity
-            //
+            // 
             this.motorParity.Dock = System.Windows.Forms.DockStyle.Fill;
             this.motorParity.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.motorParity.Items.AddRange(new object[] {
             "无",
             "奇",
             "偶"});
-            this.motorParity.Location = new System.Drawing.Point(159, 84);
+            this.motorParity.Location = new System.Drawing.Point(159, 94);
             this.motorParity.Name = "motorParity";
             this.motorParity.Size = new System.Drawing.Size(128, 25);
             this.motorParity.TabIndex = 7;
             this.motorParity.SelectedIndexChanged += new System.EventHandler(this.MotorChanged);
-            //
+            // 
             // motorStopBitsLabel
-            //
+            // 
             this.motorStopBitsLabel.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.motorStopBitsLabel.AutoSize = true;
-            this.motorStopBitsLabel.Location = new System.Drawing.Point(3, 113);
+            this.motorStopBitsLabel.Location = new System.Drawing.Point(3, 130);
             this.motorStopBitsLabel.Margin = new System.Windows.Forms.Padding(3, 6, 3, 3);
             this.motorStopBitsLabel.Name = "motorStopBitsLabel";
             this.motorStopBitsLabel.Size = new System.Drawing.Size(44, 17);
             this.motorStopBitsLabel.TabIndex = 8;
             this.motorStopBitsLabel.Text = "停止位";
-            //
+            // 
             // motorStopBits
-            //
+            // 
             this.motorStopBits.Dock = System.Windows.Forms.DockStyle.Fill;
             this.motorStopBits.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.motorStopBits.Items.AddRange(new object[] {
             "1",
             "2"});
-            this.motorStopBits.Location = new System.Drawing.Point(159, 110);
+            this.motorStopBits.Location = new System.Drawing.Point(159, 125);
             this.motorStopBits.Name = "motorStopBits";
             this.motorStopBits.Size = new System.Drawing.Size(128, 25);
             this.motorStopBits.TabIndex = 9;
             this.motorStopBits.SelectedIndexChanged += new System.EventHandler(this.MotorChanged);
-            //
+            // 
             // motorStationLabel
-            //
+            // 
             this.motorStationLabel.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.motorStationLabel.AutoSize = true;
-            this.motorStationLabel.Location = new System.Drawing.Point(3, 140);
+            this.motorStationLabel.Location = new System.Drawing.Point(3, 160);
             this.motorStationLabel.Margin = new System.Windows.Forms.Padding(3, 6, 3, 3);
             this.motorStationLabel.Name = "motorStationLabel";
             this.motorStationLabel.Size = new System.Drawing.Size(32, 17);
             this.motorStationLabel.TabIndex = 10;
             this.motorStationLabel.Text = "局号";
-            //
+            // 
             // motorStation
-            //
+            // 
             this.motorStation.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.motorStation.Location = new System.Drawing.Point(159, 136);
+            this.motorStation.Location = new System.Drawing.Point(159, 156);
             this.motorStation.Maximum = new decimal(new int[] {
             31,
             0,
@@ -1984,22 +1984,22 @@ namespace Camera
             0,
             0});
             this.motorStation.ValueChanged += new System.EventHandler(this.MotorChanged);
-            //
+            // 
             // motorCommunicationTimeoutLabel
-            //
+            // 
             this.motorCommunicationTimeoutLabel.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.motorCommunicationTimeoutLabel.AutoSize = true;
-            this.motorCommunicationTimeoutLabel.Location = new System.Drawing.Point(3, 169);
+            this.motorCommunicationTimeoutLabel.Location = new System.Drawing.Point(3, 189);
             this.motorCommunicationTimeoutLabel.Margin = new System.Windows.Forms.Padding(3, 6, 3, 3);
             this.motorCommunicationTimeoutLabel.Name = "motorCommunicationTimeoutLabel";
             this.motorCommunicationTimeoutLabel.Size = new System.Drawing.Size(77, 17);
             this.motorCommunicationTimeoutLabel.TabIndex = 12;
             this.motorCommunicationTimeoutLabel.Text = "通信超时 ms";
-            //
+            // 
             // motorCommunicationTimeout
-            //
+            // 
             this.motorCommunicationTimeout.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.motorCommunicationTimeout.Location = new System.Drawing.Point(159, 165);
+            this.motorCommunicationTimeout.Location = new System.Drawing.Point(159, 185);
             this.motorCommunicationTimeout.Maximum = new decimal(new int[] {
             5000,
             0,
@@ -2019,22 +2019,22 @@ namespace Camera
             0,
             0});
             this.motorCommunicationTimeout.ValueChanged += new System.EventHandler(this.MotorChanged);
-            //
+            // 
             // motorMoveTimeoutLabel
-            //
+            // 
             this.motorMoveTimeoutLabel.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.motorMoveTimeoutLabel.AutoSize = true;
-            this.motorMoveTimeoutLabel.Location = new System.Drawing.Point(3, 198);
+            this.motorMoveTimeoutLabel.Location = new System.Drawing.Point(3, 218);
             this.motorMoveTimeoutLabel.Margin = new System.Windows.Forms.Padding(3, 6, 3, 3);
             this.motorMoveTimeoutLabel.Name = "motorMoveTimeoutLabel";
             this.motorMoveTimeoutLabel.Size = new System.Drawing.Size(77, 17);
             this.motorMoveTimeoutLabel.TabIndex = 14;
             this.motorMoveTimeoutLabel.Text = "移动超时 ms";
-            //
+            // 
             // motorMoveTimeout
-            //
+            // 
             this.motorMoveTimeout.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.motorMoveTimeout.Location = new System.Drawing.Point(159, 194);
+            this.motorMoveTimeout.Location = new System.Drawing.Point(159, 214);
             this.motorMoveTimeout.Maximum = new decimal(new int[] {
             3600000,
             0,
@@ -2054,9 +2054,9 @@ namespace Camera
             0,
             0});
             this.motorMoveTimeout.ValueChanged += new System.EventHandler(this.MotorChanged);
-            //
+            // 
             // motorMechanicsGroup
-            //
+            // 
             this.motorMechanicsGroup.Controls.Add(this.motorMechanicsTable);
             this.motorMechanicsGroup.Dock = System.Windows.Forms.DockStyle.Fill;
             this.motorMechanicsGroup.Location = new System.Drawing.Point(311, 5);
@@ -2066,9 +2066,9 @@ namespace Camera
             this.motorMechanicsGroup.TabIndex = 1;
             this.motorMechanicsGroup.TabStop = false;
             this.motorMechanicsGroup.Text = "轴与伺服参数";
-            //
+            // 
             // motorMechanicsTable
-            //
+            // 
             this.motorMechanicsTable.AutoSize = true;
             this.motorMechanicsTable.ColumnCount = 2;
             this.motorMechanicsTable.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 54F));
@@ -2103,9 +2103,9 @@ namespace Camera
             this.motorMechanicsTable.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.motorMechanicsTable.Size = new System.Drawing.Size(290, 232);
             this.motorMechanicsTable.TabIndex = 0;
-            //
+            // 
             // motorPulsesLabel
-            //
+            // 
             this.motorPulsesLabel.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.motorPulsesLabel.AutoSize = true;
             this.motorPulsesLabel.Location = new System.Drawing.Point(3, 7);
@@ -2114,9 +2114,9 @@ namespace Camera
             this.motorPulsesLabel.Size = new System.Drawing.Size(68, 17);
             this.motorPulsesLabel.TabIndex = 0;
             this.motorPulsesLabel.Text = "每转脉冲数";
-            //
+            // 
             // motorPulses
-            //
+            // 
             this.motorPulses.Dock = System.Windows.Forms.DockStyle.Fill;
             this.motorPulses.Location = new System.Drawing.Point(159, 3);
             this.motorPulses.Maximum = new decimal(new int[] {
@@ -2139,9 +2139,9 @@ namespace Camera
             0,
             0});
             this.motorPulses.ValueChanged += new System.EventHandler(this.MotorChanged);
-            //
+            // 
             // motorLeadLabel
-            //
+            // 
             this.motorLeadLabel.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.motorLeadLabel.AutoSize = true;
             this.motorLeadLabel.Location = new System.Drawing.Point(3, 36);
@@ -2150,9 +2150,9 @@ namespace Camera
             this.motorLeadLabel.Size = new System.Drawing.Size(58, 17);
             this.motorLeadLabel.TabIndex = 2;
             this.motorLeadLabel.Text = "导程 mm";
-            //
+            // 
             // motorLead
-            //
+            // 
             this.motorLead.DecimalPlaces = 4;
             this.motorLead.Dock = System.Windows.Forms.DockStyle.Fill;
             this.motorLead.Increment = new decimal(new int[] {
@@ -2180,9 +2180,9 @@ namespace Camera
             0,
             262144});
             this.motorLead.ValueChanged += new System.EventHandler(this.MotorChanged);
-            //
+            // 
             // motorTravelLabel
-            //
+            // 
             this.motorTravelLabel.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.motorTravelLabel.AutoSize = true;
             this.motorTravelLabel.Location = new System.Drawing.Point(3, 65);
@@ -2191,9 +2191,9 @@ namespace Camera
             this.motorTravelLabel.Size = new System.Drawing.Size(58, 17);
             this.motorTravelLabel.TabIndex = 4;
             this.motorTravelLabel.Text = "行程 mm";
-            //
+            // 
             // motorTravel
-            //
+            // 
             this.motorTravel.DecimalPlaces = 3;
             this.motorTravel.Dock = System.Windows.Forms.DockStyle.Fill;
             this.motorTravel.Increment = new decimal(new int[] {
@@ -2222,9 +2222,9 @@ namespace Camera
             0,
             196608});
             this.motorTravel.ValueChanged += new System.EventHandler(this.MotorChanged);
-            //
+            // 
             // motorReturnSpeedLabel
-            //
+            // 
             this.motorReturnSpeedLabel.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.motorReturnSpeedLabel.AutoSize = true;
             this.motorReturnSpeedLabel.Location = new System.Drawing.Point(3, 94);
@@ -2233,9 +2233,9 @@ namespace Camera
             this.motorReturnSpeedLabel.Size = new System.Drawing.Size(93, 17);
             this.motorReturnSpeedLabel.TabIndex = 6;
             this.motorReturnSpeedLabel.Text = "回程速度 mm/s";
-            //
+            // 
             // motorReturnSpeed
-            //
+            // 
             this.motorReturnSpeed.DecimalPlaces = 3;
             this.motorReturnSpeed.Dock = System.Windows.Forms.DockStyle.Fill;
             this.motorReturnSpeed.Increment = new decimal(new int[] {
@@ -2264,9 +2264,9 @@ namespace Camera
             0,
             196608});
             this.motorReturnSpeed.ValueChanged += new System.EventHandler(this.MotorChanged);
-            //
+            // 
             // motorRunSpeedLabel
-            //
+            // 
             this.motorRunSpeedLabel.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.motorRunSpeedLabel.AutoSize = true;
             this.motorRunSpeedLabel.Location = new System.Drawing.Point(3, 123);
@@ -2275,9 +2275,9 @@ namespace Camera
             this.motorRunSpeedLabel.Size = new System.Drawing.Size(93, 17);
             this.motorRunSpeedLabel.TabIndex = 8;
             this.motorRunSpeedLabel.Text = "运行速度 mm/s";
-            //
+            // 
             // motorRunSpeed
-            //
+            // 
             this.motorRunSpeed.DecimalPlaces = 3;
             this.motorRunSpeed.Dock = System.Windows.Forms.DockStyle.Fill;
             this.motorRunSpeed.Increment = new decimal(new int[] {
@@ -2305,9 +2305,9 @@ namespace Camera
             0,
             196608});
             this.motorRunSpeed.ValueChanged += new System.EventHandler(this.MotorChanged);
-            //
+            // 
             // motorToleranceLabel
-            //
+            // 
             this.motorToleranceLabel.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.motorToleranceLabel.AutoSize = true;
             this.motorToleranceLabel.Location = new System.Drawing.Point(3, 152);
@@ -2316,9 +2316,9 @@ namespace Camera
             this.motorToleranceLabel.Size = new System.Drawing.Size(82, 17);
             this.motorToleranceLabel.TabIndex = 10;
             this.motorToleranceLabel.Text = "到位容差 mm";
-            //
+            // 
             // motorTolerance
-            //
+            // 
             this.motorTolerance.DecimalPlaces = 4;
             this.motorTolerance.Dock = System.Windows.Forms.DockStyle.Fill;
             this.motorTolerance.Increment = new decimal(new int[] {
@@ -2346,9 +2346,9 @@ namespace Camera
             0,
             262144});
             this.motorTolerance.ValueChanged += new System.EventHandler(this.MotorChanged);
-            //
+            // 
             // motorAccelerationLabel
-            //
+            // 
             this.motorAccelerationLabel.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.motorAccelerationLabel.AutoSize = true;
             this.motorAccelerationLabel.Location = new System.Drawing.Point(3, 181);
@@ -2357,9 +2357,9 @@ namespace Camera
             this.motorAccelerationLabel.Size = new System.Drawing.Size(77, 17);
             this.motorAccelerationLabel.TabIndex = 12;
             this.motorAccelerationLabel.Text = "加速时间 ms";
-            //
+            // 
             // motorAcceleration
-            //
+            // 
             this.motorAcceleration.DecimalPlaces = 1;
             this.motorAcceleration.Dock = System.Windows.Forms.DockStyle.Fill;
             this.motorAcceleration.Increment = new decimal(new int[] {
@@ -2377,9 +2377,9 @@ namespace Camera
             this.motorAcceleration.Size = new System.Drawing.Size(128, 23);
             this.motorAcceleration.TabIndex = 13;
             this.motorAcceleration.ValueChanged += new System.EventHandler(this.MotorChanged);
-            //
+            // 
             // motorDecelerationLabel
-            //
+            // 
             this.motorDecelerationLabel.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.motorDecelerationLabel.AutoSize = true;
             this.motorDecelerationLabel.Location = new System.Drawing.Point(3, 210);
@@ -2388,9 +2388,9 @@ namespace Camera
             this.motorDecelerationLabel.Size = new System.Drawing.Size(77, 17);
             this.motorDecelerationLabel.TabIndex = 14;
             this.motorDecelerationLabel.Text = "减速时间 ms";
-            //
+            // 
             // motorDeceleration
-            //
+            // 
             this.motorDeceleration.DecimalPlaces = 1;
             this.motorDeceleration.Dock = System.Windows.Forms.DockStyle.Fill;
             this.motorDeceleration.Increment = new decimal(new int[] {
@@ -2408,9 +2408,9 @@ namespace Camera
             this.motorDeceleration.Size = new System.Drawing.Size(128, 23);
             this.motorDeceleration.TabIndex = 15;
             this.motorDeceleration.ValueChanged += new System.EventHandler(this.MotorChanged);
-            //
+            // 
             // motorScanGroup
-            //
+            // 
             this.motorScanGroup.Controls.Add(this.motorScanTable);
             this.motorScanGroup.Dock = System.Windows.Forms.DockStyle.Fill;
             this.motorScanGroup.Location = new System.Drawing.Point(617, 5);
@@ -2420,9 +2420,9 @@ namespace Camera
             this.motorScanGroup.TabIndex = 2;
             this.motorScanGroup.TabStop = false;
             this.motorScanGroup.Text = "当前参数组的拍照坐标";
-            //
+            // 
             // motorScanTable
-            //
+            // 
             this.motorScanTable.AutoSize = true;
             this.motorScanTable.ColumnCount = 2;
             this.motorScanTable.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 54F));
@@ -2446,11 +2446,11 @@ namespace Camera
             this.motorScanTable.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.motorScanTable.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.motorScanTable.RowStyles.Add(new System.Windows.Forms.RowStyle());
-            this.motorScanTable.Size = new System.Drawing.Size(290, 226);
+            this.motorScanTable.Size = new System.Drawing.Size(290, 243);
             this.motorScanTable.TabIndex = 0;
-            //
+            // 
             // motorEnabled
-            //
+            // 
             this.motorEnabled.AutoSize = true;
             this.motorScanTable.SetColumnSpan(this.motorEnabled, 2);
             this.motorEnabled.Location = new System.Drawing.Point(3, 3);
@@ -2458,11 +2458,11 @@ namespace Camera
             this.motorEnabled.Size = new System.Drawing.Size(123, 21);
             this.motorEnabled.TabIndex = 0;
             this.motorEnabled.Text = "启用电机联动取像";
-            this.toolTip.SetToolTip(this.motorEnabled, "直接移动到拍照起点，到位后软触发拍照，再移动到终点并等待取像完成。");
+            this.toolTip.SetToolTip(this.motorEnabled, "起点到位后软触发拍照，终点到位且取像完成后后台返回0mm；图像处理和检测继续进行，下一轮电机动作等待返回结束。");
             this.motorEnabled.CheckedChanged += new System.EventHandler(this.MotorChanged);
-            //
+            // 
             // motorStartLabel
-            //
+            // 
             this.motorStartLabel.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.motorStartLabel.AutoSize = true;
             this.motorStartLabel.Location = new System.Drawing.Point(3, 34);
@@ -2471,9 +2471,9 @@ namespace Camera
             this.motorStartLabel.Size = new System.Drawing.Size(82, 17);
             this.motorStartLabel.TabIndex = 1;
             this.motorStartLabel.Text = "拍照起始 mm";
-            //
+            // 
             // motorStart
-            //
+            // 
             this.motorStart.DecimalPlaces = 3;
             this.motorStart.Dock = System.Windows.Forms.DockStyle.Fill;
             this.motorStart.Increment = new decimal(new int[] {
@@ -2497,9 +2497,9 @@ namespace Camera
             this.motorStart.TabIndex = 2;
             this.toolTip.SetToolTip(this.motorStart, "驱动器当前坐标系的绝对位置，单位mm，允许正负坐标；坐标绝对值不能超过行程。");
             this.motorStart.ValueChanged += new System.EventHandler(this.MotorChanged);
-            //
+            // 
             // motorEndLabel
-            //
+            // 
             this.motorEndLabel.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.motorEndLabel.AutoSize = true;
             this.motorEndLabel.Location = new System.Drawing.Point(3, 63);
@@ -2508,9 +2508,9 @@ namespace Camera
             this.motorEndLabel.Size = new System.Drawing.Size(82, 17);
             this.motorEndLabel.TabIndex = 3;
             this.motorEndLabel.Text = "拍照结束 mm";
-            //
+            // 
             // motorEnd
-            //
+            // 
             this.motorEnd.DecimalPlaces = 3;
             this.motorEnd.Dock = System.Windows.Forms.DockStyle.Fill;
             this.motorEnd.Increment = new decimal(new int[] {
@@ -2534,9 +2534,9 @@ namespace Camera
             this.motorEnd.TabIndex = 4;
             this.toolTip.SetToolTip(this.motorEnd, "驱动器当前坐标系的绝对位置，单位mm，允许正负坐标；坐标绝对值不能超过行程。");
             this.motorEnd.ValueChanged += new System.EventHandler(this.MotorChanged);
-            //
+            // 
             // motorStandbyLabel
-            //
+            // 
             this.motorStandbyLabel.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.motorStandbyLabel.AutoSize = true;
             this.motorStandbyLabel.Location = new System.Drawing.Point(3, 92);
@@ -2545,9 +2545,9 @@ namespace Camera
             this.motorStandbyLabel.Size = new System.Drawing.Size(82, 17);
             this.motorStandbyLabel.TabIndex = 5;
             this.motorStandbyLabel.Text = "拍照待命 mm";
-            //
+            // 
             // motorStandby
-            //
+            // 
             this.motorStandby.DecimalPlaces = 3;
             this.motorStandby.Dock = System.Windows.Forms.DockStyle.Fill;
             this.motorStandby.Increment = new decimal(new int[] {
@@ -2571,33 +2571,33 @@ namespace Camera
             this.motorStandby.TabIndex = 6;
             this.toolTip.SetToolTip(this.motorStandby, "驱动器当前坐标系的绝对位置，单位mm，允许正负坐标；坐标绝对值不能超过行程。");
             this.motorStandby.ValueChanged += new System.EventHandler(this.MotorChanged);
-            //
+            // 
             // motorSequence
-            //
+            // 
             this.motorSequence.AutoSize = true;
             this.motorScanTable.SetColumnSpan(this.motorSequence, 2);
             this.motorSequence.Location = new System.Drawing.Point(5, 126);
             this.motorSequence.Margin = new System.Windows.Forms.Padding(5, 12, 5, 5);
             this.motorSequence.MaximumSize = new System.Drawing.Size(270, 0);
             this.motorSequence.Name = "motorSequence";
-            this.motorSequence.Size = new System.Drawing.Size(204, 68);
+            this.motorSequence.Size = new System.Drawing.Size(193, 85);
             this.motorSequence.TabIndex = 7;
-            this.motorSequence.Text = "起点到位 → 软触发拍照 →\r\n移动到终点 → 等待取像完成\r\n\r\n原点定位：移动到绝对坐标0mm。\r\n待命坐标供手动调试使用。";
-            //
+            this.motorSequence.Text = "起点到位 → 软触发拍照 →\r\n终点到位且取像完成 → 后台返回0mm\r\n返回与图像处理、检测同时进行。\r\n原点定位：移动到绝对坐标0mm。\r\n待命坐标供手动调试使用。";
+            // 
             // motorShowProtocol
-            //
+            // 
             this.motorShowProtocol.AutoSize = true;
             this.motorScanTable.SetColumnSpan(this.motorShowProtocol, 2);
-            this.motorShowProtocol.Location = new System.Drawing.Point(3, 202);
+            this.motorShowProtocol.Location = new System.Drawing.Point(3, 219);
             this.motorShowProtocol.Name = "motorShowProtocol";
             this.motorShowProtocol.Size = new System.Drawing.Size(219, 21);
             this.motorShowProtocol.TabIndex = 8;
             this.motorShowProtocol.Text = "界面显示通信报文（文件始终记录）";
             this.toolTip.SetToolTip(this.motorShowProtocol, "仅切换界面是否显示原始收发报文；文件始终记录完整报文、地址、耗时和错误。");
             this.motorShowProtocol.CheckedChanged += new System.EventHandler(this.ProtocolLogChanged);
-            //
+            // 
             // motorDebugGroup
-            //
+            // 
             this.motorDebugGroup.Controls.Add(this.motorDebugTable);
             this.motorDebugGroup.Dock = System.Windows.Forms.DockStyle.Fill;
             this.motorDebugGroup.Location = new System.Drawing.Point(923, 5);
@@ -2607,9 +2607,9 @@ namespace Camera
             this.motorDebugGroup.TabIndex = 3;
             this.motorDebugGroup.TabStop = false;
             this.motorDebugGroup.Text = "手动调试与诊断";
-            //
+            // 
             // motorDebugTable
-            //
+            // 
             this.motorDebugTable.AutoSize = true;
             this.motorDebugTable.ColumnCount = 2;
             this.motorDebugTable.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 54F));
@@ -2630,9 +2630,9 @@ namespace Camera
             this.motorDebugTable.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.motorDebugTable.Size = new System.Drawing.Size(292, 214);
             this.motorDebugTable.TabIndex = 0;
-            //
+            // 
             // motorPositionLabel
-            //
+            // 
             this.motorPositionLabel.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.motorPositionLabel.AutoSize = true;
             this.motorPositionLabel.Location = new System.Drawing.Point(3, 6);
@@ -2641,9 +2641,9 @@ namespace Camera
             this.motorPositionLabel.Size = new System.Drawing.Size(82, 17);
             this.motorPositionLabel.TabIndex = 0;
             this.motorPositionLabel.Text = "当前位置 mm";
-            //
+            // 
             // motorPosition
-            //
+            // 
             this.motorPosition.AutoSize = true;
             this.motorPosition.Dock = System.Windows.Forms.DockStyle.Fill;
             this.motorPosition.Location = new System.Drawing.Point(160, 0);
@@ -2651,9 +2651,9 @@ namespace Camera
             this.motorPosition.Size = new System.Drawing.Size(129, 26);
             this.motorPosition.TabIndex = 1;
             this.motorPosition.Text = "未读取";
-            //
+            // 
             // motorTargetLabel
-            //
+            // 
             this.motorTargetLabel.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.motorTargetLabel.AutoSize = true;
             this.motorTargetLabel.Location = new System.Drawing.Point(3, 33);
@@ -2662,9 +2662,9 @@ namespace Camera
             this.motorTargetLabel.Size = new System.Drawing.Size(82, 17);
             this.motorTargetLabel.TabIndex = 2;
             this.motorTargetLabel.Text = "手动目标 mm";
-            //
+            // 
             // motorTarget
-            //
+            // 
             this.motorTarget.DecimalPlaces = 3;
             this.motorTarget.Dock = System.Windows.Forms.DockStyle.Fill;
             this.motorTarget.Increment = new decimal(new int[] {
@@ -2687,9 +2687,9 @@ namespace Camera
             this.motorTarget.Size = new System.Drawing.Size(129, 23);
             this.motorTarget.TabIndex = 3;
             this.toolTip.SetToolTip(this.motorTarget, "驱动器当前坐标系的绝对位置，单位mm，允许正负坐标；坐标绝对值不能超过行程。");
-            //
+            // 
             // motorButtons
-            //
+            // 
             this.motorButtons.AutoSize = true;
             this.motorDebugTable.SetColumnSpan(this.motorButtons, 2);
             this.motorButtons.Controls.Add(this.motorConnect);
@@ -2709,9 +2709,9 @@ namespace Camera
             this.motorButtons.Name = "motorButtons";
             this.motorButtons.Size = new System.Drawing.Size(286, 136);
             this.motorButtons.TabIndex = 4;
-            //
+            // 
             // motorConnect
-            //
+            // 
             this.motorConnect.AutoSize = true;
             this.motorConnect.Location = new System.Drawing.Point(3, 3);
             this.motorConnect.MinimumSize = new System.Drawing.Size(78, 28);
@@ -2720,9 +2720,9 @@ namespace Camera
             this.motorConnect.TabIndex = 0;
             this.motorConnect.Text = "连接电机";
             this.motorConnect.Click += new System.EventHandler(this.MotorConnectClick);
-            //
+            // 
             // motorRead
-            //
+            // 
             this.motorRead.AutoSize = true;
             this.motorRead.Location = new System.Drawing.Point(87, 3);
             this.motorRead.MinimumSize = new System.Drawing.Size(78, 28);
@@ -2732,9 +2732,9 @@ namespace Camera
             this.motorRead.Text = "读取状态";
             this.toolTip.SetToolTip(this.motorRead, "只读取位置、当前报警、历史报警、输入状态和机械换算参数；不发送移动或报警复位指令。");
             this.motorRead.Click += new System.EventHandler(this.MotorReadClick);
-            //
+            // 
             // motorMove
-            //
+            // 
             this.motorMove.AutoSize = true;
             this.motorMove.Location = new System.Drawing.Point(171, 3);
             this.motorMove.MinimumSize = new System.Drawing.Size(78, 28);
@@ -2744,9 +2744,9 @@ namespace Camera
             this.motorMove.Text = "移动到";
             this.toolTip.SetToolTip(this.motorMove, "直接移动到指定绝对坐标，保留报警、就绪、到位及超时检查。");
             this.motorMove.Click += new System.EventHandler(this.MotorMoveClick);
-            //
+            // 
             // motorToZero
-            //
+            // 
             this.motorToZero.AutoSize = true;
             this.motorToZero.Location = new System.Drawing.Point(3, 37);
             this.motorToZero.MinimumSize = new System.Drawing.Size(78, 28);
@@ -2756,9 +2756,9 @@ namespace Camera
             this.motorToZero.Text = "原点定位";
             this.toolTip.SetToolTip(this.motorToZero, "按回程速度移动到驱动器坐标系的绝对坐标0mm，等同于“移动到0”；保留当前坐标系。");
             this.motorToZero.Click += new System.EventHandler(this.MotorToZeroClick);
-            //
+            // 
             // motorToStart
-            //
+            // 
             this.motorToStart.AutoSize = true;
             this.motorToStart.Location = new System.Drawing.Point(87, 37);
             this.motorToStart.MinimumSize = new System.Drawing.Size(78, 28);
@@ -2768,9 +2768,9 @@ namespace Camera
             this.motorToStart.Text = "移到起点";
             this.toolTip.SetToolTip(this.motorToStart, "直接移动到指定绝对坐标，保留报警、就绪、到位及超时检查。");
             this.motorToStart.Click += new System.EventHandler(this.MotorToStartClick);
-            //
+            // 
             // motorToEnd
-            //
+            // 
             this.motorToEnd.AutoSize = true;
             this.motorToEnd.Location = new System.Drawing.Point(171, 37);
             this.motorToEnd.MinimumSize = new System.Drawing.Size(78, 28);
@@ -2780,9 +2780,9 @@ namespace Camera
             this.motorToEnd.Text = "移到终点";
             this.toolTip.SetToolTip(this.motorToEnd, "直接移动到指定绝对坐标，保留报警、就绪、到位及超时检查。");
             this.motorToEnd.Click += new System.EventHandler(this.MotorToEndClick);
-            //
+            // 
             // motorToStandby
-            //
+            // 
             this.motorToStandby.AutoSize = true;
             this.motorToStandby.Location = new System.Drawing.Point(3, 71);
             this.motorToStandby.MinimumSize = new System.Drawing.Size(78, 28);
@@ -2792,9 +2792,9 @@ namespace Camera
             this.motorToStandby.Text = "移到待命";
             this.toolTip.SetToolTip(this.motorToStandby, "直接移动到指定绝对坐标，保留报警、就绪、到位及超时检查。");
             this.motorToStandby.Click += new System.EventHandler(this.MotorToStandbyClick);
-            //
+            // 
             // motorCapture
-            //
+            // 
             this.motorCapture.AutoSize = true;
             this.motorCapture.Location = new System.Drawing.Point(87, 71);
             this.motorCapture.MinimumSize = new System.Drawing.Size(78, 28);
@@ -2803,9 +2803,9 @@ namespace Camera
             this.motorCapture.TabIndex = 7;
             this.motorCapture.Text = "联动试拍";
             this.motorCapture.Click += new System.EventHandler(this.MotorCaptureClick);
-            //
+            // 
             // motorStop
-            //
+            // 
             this.motorStop.AutoSize = true;
             this.motorStop.ForeColor = System.Drawing.Color.Firebrick;
             this.motorStop.Location = new System.Drawing.Point(171, 71);
@@ -2815,9 +2815,9 @@ namespace Camera
             this.motorStop.TabIndex = 8;
             this.motorStop.Text = "停止";
             this.motorStop.Click += new System.EventHandler(this.StopClick);
-            //
+            // 
             // motorCopyDiagnostics
-            //
+            // 
             this.motorCopyDiagnostics.AutoSize = true;
             this.motorCopyDiagnostics.Location = new System.Drawing.Point(3, 105);
             this.motorCopyDiagnostics.MinimumSize = new System.Drawing.Size(78, 28);
@@ -2827,9 +2827,9 @@ namespace Camera
             this.motorCopyDiagnostics.Text = "复制诊断";
             this.toolTip.SetToolTip(this.motorCopyDiagnostics, "复制界面编辑值、运行值、信号来源、只读状态、日志路径和最近界面日志。");
             this.motorCopyDiagnostics.Click += new System.EventHandler(this.CopyMotorDiagnosticClick);
-            //
+            // 
             // motorOpenLog
-            //
+            // 
             this.motorOpenLog.AutoSize = true;
             this.motorOpenLog.Location = new System.Drawing.Point(87, 105);
             this.motorOpenLog.MinimumSize = new System.Drawing.Size(78, 28);
@@ -2839,9 +2839,9 @@ namespace Camera
             this.motorOpenLog.Text = "日志目录";
             this.toolTip.SetToolTip(this.motorOpenLog, "打开完整诊断日志目录，每个文件5MB，保留10个轮转备份。");
             this.motorOpenLog.Click += new System.EventHandler(this.OpenMotorLogClick);
-            //
+            // 
             // motorClearLog
-            //
+            // 
             this.motorClearLog.AutoSize = true;
             this.motorClearLog.Location = new System.Drawing.Point(171, 105);
             this.motorClearLog.MinimumSize = new System.Drawing.Size(78, 28);
@@ -2851,9 +2851,9 @@ namespace Camera
             this.motorClearLog.Text = "清空显示";
             this.toolTip.SetToolTip(this.motorClearLog, "仅清空界面显示，不删除文件日志。");
             this.motorClearLog.Click += new System.EventHandler(this.ClearMotorLogClick);
-            //
+            // 
             // motorStage
-            //
+            // 
             this.motorStage.AutoSize = true;
             this.motorDebugTable.SetColumnSpan(this.motorStage, 2);
             this.motorStage.Location = new System.Drawing.Point(3, 197);
@@ -2862,9 +2862,9 @@ namespace Camera
             this.motorStage.Size = new System.Drawing.Size(68, 17);
             this.motorStage.TabIndex = 5;
             this.motorStage.Text = "电机未连接";
-            //
+            // 
             // motorHelp
-            //
+            // 
             this.motorHelp.AutoSize = true;
             this.motorColumns.SetColumnSpan(this.motorHelp, 4);
             this.motorHelp.Dock = System.Windows.Forms.DockStyle.Top;
@@ -2872,12 +2872,13 @@ namespace Camera
             this.motorHelp.MaximumSize = new System.Drawing.Size(1200, 0);
             this.motorHelp.Name = "motorHelp";
             this.motorHelp.Padding = new System.Windows.Forms.Padding(6);
-            this.motorHelp.Size = new System.Drawing.Size(1200, 46);
+            this.motorHelp.Size = new System.Drawing.Size(1200, 29);
             this.motorHelp.TabIndex = 4;
-            this.motorHelp.Text = "α7E VV / RS-485 Modbus RTU：使用现有驱动器坐标系直接做绝对定位，原点定位就是移动到0mm。连接日志显示实际 START、定位取消、INP、RDY 分配；每转脉冲数须与电子齿轮的单位量一致。";
-            //
+            this.motorHelp.Text = "α7E VV / RS-485 Modbus RTU：使用现有驱动器坐标系直接做绝对定位，原点定位就是移动到0mm。连接日志显示实际 START、定位取消、INP" +
+    "、RDY 分配；每转脉冲数须与电子齿轮的单位量一致。";
+            // 
             // actions
-            //
+            // 
             this.actions.Controls.Add(this.buttonStart);
             this.actions.Controls.Add(this.buttonImmediate);
             this.actions.Controls.Add(this.buttonStop);
@@ -2892,9 +2893,9 @@ namespace Camera
             this.actions.Size = new System.Drawing.Size(1238, 36);
             this.actions.TabIndex = 2;
             this.actions.WrapContents = false;
-            //
+            // 
             // buttonStart
-            //
+            // 
             this.buttonStart.Location = new System.Drawing.Point(3, 3);
             this.buttonStart.Name = "buttonStart";
             this.buttonStart.Size = new System.Drawing.Size(70, 30);
@@ -2903,9 +2904,9 @@ namespace Camera
             this.toolTip.SetToolTip(this.buttonStart, "按当前帧触发方式开始一次采集：顺序启动即生成、IO 等待外部脉冲、软触发发送命令。接收一帧后停止。");
             this.buttonStart.UseVisualStyleBackColor = true;
             this.buttonStart.Click += new System.EventHandler(this.StartClick);
-            //
+            // 
             // buttonImmediate
-            //
+            // 
             this.buttonImmediate.Location = new System.Drawing.Point(79, 3);
             this.buttonImmediate.Name = "buttonImmediate";
             this.buttonImmediate.Size = new System.Drawing.Size(110, 30);
@@ -2914,9 +2915,9 @@ namespace Camera
             this.toolTip.SetToolTip(this.buttonImmediate, "本次临时按软触发开始采图，跳过已选择的 IO 等待或顺序方式。不会改写保存的帧触发选择；编码器采样仍需要运动。");
             this.buttonImmediate.UseVisualStyleBackColor = true;
             this.buttonImmediate.Click += new System.EventHandler(this.ImmediateClick);
-            //
+            // 
             // buttonStop
-            //
+            // 
             this.buttonStop.Location = new System.Drawing.Point(195, 3);
             this.buttonStop.Name = "buttonStop";
             this.buttonStop.Size = new System.Drawing.Size(70, 30);
@@ -2925,9 +2926,9 @@ namespace Camera
             this.toolTip.SetToolTip(this.buttonStop, "取消当前等待和采集，停止已连接的 A/B 相机。本次未完整接收的图像不作为检测结果。");
             this.buttonStop.UseVisualStyleBackColor = true;
             this.buttonStop.Click += new System.EventHandler(this.StopClick);
-            //
+            // 
             // calibration
-            //
+            // 
             this.calibration.Location = new System.Drawing.Point(271, 3);
             this.calibration.Name = "calibration";
             this.calibration.Size = new System.Drawing.Size(100, 30);
@@ -2936,9 +2937,9 @@ namespace Camera
             this.toolTip.SetToolTip(this.calibration, "使用 A/B 完整高度数据进行双相机标定。尚未标定可查看原图；标定后才能输出拼接图用于检测。");
             this.calibration.UseVisualStyleBackColor = true;
             this.calibration.Click += new System.EventHandler(this.CalibrationClick);
-            //
+            // 
             // cameraSelection
-            //
+            // 
             this.cameraSelection.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cameraSelection.Location = new System.Drawing.Point(386, 5);
             this.cameraSelection.Margin = new System.Windows.Forms.Padding(12, 5, 3, 3);
@@ -2947,9 +2948,9 @@ namespace Camera
             this.cameraSelection.TabIndex = 4;
             this.toolTip.SetToolTip(this.cameraSelection, "选择当前要保存或 3D 查看的是相机 A 还是 B；在拼接页中使用拼接结果。");
             this.cameraSelection.SelectedIndexChanged += new System.EventHandler(this.PreviewChanged);
-            //
+            // 
             // displayMode
-            //
+            // 
             this.displayMode.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.displayMode.Location = new System.Drawing.Point(497, 5);
             this.displayMode.Margin = new System.Windows.Forms.Padding(3, 5, 3, 3);
@@ -2958,9 +2959,9 @@ namespace Camera
             this.displayMode.TabIndex = 5;
             this.toolTip.SetToolTip(this.displayMode, "高度彩色、灰度为预览效果；16 位高度保留检测用灰度刻度；灰度强度为表面反光数据。\r\n预览方式不改变默认保存的检测高度图。");
             this.displayMode.SelectedIndexChanged += new System.EventHandler(this.PreviewChanged);
-            //
+            // 
             // buttonSaveImage
-            //
+            // 
             this.buttonSaveImage.Location = new System.Drawing.Point(618, 3);
             this.buttonSaveImage.Name = "buttonSaveImage";
             this.buttonSaveImage.Size = new System.Drawing.Size(110, 30);
@@ -2970,9 +2971,9 @@ namespace Camera
         "");
             this.buttonSaveImage.UseVisualStyleBackColor = true;
             this.buttonSaveImage.Click += new System.EventHandler(this.SaveImageClick);
-            //
+            // 
             // buttonShow3D
-            //
+            // 
             this.buttonShow3D.Location = new System.Drawing.Point(734, 3);
             this.buttonShow3D.Name = "buttonShow3D";
             this.buttonShow3D.Size = new System.Drawing.Size(85, 30);
@@ -2981,9 +2982,9 @@ namespace Camera
             this.toolTip.SetToolTip(this.buttonShow3D, "以实际毫米坐标查看当前 A/B 或拼接高度数据。3D 中显示的尺寸与检测 PNG 的整数灰度分别表达同一份高度。");
             this.buttonShow3D.UseVisualStyleBackColor = true;
             this.buttonShow3D.Click += new System.EventHandler(this.Show3DClick);
-            //
+            // 
             // previews
-            //
+            // 
             this.previews.Controls.Add(this.pageCameras);
             this.previews.Controls.Add(this.pageMerged);
             this.previews.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -2993,9 +2994,9 @@ namespace Camera
             this.previews.Size = new System.Drawing.Size(1238, 182);
             this.previews.TabIndex = 3;
             this.previews.SelectedIndexChanged += new System.EventHandler(this.PreviewChanged);
-            //
+            // 
             // pageCameras
-            //
+            // 
             this.pageCameras.Controls.Add(this.previewLayout);
             this.pageCameras.Location = new System.Drawing.Point(4, 26);
             this.pageCameras.Name = "pageCameras";
@@ -3003,9 +3004,9 @@ namespace Camera
             this.pageCameras.TabIndex = 0;
             this.pageCameras.Text = "相机图像";
             this.pageCameras.UseVisualStyleBackColor = true;
-            //
+            // 
             // previewLayout
-            //
+            // 
             this.previewLayout.ColumnCount = 2;
             this.previewLayout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
             this.previewLayout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
@@ -3018,9 +3019,9 @@ namespace Camera
             this.previewLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.previewLayout.Size = new System.Drawing.Size(1230, 152);
             this.previewLayout.TabIndex = 0;
-            //
+            // 
             // groupPreviewA
-            //
+            // 
             this.groupPreviewA.Controls.Add(this.windowA);
             this.groupPreviewA.Dock = System.Windows.Forms.DockStyle.Fill;
             this.groupPreviewA.Location = new System.Drawing.Point(3, 3);
@@ -3029,9 +3030,9 @@ namespace Camera
             this.groupPreviewA.TabIndex = 0;
             this.groupPreviewA.TabStop = false;
             this.groupPreviewA.Text = "相机 A";
-            //
+            // 
             // windowA
-            //
+            // 
             this.windowA.BackColor = System.Drawing.Color.Black;
             this.windowA.BorderColor = System.Drawing.Color.Black;
             this.windowA.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -3041,9 +3042,9 @@ namespace Camera
             this.windowA.Size = new System.Drawing.Size(603, 124);
             this.windowA.TabIndex = 0;
             this.windowA.WindowSize = new System.Drawing.Size(603, 124);
-            //
+            // 
             // groupPreviewB
-            //
+            // 
             this.groupPreviewB.Controls.Add(this.windowB);
             this.groupPreviewB.Dock = System.Windows.Forms.DockStyle.Fill;
             this.groupPreviewB.Location = new System.Drawing.Point(618, 3);
@@ -3052,9 +3053,9 @@ namespace Camera
             this.groupPreviewB.TabIndex = 1;
             this.groupPreviewB.TabStop = false;
             this.groupPreviewB.Text = "相机 B";
-            //
+            // 
             // windowB
-            //
+            // 
             this.windowB.BackColor = System.Drawing.Color.Black;
             this.windowB.BorderColor = System.Drawing.Color.Black;
             this.windowB.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -3064,31 +3065,31 @@ namespace Camera
             this.windowB.Size = new System.Drawing.Size(603, 124);
             this.windowB.TabIndex = 0;
             this.windowB.WindowSize = new System.Drawing.Size(603, 124);
-            //
+            // 
             // pageMerged
-            //
+            // 
             this.pageMerged.Controls.Add(this.windowMerged);
             this.pageMerged.Location = new System.Drawing.Point(4, 26);
             this.pageMerged.Name = "pageMerged";
-            this.pageMerged.Size = new System.Drawing.Size(1230, 124);
+            this.pageMerged.Size = new System.Drawing.Size(1230, 152);
             this.pageMerged.TabIndex = 1;
             this.pageMerged.Text = "双相机拼接";
             this.pageMerged.UseVisualStyleBackColor = true;
-            //
+            // 
             // windowMerged
-            //
+            // 
             this.windowMerged.BackColor = System.Drawing.Color.Black;
             this.windowMerged.BorderColor = System.Drawing.Color.Black;
             this.windowMerged.Dock = System.Windows.Forms.DockStyle.Fill;
             this.windowMerged.ImagePart = new System.Drawing.Rectangle(0, 0, 640, 480);
             this.windowMerged.Location = new System.Drawing.Point(0, 0);
             this.windowMerged.Name = "windowMerged";
-            this.windowMerged.Size = new System.Drawing.Size(1230, 124);
+            this.windowMerged.Size = new System.Drawing.Size(1230, 152);
             this.windowMerged.TabIndex = 0;
-            this.windowMerged.WindowSize = new System.Drawing.Size(1230, 124);
-            //
+            this.windowMerged.WindowSize = new System.Drawing.Size(1230, 152);
+            // 
             // log
-            //
+            // 
             this.log.Dock = System.Windows.Forms.DockStyle.Fill;
             this.log.Location = new System.Drawing.Point(11, 679);
             this.log.Multiline = true;
@@ -3097,9 +3098,9 @@ namespace Camera
             this.log.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
             this.log.Size = new System.Drawing.Size(1238, 142);
             this.log.TabIndex = 4;
-            //
+            // 
             // status
-            //
+            // 
             this.status.AutoEllipsis = true;
             this.status.Dock = System.Windows.Forms.DockStyle.Fill;
             this.status.Location = new System.Drawing.Point(11, 824);
@@ -3108,13 +3109,13 @@ namespace Camera
             this.status.Size = new System.Drawing.Size(1238, 26);
             this.status.TabIndex = 5;
             this.status.Text = "就绪";
-            //
+            // 
             // timer
-            //
+            // 
             this.timer.Tick += new System.EventHandler(this.Poll);
-            //
+            // 
             // toolTip
-            //
+            // 
             this.toolTip.AutoPopDelay = 20000;
             this.toolTip.InitialDelay = 450;
             this.toolTip.IsBalloon = true;
@@ -3122,9 +3123,9 @@ namespace Camera
             this.toolTip.ShowAlways = true;
             this.toolTip.ToolTipIcon = System.Windows.Forms.ToolTipIcon.Info;
             this.toolTip.ToolTipTitle = "LMI 参数说明";
-            //
+            // 
             // LmiFormCamSet
-            //
+            // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.ClientSize = new System.Drawing.Size(1260, 858);
