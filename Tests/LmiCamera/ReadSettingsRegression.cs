@@ -29,6 +29,7 @@ internal static partial class Program
         device.Settings.TriggerMode = LmiTriggerMode.编码器; device.Settings.FrameTriggerMode = LmiFrameTriggerMode.IO;
         device.Settings.InputIndex = 2; device.Settings.OutputGray = true;
         device.Settings.XSpacing = .015; device.Settings.YSpacing = .03; device.Settings.EncoderResolution = .002;
+        device.Settings.EncoderTriggerMode = LmiEncoderTriggerMode.双向触发;
         device.Settings.FixedLength = .6;
         var cam = Camera(device); cam.ParamName = "123";
         cam.UpdateSettings(cam.Param, new LmiSubParam { CaptureRows = 12, StartOffset = 5, ImageOffset = 2, ImageRows = 8, ImageColumns = 120,
@@ -41,7 +42,7 @@ internal static partial class Program
         var result = cam.ReadCurrentSettings(cam.Param.Clone(), cam.SubParam.Clone()); var s = result.Settings;
         Check(s.Exposure == 250 && s.XSpacing == .015 && s.YSpacing == .03 && s.EncoderResolution == .002 && s.CaptureRows == 15,
             "Hardware exposure/spacing/length incorrectly imported");
-        Check(s.TriggerMode == LmiTriggerMode.编码器 && s.FrameTriggerMode == LmiFrameTriggerMode.IO && s.InputIndex == 2 && s.OutputGray,
+        Check(s.TriggerMode == LmiTriggerMode.编码器 && s.EncoderTriggerMode == LmiEncoderTriggerMode.双向触发 && s.FrameTriggerMode == LmiFrameTriggerMode.IO && s.InputIndex == 2 && s.OutputGray,
             "Hardware trigger/intensity incorrectly imported");
         Check(s.RoiAX == -11.582 && s.RoiAZ == -5.085 && s.RoiWidth == 23.305 && s.RoiHeight == 10.028 && s.RoiBX == -123 && s.RoiBZ == -99,
             "Single hardware ROI lost its values or overwrote inactive B origin");
@@ -75,6 +76,9 @@ internal static partial class Program
         Check(ReadFailure(() => cam.ReadCurrentSettings(cam.Param, cam.SubParam)).Contains("曝光"), "Different shared exposures accepted");
         b.Settings.Exposure = a.Settings.Exposure; b.Settings.FrameTriggerMode = LmiFrameTriggerMode.IO;
         Check(ReadFailure(() => cam.ReadCurrentSettings(cam.Param, cam.SubParam)).Contains("触发"), "Different shared trigger modes accepted");
+        b.Settings.FrameTriggerMode = a.Settings.FrameTriggerMode; b.Settings.EncoderTriggerMode = LmiEncoderTriggerMode.双向触发;
+        Check(ReadFailure(() => cam.ReadCurrentSettings(cam.Param, cam.SubParam)).Contains("触发"), "Different encoder behaviors accepted");
+        b.Settings.EncoderTriggerMode = a.Settings.EncoderTriggerMode;
         b.Settings.FrameTriggerMode = a.Settings.FrameTriggerMode; b.Settings.RoiWidth = 20;
         Check(ReadFailure(() => cam.ReadCurrentSettings(cam.Param, cam.SubParam)).Contains("视野宽度"), "Different shared ROI sizes accepted");
         Check(SettingsText(cam.SubParam) == before, "Failed dual read partially overwrote current profile");
@@ -102,10 +106,10 @@ internal static partial class Program
         device.Settings.TriggerMode = LmiTriggerMode.连续; device.Settings.FrameTriggerMode = LmiFrameTriggerMode.软触发;
         device.Settings.FrameRate = 4031.496; device.Settings.MaxFrameRateEnabled = true;
         device.Settings.YSpacing = .025; device.Settings.FixedLength = .1;
-        local = cam.SubParam.Clone(); local.EncoderResolution = .007; local.InputIndex = 4;
+        local = cam.SubParam.Clone(); local.EncoderResolution = .007; local.EncoderTriggerMode = LmiEncoderTriggerMode.忽略后移; local.InputIndex = 4;
         result = cam.ReadCurrentSettings(cam.Param, local);
         Check(result.Settings.FrameRate == 4031.496 && result.Settings.YSpacing == .025 && result.Settings.CaptureRows == 4 &&
-            result.Settings.EncoderResolution == .007 && result.Settings.InputIndex == 4 && result.Info.Contains("最大帧率"),
+            result.Settings.EncoderResolution == .007 && result.Settings.EncoderTriggerMode == LmiEncoderTriggerMode.忽略后移 && result.Settings.InputIndex == 4 && result.Info.Contains("最大帧率"),
             "Time mode lost effective frequency or changed inactive encoder/IO values");
         Check(cam.SubParam.CaptureRows == 2 && cam.SubParam.FrameRate == 1000, "Readback modified original profile");
         cam.Close();

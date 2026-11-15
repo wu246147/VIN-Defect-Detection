@@ -107,7 +107,7 @@ namespace Camera
             Interlocked.Increment(ref diagnosticOperation);
             var s = SubParam;
             TraceDiagnostic(operation + " profile=" + paramName + " cameraA=" + Param.Ip0 + " cameraB=" + Param.Ip1 + " dual=" + s.IsTwo +
-                " frameTrigger=" + s.FrameTriggerMode + " profileTrigger=" + s.TriggerMode + " exposure=" + s.Exposure + "us cameraTimeout=" + s.TimeoutMs +
+                " frameTrigger=" + s.FrameTriggerMode + " profileTrigger=" + s.TriggerMode + " encoderBehavior=" + s.EncoderTriggerMode + " exposure=" + s.Exposure + "us cameraTimeout=" + s.TimeoutMs +
                 "ms captureRows=" + s.CaptureRows + " YSpacing=" + s.YSpacing + "mm motorScan=" + s.MotorScan.Enabled + " start=" + s.MotorScan.StartMm +
                 "mm end=" + s.MotorScan.EndMm + "mm standby=" + s.MotorScan.StandbyMm + "mm; " + Param.Motor);
         }
@@ -146,7 +146,7 @@ namespace Camera
                 var result = local.Clone();
                 result.OutputGray = a.OutputGray; result.TriggerMode = a.TriggerMode; result.FrameTriggerMode = a.FrameTriggerMode;
                 result.Exposure = a.Exposure; result.XSpacing = a.XSpacing; result.YSpacing = a.YSpacing;
-                if (a.TriggerMode == LmiTriggerMode.编码器) result.EncoderResolution = a.EncoderResolution;
+                if (a.TriggerMode == LmiTriggerMode.编码器) { result.EncoderResolution = a.EncoderResolution; result.EncoderTriggerMode = a.EncoderTriggerMode; }
                 else result.FrameRate = a.FrameRate;
                 if (a.FrameTriggerMode == LmiFrameTriggerMode.IO) result.InputIndex = a.InputIndex;
                 result.RoiWidth = a.RoiWidth; result.RoiHeight = a.RoiHeight; result.RoiAX = a.RoiX; result.RoiAZ = a.RoiZ;
@@ -170,13 +170,15 @@ namespace Camera
             foreach (double value in new[] { s.Exposure, s.XSpacing, s.YSpacing, s.FixedLength, s.RoiWidth, s.RoiHeight,
                 s.TriggerMode == LmiTriggerMode.编码器 ? s.EncoderResolution : s.FrameRate })
                 if (double.IsNaN(value) || double.IsInfinity(value) || value <= 0) throw new InvalidOperationException("设备返回的曝光、间距、频率、运动速度或尺寸无效，无法换算到参数组。");
-            if (!Enum.IsDefined(typeof(LmiTriggerMode), s.TriggerMode) || !Enum.IsDefined(typeof(LmiFrameTriggerMode), s.FrameTriggerMode) || s.InputIndex < 0 ||
+            if (!Enum.IsDefined(typeof(LmiTriggerMode), s.TriggerMode) || !Enum.IsDefined(typeof(LmiFrameTriggerMode), s.FrameTriggerMode) ||
+                s.TriggerMode == LmiTriggerMode.编码器 && !Enum.IsDefined(typeof(LmiEncoderTriggerMode), s.EncoderTriggerMode) || s.InputIndex < 0 ||
                 double.IsNaN(s.RoiX) || double.IsInfinity(s.RoiX) || double.IsNaN(s.RoiZ) || double.IsInfinity(s.RoiZ))
                 throw new InvalidOperationException("设备返回的触发或 ROI 起点无效。");
         }
         private static void CheckReadCompatibility(LmiDeviceSettings a, LmiDeviceSettings b)
         {
             if (a.TriggerMode != b.TriggerMode || a.FrameTriggerMode != b.FrameTriggerMode || a.OutputGray != b.OutputGray ||
+                a.TriggerMode == LmiTriggerMode.编码器 && a.EncoderTriggerMode != b.EncoderTriggerMode ||
                 a.FrameTriggerMode == LmiFrameTriggerMode.IO && a.InputIndex != b.InputIndex)
                 throw new InvalidOperationException("A/B 触发方式、灰度输出或输入索引不同，当前参数组共用这些参数，未覆盖原参数。");
             var shared = new[] {
@@ -280,8 +282,10 @@ namespace Camera
                     {
                         foreach (string path in Directory.GetDirectories(directory))
                         {
+                            string settingsPath = Path.Combine(path, "LmiSubParam.xml");
+                            if (!File.Exists(settingsPath) && !File.Exists(BackupName(settingsPath))) continue;
                             string name = Path.GetFileName(path); ValidateName(name);
-                            var profile = new Profile { Param = ReadXml<LmiSubParam>(Path.Combine(path, "LmiSubParam.xml")) ?? new LmiSubParam() };
+                            var profile = new Profile { Param = ReadXml<LmiSubParam>(settingsPath) };
                             profile.Param.Validate();
                             profile.Calibration = ReadBackup(Path.Combine(path, "LmiCalibration.bin"), ReadCalibration);
                             profile.Calib = ReadBackup(Path.Combine(path, "LmiCalib.lin"), file =>
@@ -291,11 +295,14 @@ namespace Camera
                             loaded.Add(name, profile);
                         }
                     }
-                    if (!loaded.ContainsKey(paramName)) loaded.Add(paramName, new Profile());
+                    string selectedName = paramName;
+                    if (loaded.Count == 0) { selectedName = "默认"; loaded.Add(selectedName, new Profile()); }
+                    else if (!loaded.ContainsKey(selectedName)) selectedName = loaded.Keys.OrderBy(x => x, StringComparer.Ordinal).First();
                     connection.Validate(loaded.Values.Any(x => x.Param.IsTwo));
                     foreach (var profile in loaded.Values) profile.Param.MotorScan.Validate(connection.Motor);
                     Param = connection; profiles.Clear();
                     foreach (var item in loaded) profiles.Add(item.Key, item.Value);
+                    paramName = selectedName;
                     ClearDataCore(); error = string.Empty; return true;
                 }
                 catch (Exception ex) { return Fail("LMI 参数加载失败：" + ex.Message); }

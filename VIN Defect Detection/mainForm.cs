@@ -1190,7 +1190,14 @@ namespace VIN_Defect_Detection
                         {
                             continue;
                         }
-                        if (!Write(item, OFF)) return;
+                        if (io is Tcp)
+                        {
+                        }
+                        else 
+                        {
+                            if (!Write(item, OFF)) return;
+                        }
+                           
                     }
                     ShowMessage("PLC 信号初始化完成");
 
@@ -2154,13 +2161,22 @@ namespace VIN_Defect_Detection
                     {
                         foreach (DO item in Enum.GetValues(typeof(DO)))
                         {
+                           
+
                             if (item == DO.Alive)
                             {
                                 continue;
                             }
-                            if (!Write(item, OFF))
+
+                            if (io is Tcp)
                             {
-                                break;
+                            }
+                            else
+                            {
+                                if (!Write(item, OFF))
+                                {
+                                    break;
+                                }
                             }
                         }
                     }

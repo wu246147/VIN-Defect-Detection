@@ -28,6 +28,7 @@
     <Compile Include="Program.cs" />
     <Compile Include="MotorRegression.cs" />
     <Compile Include="ReadSettingsRegression.cs" />
+    <Compile Include="SettingsBehaviorRegression.cs" />
     <Compile Include="LegacyAdjustRegression.cs" />
     <Content Include="..\..\输出文件\halcon.dll" Condition="Exists('..\..\输出文件\halcon.dll')">
       <Link>halcon.dll</Link>

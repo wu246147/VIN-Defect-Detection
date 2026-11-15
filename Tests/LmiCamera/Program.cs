@@ -40,6 +40,10 @@ internal static partial class Program
             Test("parameter validation", Validation);
             Test("legacy firmware uses sequential start; 5.3+ allows dedicated software trigger", LegacyFirmware);
             Test("profiles, copy, persistence, backup and brand isolation", Persistence);
+            Test("existing LMI profiles load without inventing a default or importing other camera folders", ExistingLmiProfiles);
+            Test("fresh/default/backup-only LMI profiles retain their intended initialization behavior", LmiProfileBootstrap);
+            Test("encoder behavior maps all SDK modes, preserves old device settings and persists per profile", EncoderBehaviorSettings);
+            Test("encoder behavior UI saves, reads back and reaches capture without being forced to track reverse", EncoderBehaviorUi);
             Test("single camera success, stale frame reset and repeat capture", Single);
             Test("both cameras armed before software triggers; initial calibration images retained", Dual);
             Test("IO start arms both devices without sending software triggers", IoStart);
@@ -418,7 +422,7 @@ internal static partial class Program
             foreach (string group in new[] { "groupAcquisition", "groupImage", "roiSettings" })
                 foreach (Control control in Descendants(Field<Control>(form, group)))
                     if (control is NumericUpDown || control is ComboBox || control is TextBox || control is CheckBox || control is RadioButton)
-                        Check(!string.IsNullOrWhiteSpace(tooltip.GetToolTip(control)), "Missing parameter hover description: " + control.Name);
+                        Check(!string.IsNullOrWhiteSpace(tooltip.GetToolTip(control)), "Missing parameter hover description: " + control.Name + " type=" + control.GetType().Name + " parent=" + control.Parent.Name);
             Check(tooltip.AutoPopDelay >= 10000 && tooltip.IsBalloon, "Descriptions close too quickly or do not use a floating tooltip");
         }
     }
@@ -592,6 +596,7 @@ internal static partial class Program
         public double XInterval = .02;
         public int Width = 2, Height = 2;
         public LmiFrameTriggerMode ConfiguredFrameMode;
+        public LmiEncoderTriggerMode ConfiguredEncoderBehavior;
         public LmiRoiLimits RoiLimits = new LmiRoiLimits { WidthMin = 0, WidthMax = 27.832, HeightMin = 0, HeightMax = 17.585,
             XMin = -16.25, XMax = -7.055, ZMin = -12.5, ZMax = 2.472 };
         public int[] Heights = { 100, 200, 300, 400 };
@@ -600,7 +605,7 @@ internal static partial class Program
         public uint? SensorId { get { return null; } }
         private void Record(string op) { lock (calls) calls.Add(name + "." + op); }
         public void Open(string ip) { Record("open"); if (FailOpen) throw new Exception("open failure"); }
-        public void Configure(LmiSubParam p, int index) { ConfiguredFrameMode = p.FrameTriggerMode; Record("configure"); }
+        public void Configure(LmiSubParam p, int index) { ConfiguredFrameMode = p.FrameTriggerMode; ConfiguredEncoderBehavior = p.EncoderTriggerMode; Record("configure"); }
         public LmiRoiLimits ReadRoiLimits() { return RoiLimits; }
         public LmiDeviceSettings ReadSettings()
         {

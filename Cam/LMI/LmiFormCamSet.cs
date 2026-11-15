@@ -162,6 +162,7 @@ namespace Camera
                 ipA.Text = editingConnection.Ip0; ipB.Text = editingConnection.Ip1;
                 twoCameras.Checked = editingSettings.IsTwo; outputGray.Checked = editingSettings.OutputGray;
                 triggerMode.SelectedIndex = editingSettings.TriggerMode == LmiTriggerMode.编码器 ? 0 : 1;
+                encoderBehavior.SelectedIndex = (int)editingSettings.EncoderTriggerMode;
                 sequentialStart.Checked = editingSettings.FrameTriggerMode == LmiFrameTriggerMode.顺序;
                 ioStart.Checked = editingSettings.FrameTriggerMode == LmiFrameTriggerMode.IO;
                 softwareStart.Checked = editingSettings.FrameTriggerMode == LmiFrameTriggerMode.软触发;
@@ -214,6 +215,7 @@ namespace Camera
             editingConnection.Ip0 = ipA.Text.Trim(); editingConnection.Ip1 = ipB.Text.Trim();
             editingSettings.IsTwo = twoCameras.Checked; editingSettings.OutputGray = outputGray.Checked;
             editingSettings.TriggerMode = triggerMode.SelectedIndex == 0 ? LmiTriggerMode.编码器 : LmiTriggerMode.连续;
+            if (encoderBehavior.SelectedIndex >= 0) editingSettings.EncoderTriggerMode = (LmiEncoderTriggerMode)encoderBehavior.SelectedIndex;
             editingSettings.FrameTriggerMode = sequentialStart.Checked ? LmiFrameTriggerMode.顺序 :
                 ioStart.Checked ? LmiFrameTriggerMode.IO : LmiFrameTriggerMode.软触发;
             editingSettings.InputIndex = (int)inputIndex.Value;
@@ -289,6 +291,7 @@ namespace Camera
             RefreshRoiCameraView();
             foreach (Control control in new Control[] { roiAX, roiAZ, roiBX, roiBZ, roiWidth, roiHeight }) control.Enabled = editingSettings.SetRoi;
             labelFrequency.Visible = frequency.Visible = editingSettings.TriggerMode == LmiTriggerMode.连续;
+            labelEncoderBehavior.Visible = encoderBehavior.Visible = editingSettings.TriggerMode == LmiTriggerMode.编码器;
             labelEncoderResolution.Visible = encoderResolution.Visible = editingSettings.TriggerMode == LmiTriggerMode.编码器;
             labelInputIndex.Visible = inputIndex.Visible = editingSettings.FrameTriggerMode == LmiFrameTriggerMode.IO;
             depthScale.Text = (editingSettings.DepthRange / ushort.MaxValue).ToString("F8") + " mm/灰度";

@@ -7,6 +7,7 @@ namespace Camera
 {
     public enum LmiTriggerMode { 编码器, 连续 }
     public enum LmiFrameTriggerMode { 顺序, IO, 软触发 }
+    public enum LmiEncoderTriggerMode { 保持相机设置, 跟踪后移, 忽略后移, 双向触发 }
 
     [Serializable]
     public class LmiParam
@@ -40,6 +41,8 @@ namespace Camera
         public bool OutputGray { get; set; }
         [Category("1. 采集"), DisplayName("轮廓触发模式")]
         public LmiTriggerMode TriggerMode { get; set; } = LmiTriggerMode.编码器;
+        [Category("1. 采集"), DisplayName("编码器触发行为"), Description("保持相机设置：不改写设备行为；其余选项明确应用跟踪后移、忽略后移或双向触发。仅编码器轮廓触发时有效。")]
+        public LmiEncoderTriggerMode EncoderTriggerMode { get; set; } = LmiEncoderTriggerMode.保持相机设置;
         // 保留旧 XML 的 IoStart 字段；新模式写在其后，读取旧参数时保持原来的 IO/软件行为。
         [Browsable(false)]
         public bool IoStart
@@ -109,6 +112,7 @@ namespace Camera
         {
             if (MotorScan == null) throw new ArgumentException("电机拍照参数不能为空。");
             if (!Enum.IsDefined(typeof(LmiTriggerMode), TriggerMode)) throw new ArgumentException("轮廓触发模式不正确。");
+            if (!Enum.IsDefined(typeof(LmiEncoderTriggerMode), EncoderTriggerMode)) throw new ArgumentException("编码器触发行为不正确。");
             if (!Enum.IsDefined(typeof(LmiFrameTriggerMode), FrameTriggerMode)) throw new ArgumentException("帧触发方式不正确。");
             foreach (double value in new[] { FrameRate, Exposure, XSpacing, YSpacing, EncoderResolution, DepthRange, RoiWidth, RoiHeight })
                 if (double.IsNaN(value) || double.IsInfinity(value) || value <= 0) throw new ArgumentException("频率、曝光、间距、深度和 ROI 尺寸必须为有限正数。");

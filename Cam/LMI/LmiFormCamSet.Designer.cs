@@ -56,6 +56,8 @@ namespace Camera
             this.outputGray = new System.Windows.Forms.CheckBox();
             this.labelTriggerMode = new System.Windows.Forms.Label();
             this.triggerMode = new System.Windows.Forms.ComboBox();
+            this.labelEncoderBehavior = new System.Windows.Forms.Label();
+            this.encoderBehavior = new System.Windows.Forms.ComboBox();
             this.labelFrequency = new System.Windows.Forms.Label();
             this.frequency = new System.Windows.Forms.NumericUpDown();
             this.labelExposure = new System.Windows.Forms.Label();
@@ -465,6 +467,8 @@ namespace Camera
             this.groupAcquisition.Controls.Add(this.outputGray);
             this.groupAcquisition.Controls.Add(this.labelTriggerMode);
             this.groupAcquisition.Controls.Add(this.triggerMode);
+            this.groupAcquisition.Controls.Add(this.labelEncoderBehavior);
+            this.groupAcquisition.Controls.Add(this.encoderBehavior);
             this.groupAcquisition.Controls.Add(this.labelFrequency);
             this.groupAcquisition.Controls.Add(this.frequency);
             this.groupAcquisition.Controls.Add(this.labelExposure);
@@ -573,6 +577,27 @@ namespace Camera
             this.toolTip.SetToolTip(this.triggerMode, "轮廓触发决定每一条轮廓何时采样：编码器按运动距离采样，连续模式按时间频率采样。\r\n下面的“帧触发”决定何时开始拼成一张固定长度曲面，两者分别设置。");
             this.triggerMode.SelectedIndexChanged += new System.EventHandler(this.Changed);
             // 
+            // labelEncoderBehavior
+            //
+            this.labelEncoderBehavior.Location = new System.Drawing.Point(10, 132);
+            this.labelEncoderBehavior.Name = "labelEncoderBehavior";
+            this.labelEncoderBehavior.Size = new System.Drawing.Size(170, 20);
+            this.labelEncoderBehavior.Text = "编码器触发行为：";
+            this.labelEncoderBehavior.Visible = false;
+            //
+            // encoderBehavior
+            //
+            this.encoderBehavior.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
+            this.encoderBehavior.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.encoderBehavior.Items.AddRange(new object[] { "保持相机设置", "跟踪后移", "忽略后移", "双向触发" });
+            this.encoderBehavior.Location = new System.Drawing.Point(182, 128);
+            this.encoderBehavior.Name = "encoderBehavior";
+            this.encoderBehavior.Size = new System.Drawing.Size(209, 25);
+            this.encoderBehavior.TabIndex = 9;
+            this.encoderBehavior.Visible = false;
+            this.toolTip.SetToolTip(this.encoderBehavior, "保持相机设置：不写入设备触发行为。\r\n跟踪后移：后移后须越过原先位置才继续采样。\r\n忽略后移：不补回退距离，恢复正向后继续采样。\r\n双向触发：正反两个方向都按编码器距离采样。");
+            this.encoderBehavior.SelectedIndexChanged += new System.EventHandler(this.Changed);
+            //
             // labelFrequency
             // 
             this.labelFrequency.Location = new System.Drawing.Point(10, 132);
@@ -3263,6 +3288,8 @@ namespace Camera
         private System.Windows.Forms.CheckBox outputGray;
         private System.Windows.Forms.Label labelTriggerMode;
         private System.Windows.Forms.ComboBox triggerMode;
+        private System.Windows.Forms.Label labelEncoderBehavior;
+        private System.Windows.Forms.ComboBox encoderBehavior;
         private System.Windows.Forms.Label labelFrequency;
         private System.Windows.Forms.NumericUpDown frequency;
         private System.Windows.Forms.Label labelExposure;

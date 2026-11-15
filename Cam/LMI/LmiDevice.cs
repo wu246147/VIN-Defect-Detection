@@ -39,6 +39,7 @@ namespace Camera
     {
         public LmiTriggerMode TriggerMode;
         public LmiFrameTriggerMode FrameTriggerMode;
+        public LmiEncoderTriggerMode EncoderTriggerMode = LmiEncoderTriggerMode.跟踪后移;
         public bool OutputGray, MaxFrameRateEnabled;
         public int InputIndex;
         public double Exposure, FrameRate, XSpacing, YSpacing, EncoderResolution, FixedLength;
@@ -96,6 +97,24 @@ namespace Camera
         // 官方 5.3 发布说明首次加入固定长度曲面的 Software StartTrigger。
         internal static bool SupportsSoftwareSurfaceTrigger(int major, int minor)
         { return major > 5 || major == 5 && minor >= 3; }
+        internal static GoEncoderTriggerMode? ResolveEncoderTriggerMode(LmiEncoderTriggerMode mode)
+        {
+            switch (mode)
+            {
+                case LmiEncoderTriggerMode.保持相机设置: return null;
+                case LmiEncoderTriggerMode.跟踪后移: return GoEncoderTriggerMode.TrackReverse;
+                case LmiEncoderTriggerMode.忽略后移: return GoEncoderTriggerMode.IgnoreReverse;
+                case LmiEncoderTriggerMode.双向触发: return GoEncoderTriggerMode.Bidirectional;
+                default: throw new ArgumentOutOfRangeException(nameof(mode), "编码器触发行为不正确。");
+            }
+        }
+        internal static LmiEncoderTriggerMode ReadEncoderTriggerMode(GoEncoderTriggerMode mode)
+        {
+            if (mode == GoEncoderTriggerMode.TrackReverse) return LmiEncoderTriggerMode.跟踪后移;
+            if (mode == GoEncoderTriggerMode.IgnoreReverse) return LmiEncoderTriggerMode.忽略后移;
+            if (mode == GoEncoderTriggerMode.Bidirectional) return LmiEncoderTriggerMode.双向触发;
+            throw new InvalidOperationException("设备编码器触发行为无法由当前界面表示。");
+        }
         internal static GoSurfaceGenerationStartTrigger ResolveFrameTrigger(LmiFrameTriggerMode mode, int major, int minor)
         {
             switch (mode)
@@ -361,6 +380,7 @@ namespace Camera
                 {
                     result.TriggerMode = LmiTriggerMode.编码器;
                     result.YSpacing = setup.EncoderSpacing; result.EncoderResolution = source.Transform.EncoderResolution;
+                    result.EncoderTriggerMode = ReadEncoderTriggerMode(setup.EncoderTriggerMode);
                 }
                 else if (setup.TriggerSource == GoTrigger.Time)
                 {
@@ -415,7 +435,8 @@ namespace Camera
                 // Transform 的 setter 写入设备闪存，仅值改变时执行。
                 if (Math.Abs(sensor.Transform.EncoderResolution - p.EncoderResolution) > 1e-12)
                     sensor.Transform.EncoderResolution = p.EncoderResolution;
-                setup.EncoderTriggerMode = GoEncoderTriggerMode.TrackReverse;
+                var behavior = ResolveEncoderTriggerMode(p.EncoderTriggerMode);
+                if (behavior.HasValue) setup.EncoderTriggerMode = behavior.Value;
                 CheckRange("编码器采样间距 (mm)", p.YSpacing, setup.EncoderSpacingLimitMin, setup.EncoderSpacingLimitMax);
                 setup.EncoderSpacing = p.YSpacing;
             }
