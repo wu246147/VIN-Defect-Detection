@@ -655,6 +655,14 @@ namespace VIN_Defect_Detection
             label_levelness.BackColor = Color.Transparent;
             ShowImage(null);
         }
+        /// <summary>将逐字符测量值、判定颜色及整体结果异步显示到主界面，独立框模式的左右字偏及其公差显示为“未检测”。</summary>
+        /// <param name="data">本次检测测量值；result 不为空时必须有效，各字符数组须与判定结果长度一致。</param>
+        /// <param name="result">本次判定结果，允许为空；为空时跳过测量值，仅更新公差显示。</param>
+        /// <param name="gSet">本次检测所用的车型配置，不得为空，包含像素比例、公差及检测框模式。</param>
+        /// <remarks>
+        /// 可由检测线程调用，通过 BeginInvoke 排队更新 UI；调用方需保持输入在 UI 回调完成前有效且不被修改。
+        /// 不改变测量数据和合格判定，不释放图像或区域资源；整体左右偏移仍使用原显示规则。
+        /// </remarks>
         private void ShowResult(Data data, bResult result, GeneralSet gSet)
         {
             dataGridViewResult.BeginInvoke(new Action(() =>
@@ -674,8 +682,10 @@ namespace VIN_Defect_Detection
                             if (!result.X[i]) dataGridViewResult.Rows[index].Cells[i].Style.BackColor = Color.Red;
 
                             index++;
-                            dataGridViewResult.Rows[index].Cells[i].Value = Math.Round(data.Y[i] * gSet.yScale, 2);
-                            if (!result.Y[i]) dataGridViewResult.Rows[index].Cells[i].Style.BackColor = Color.Red;
+                            dataGridViewResult.Rows[index].Cells[i].Value = gSet.independentRectangles
+                                ? (object)"未检测" : Math.Round(data.Y[i] * gSet.yScale, 2);
+                            dataGridViewResult.Rows[index].Cells[i].Style.BackColor =
+                                !gSet.independentRectangles && !result.Y[i] ? Color.Red : Color.Empty;
 
                             index++;
                             dataGridViewResult.Rows[index].Cells[i].Value = Math.Round(data.Angle[i] * 180 / Math.PI, 2);
@@ -747,7 +757,8 @@ namespace VIN_Defect_Detection
                     indexRows++;
                     dataGridViewResult.Rows[indexRows].Cells[19].Value = "±" + gSet.xDeviation.ToString("0.00");
                     indexRows++;
-                    dataGridViewResult.Rows[indexRows].Cells[19].Value = "±" + gSet.yDeviation.ToString("0.00");
+                    dataGridViewResult.Rows[indexRows].Cells[19].Value = gSet.independentRectangles
+                        ? "未检测" : "±" + gSet.yDeviation.ToString("0.00");
                     indexRows++;
                     dataGridViewResult.Rows[indexRows].Cells[19].Value = "±" + gSet.angleDeviation.ToString("0.00");
                     indexRows++;

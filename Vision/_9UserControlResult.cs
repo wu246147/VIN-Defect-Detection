@@ -67,6 +67,11 @@ namespace VisionLin
             }
         }
 
+        /// <summary>执行当前图像的完整检测并显示逐字符及整体结果，独立框模式的逐字符左右字偏显示为“未检测”。</summary>
+        /// <remarks>
+        /// 必须在 UI 线程调用；使用当前车型参数并更新视觉实例缓存，图像及缺陷区域沿用视觉实例的资源生命周期。
+        /// 检测异常向调用方传播；整体左右偏移及其他检测项继续显示测量数值和判定颜色。
+        /// </remarks>
         public override void Run()
         {
             if (_param.vision._image != null && _param.vision.sets.ContainsKey(_param.NowCarName))
@@ -135,8 +140,10 @@ namespace VisionLin
                     dataGridViewResult.Rows[j].Cells[2].Value = Math.Round(data.X[i] * _param.vision.sets[_param.NowCarName].gSet.xScale, 2);
                     if (!result.X[i]) dataGridViewResult.Rows[j].Cells[2].Style.BackColor = Color.Red;
 
-                    dataGridViewResult.Rows[j].Cells[3].Value = Math.Round(data.Y[i] * _param.vision.sets[_param.NowCarName].gSet.yScale, 2);
-                    if (!result.Y[i]) dataGridViewResult.Rows[j].Cells[3].Style.BackColor = Color.Red;
+                    bool independent = _param.vision.sets[_param.NowCarName].gSet.independentRectangles;
+                    dataGridViewResult.Rows[j].Cells[3].Value = independent
+                        ? (object)"未检测" : Math.Round(data.Y[i] * _param.vision.sets[_param.NowCarName].gSet.yScale, 2);
+                    if (!independent && !result.Y[i]) dataGridViewResult.Rows[j].Cells[3].Style.BackColor = Color.Red;
 
                     dataGridViewResult.Rows[j].Cells[4].Value = Math.Round(data.Angle[i] * 180 / Math.PI, 2);
                     if (!result.Angle[i]) dataGridViewResult.Rows[j].Cells[4].Style.BackColor = Color.Red;

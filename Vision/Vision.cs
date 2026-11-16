@@ -529,11 +529,23 @@ namespace VisionLin
         /// </summary>
         public HRegion[] _rectangles;//
 
-        //生成方框
+        /// <summary>根据首尾中心等间距生成统一尺寸的字符检测框，并替换当前检测框缓存。</summary>
+        /// <param name="RowFirst">首个字符中心行坐标，单位为矫正图像素。</param>
+        /// <param name="ColumnFirst">首个字符中心列坐标，单位为矫正图像素。</param>
+        /// <param name="RowLast">末个字符中心行坐标；只有一个字符时不参与插值。</param>
+        /// <param name="ColumnLast">末个字符中心列坐标；只有一个字符时不参与插值。</param>
+        /// <param name="count">检测框数量，必须大于零。</param>
+        /// <param name="halfWidth">每个框的水平半宽，单位为像素，不得小于零。</param>
+        /// <param name="halfHeight">每个框的垂直半高，单位为像素，不得小于零。</param>
+        /// <returns>由当前视觉实例持有的检测框数组；调用方不得释放，下一次生成时失效。</returns>
+        /// <exception cref="ArgumentOutOfRangeException">数量或半尺寸无效。</exception>
+        /// <remarks>会释放旧检测框；同一视觉实例不支持并发提取。</remarks>
         public HRegion[] ExtractRectangle(double RowFirst, double ColumnFirst, double RowLast, double ColumnLast, int count, int halfWidth, int halfHeight)
         {
-            double addRow = (RowLast - RowFirst) / (count - 1);
-            double addColumn = (ColumnLast - ColumnFirst) / (count - 1);
+            if (count < 1 || halfWidth < 0 || halfHeight < 0)
+                throw new ArgumentOutOfRangeException(nameof(count), "检测框数量必须大于零，半宽和半高不得小于零。");
+            double addRow = count == 1 ? 0 : (RowLast - RowFirst) / (count - 1);
+            double addColumn = count == 1 ? 0 : (ColumnLast - ColumnFirst) / (count - 1);
             if (_rectangles != null)
             {
                 for (int i = 0; i < _rectangles.Length; i++)
@@ -556,10 +568,20 @@ namespace VisionLin
         /// 字偏计算基准
         /// </summary>
         public PointF[] _basePoints;
+        /// <summary>按首尾中心等间距生成统一框模式的字偏基准，并替换当前基准缓存。</summary>
+        /// <param name="RowFirst">首个标准中心的行坐标，单位为像素。</param>
+        /// <param name="ColumnFirst">首个标准中心的列坐标，单位为像素。</param>
+        /// <param name="RowLast">末个标准中心的行坐标；单字符时忽略。</param>
+        /// <param name="ColumnLast">末个标准中心的列坐标；单字符时忽略。</param>
+        /// <param name="count">标准中心数量，必须大于零。</param>
+        /// <returns>与检测框顺序一致的基准；沿用项目约定，X 保存行坐标，Y 保存列坐标。</returns>
+        /// <exception cref="ArgumentOutOfRangeException">数量小于一。</exception>
+        /// <remarks>只修改当前实例的基准缓存；不得与同一实例的其他提取操作并发执行。</remarks>
         public PointF[] ExtractPoints(double RowFirst, double ColumnFirst, double RowLast, double ColumnLast, int count)
         {
-            double addRow = (RowLast - RowFirst) / (count - 1);
-            double addColumn = (ColumnLast - ColumnFirst) / (count - 1);
+            if (count < 1) throw new ArgumentOutOfRangeException(nameof(count), "字符数量必须大于零。");
+            double addRow = count == 1 ? 0 : (RowLast - RowFirst) / (count - 1);
+            double addColumn = count == 1 ? 0 : (ColumnLast - ColumnFirst) / (count - 1);
 
             _basePoints = new PointF[count];
             for (int i = 0; i < count; i++)
@@ -567,6 +589,161 @@ namespace VisionLin
                 _basePoints[i] = new PointF((float)(RowFirst + addRow * i), (float)(ColumnFirst + addColumn * i));
             }
             return _basePoints;
+        }
+
+        /// <summary>
+        /// 按车型配置提取字符：统一模式沿用等间距检测框，独立模式每帧分割连通域并扩展各自外接矩形。
+        /// 两种模式均同步更新字符区域、检测框和字偏基准缓存，供预览与正式检测共同使用。
+        /// </summary>
+        /// <param name="image">有效的矫正图像；调用期间由调用方保持有效，本方法不释放输入图像。</param>
+        /// <param name="settings">当前车型参数，不得为空；包含阈值、形态学、面积、数量和扩展配置。</param>
+        /// <param name="rowFirst">首个标准参考中心的行坐标，单位为像素，可由标志符定位更新。</param>
+        /// <param name="columnFirst">首个标准参考中心的列坐标，单位为像素。</param>
+        /// <param name="rowLast">末个标准参考中心的行坐标；独立模式以首尾参考线计算上下字偏基准。</param>
+        /// <param name="columnLast">末个标准参考中心的列坐标；与首列相同时使用首行作为水平基准。</param>
+        /// <param name="rectangles">输出按字符顺序排列的轴对齐检测框，由当前实例持有，调用方不得释放。</param>
+        /// <param name="basePoints">输出字偏基准，X 为行、Y 为列；独立模式的列基准仅供数据显示。</param>
+        /// <returns>与检测框一一对应的字符区域，由当前实例持有，下次提取或清理时失效。</returns>
+        /// <exception cref="ArgumentNullException">图像或配置为空。</exception>
+        /// <exception cref="ArgumentException">独立模式的分割参数无效。</exception>
+        /// <exception cref="InvalidOperationException">独立模式筛选后的连通域数量与期望数量不符。</exception>
+        /// <remarks>替换并释放旧区域缓存；独立模式失败时清空缓存，防止后续页面使用上一帧数据。同一实例不得并发调用。</remarks>
+        public HRegion[] ExtractConfiguredCharacters(HImage image, GeneralSet settings,
+            double rowFirst, double columnFirst, double rowLast, double columnLast,
+            out HRegion[] rectangles, out PointF[] basePoints)
+        {
+            if (image == null) throw new ArgumentNullException(nameof(image));
+            if (settings == null) throw new ArgumentNullException(nameof(settings));
+            if (settings.independentRectangles)
+            {
+                DisposeExtractionRegions(_regions);
+                DisposeExtractionRegions(_rectangles);
+                _regions = null;
+                _rectangles = null;
+                _basePoints = null;
+                return ExtractIndependentCharacters(image, settings, rowFirst, columnFirst, rowLast, columnLast,
+                    out rectangles, out basePoints);
+            }
+
+            rectangles = ExtractRectangle(rowFirst, columnFirst, rowLast, columnLast,
+                settings.count, settings.halfWidth, settings.halfHeight);
+            basePoints = ExtractPoints(rowFirst, columnFirst, rowLast, columnLast, settings.count);
+            return settings.动态阈值
+                ? ImageExtractDyn(image, rectangles, settings.均值大小, settings.差异阈值, settings.colsing, settings.填充面积, settings.剔除面积)
+                : ImageExtract(image, rectangles, settings.min, settings.max, settings.colsing, settings.填充面积, settings.剔除面积);
+        }
+
+        /// <summary>
+        /// 使用固定或动态阈值分割当前图像，经开运算、闭运算、孔洞填充及面积范围筛选后，
+        /// 将各连通域的最小轴对齐外接矩形对称扩展；字符区域保持独立，避免扩展框重叠时混入邻字。
+        /// </summary>
+        /// <param name="image">有效矫正图像，由调用方持有，处理期间不得释放或并发修改。</param>
+        /// <param name="settings">独立模式参数；数量须为正，面积上限不得小于下限，半径和每侧扩展像素不得为负。</param>
+        /// <param name="rowFirst">模板或定位后首个参考中心行坐标，单位为像素。</param>
+        /// <param name="columnFirst">首个参考中心列坐标，单位为像素。</param>
+        /// <param name="rowLast">末个参考中心行坐标，单位为像素。</param>
+        /// <param name="columnLast">末个参考中心列坐标，单位为像素。</param>
+        /// <param name="rectangles">输出扩展后且裁剪至图像边界的检测框，所有权交给当前视觉实例。</param>
+        /// <param name="basePoints">输出参考线上的上下字偏基准；实际字符列坐标仅用于左右偏移数值展示。</param>
+        /// <returns>从左到右排列的独立字符区域，所有权交给当前视觉实例。</returns>
+        /// <exception cref="ArgumentException">分割参数无效。</exception>
+        /// <exception cref="InvalidOperationException">连通域数量与期望数量不一致。</exception>
+        /// <remarks>临时 HALCON 对象在成功和异常路径均释放；只在全部生成成功后发布缓存，不支持同一实例并发调用。</remarks>
+        private HRegion[] ExtractIndependentCharacters(HImage image, GeneralSet settings,
+            double rowFirst, double columnFirst, double rowLast, double columnLast,
+            out HRegion[] rectangles, out PointF[] basePoints)
+        {
+            if (settings.count < 1 || settings.剔除面积 < 0 || settings.填充面积 < 0 ||
+                double.IsNaN(settings.independentMaxArea) || double.IsInfinity(settings.independentMaxArea) ||
+                settings.independentMaxArea < settings.剔除面积 ||
+                double.IsNaN(settings.openingRadius) || double.IsInfinity(settings.openingRadius) || settings.openingRadius < 0 ||
+                double.IsNaN(settings.colsing) || double.IsInfinity(settings.colsing) || settings.colsing < 0 ||
+                settings.rectangleExpandX < 0 || settings.rectangleExpandY < 0)
+                throw new ArgumentException("独立框参数无效：请检查数量、面积上下限、形态学半径及扩展像素。", nameof(settings));
+
+            HImage meanImage = null;
+            HRegion threshold = null;
+            HRegion[] regions = null;
+            HRegion[] boxes = null;
+            bool published = false;
+            rectangles = null;
+            basePoints = null;
+            try
+            {
+                if (settings.动态阈值)
+                {
+                    int meanSize = Math.Max(1, settings.均值大小);
+                    meanImage = image.MeanImage(meanSize, meanSize);
+                    threshold = image.DynThreshold(meanImage, (double)settings.差异阈值, "not_equal");
+                }
+                else if (settings.min <= settings.max)
+                {
+                    threshold = image.Threshold((double)settings.min, (double)settings.max);
+                }
+                else
+                {
+                    // 与原逐框提取保持一致，反向阈值表示两个灰度区间的并集。
+                    using (HRegion high = image.Threshold((double)settings.min, 65535.0))
+                    using (HRegion low = image.Threshold(0.0, (double)settings.max))
+                        threshold = high.Union2(low);
+                }
+
+                using (HRegion opened = settings.openingRadius < 0.5 ? threshold.Clone() : threshold.OpeningCircle(settings.openingRadius))
+                using (HRegion closed = settings.colsing < 0.5 ? opened.Clone() : opened.ClosingCircle(settings.colsing))
+                using (HRegion filled = settings.填充面积 < 1 ? closed.Clone() : closed.FillUpShape("area", 1.0, (double)settings.填充面积))
+                using (HRegion connected = filled.Connection())
+                using (HRegion selected = connected.SelectShape("area", "and", settings.剔除面积, settings.independentMaxArea))
+                using (HRegion sorted = selected.SortRegion("first_point", "true", "column"))
+                {
+                    int count = sorted.CountObj();
+                    if (count != settings.count)
+                        throw new InvalidOperationException($"独立检测框分割数量不符：期望 {settings.count} 个，面积筛选后为 {count} 个。请检查阈值、开闭运算半径及面积上下限。");
+
+                    image.GetImageSize(out int width, out int height);
+                    regions = new HRegion[count];
+                    boxes = new HRegion[count];
+                    PointF[] points = new PointF[count];
+                    for (int i = 0; i < count; i++)
+                    {
+                        regions[i] = sorted[i + 1];
+                        regions[i].SmallestRectangle1(out int top, out int left, out int bottom, out int right);
+                        double centerColumn = (left + (double)right) / 2;
+                        // 按实际列位置在标准参考线上求行基准，保留不等间距字符的上下偏移检测。
+                        double referenceRow = columnLast == columnFirst ? rowFirst :
+                            rowFirst + (rowLast - rowFirst) * (centerColumn - columnFirst) / (columnLast - columnFirst);
+                        points[i] = new PointF((float)referenceRow, (float)centerColumn);
+                        // 先转成 double 再扩展，避免异常配置中的整数相加溢出；只限制搜索框，不移动标准基准。
+                        boxes[i] = new HRegion(Math.Max(0, top - (double)settings.rectangleExpandY),
+                            Math.Max(0, left - (double)settings.rectangleExpandX),
+                            Math.Min(height - 1, bottom + (double)settings.rectangleExpandY),
+                            Math.Min(width - 1, right + (double)settings.rectangleExpandX));
+                    }
+                    _regions = regions;
+                    rectangles = _rectangles = boxes;
+                    basePoints = _basePoints = points;
+                    published = true;
+                    return regions;
+                }
+            }
+            finally
+            {
+                threshold?.Dispose();
+                meanImage?.Dispose();
+                if (!published)
+                {
+                    DisposeExtractionRegions(regions);
+                    DisposeExtractionRegions(boxes);
+                }
+            }
+        }
+
+        /// <summary>释放提取过程中创建的区域数组，支持数组为空或只完成部分元素初始化的异常清理。</summary>
+        /// <param name="regions">待释放的区域数组，可为空；元素不得与仍在使用的区域共享同一托管实例。</param>
+        /// <remarks>释放各非空元素的 HALCON 资源，不修改数组引用；调用方须确保没有其他线程使用这些区域。</remarks>
+        private static void DisposeExtractionRegions(HRegion[] regions)
+        {
+            if (regions == null) return;
+            foreach (HRegion region in regions) region?.Dispose();
         }
 
         // 方框提取字符区域（固定阈值）
@@ -2291,6 +2468,16 @@ namespace VisionLin
             return 自动直线坐标;
         }
 
+        /// <summary>执行图像矫正、按当前框模式提取字符、OCR、模板匹配及缺陷和深宽检测，汇总测量数据。</summary>
+        /// <param name="image">输入高度图像，调用期间必须有效，所有权保留在调用方。</param>
+        /// <param name="set">当前车型配置及已加载的字符模型，不得为空；独立模式每帧使用其形态学和面积参数分割。</param>
+        /// <param name="imageAdjust">输出矫正图像，同时由当前视觉实例缓存，下一次处理或清理后失效。</param>
+        /// <param name="regionDefects">输出按缺陷名称组织的逐字符缺陷区域，生命周期沿用当前实例的缺陷缓存。</param>
+        /// <param name="depthInforms">输出逐字符槽深测量明细，顺序与字符结果一致。</param>
+        /// <param name="widthInforms">输出逐字符槽宽测量明细，顺序与字符结果一致。</param>
+        /// <returns>包含字符、偏移、间距、缺陷及深宽测量值的数据；是否合格由 GetResult 判定。</returns>
+        /// <exception cref="InvalidOperationException">独立模式分割后的字符数量不符合期望数量。</exception>
+        /// <remarks>会替换图像、区域和识别缓存，HALCON 或模型错误向调用方传播；同一实例不得并发运行。</remarks>
         public Data RunAll(HImage image, Setting set, out HImage imageAdjust, out Dictionary<string, HRegion[]> regionDefects, out DepthInform[] depthInforms, out WidthInform[] widthInforms)
         {
             HImage imageRun = ImageRun(image, set.gSet.isRotate, set.gSet.rotate, set.gSet.isMirror, set.gSet.mirror);
@@ -2313,7 +2500,7 @@ namespace VisionLin
             double ColumnFirst = set.gSet.ColumnFirst;
             double RowLast = set.gSet.RowLast;
             double ColumnLast = set.gSet.ColumnLast;
-            if (set.gSet.bFindLocation && set.Models.ContainsKey(set.gSet.FindString))
+            if (set.gSet.bFindLocation && !string.IsNullOrEmpty(set.gSet.FindString) && set.Models.ContainsKey(set.gSet.FindString))
             {
                 double[] doubles = FindLocation(imageAdjust, set.Models[set.gSet.FindString]);
                 if (doubles != null && doubles.Length == 4)
@@ -2325,18 +2512,8 @@ namespace VisionLin
                 }
             }
 
-            HRegion[] rectangles = ExtractRectangle(RowFirst, ColumnFirst, RowLast, ColumnLast, set.gSet.count, set.gSet.halfWidth, set.gSet.halfHeight);
-            PointF[] basePoints = ExtractPoints(RowFirst, ColumnFirst, RowLast, ColumnLast, set.gSet.count);
-
-            HRegion[] regions;
-            if (!set.gSet.动态阈值)
-            {
-                regions = ImageExtract(imageAdjust, rectangles, set.gSet.min, set.gSet.max, set.gSet.colsing, set.gSet.填充面积, set.gSet.剔除面积);
-            }
-            else
-            {
-                regions = ImageExtractDyn(imageAdjust, rectangles, set.gSet.均值大小, set.gSet.差异阈值, set.gSet.colsing, set.gSet.填充面积, set.gSet.剔除面积);
-            }
+            HRegion[] regions = ExtractConfiguredCharacters(imageAdjust, set.gSet, RowFirst, ColumnFirst, RowLast, ColumnLast,
+                out HRegion[] rectangles, out PointF[] basePoints);
 
             string[] ocrResults;
 
@@ -2447,6 +2624,12 @@ namespace VisionLin
         }
 
 
+        /// <summary>根据车型公差判定逐字符及整体检测结果，独立框模式跳过逐字符左右字偏判定。</summary>
+        /// <param name="data">完整检测测量数据，各逐字符数组须与 Value 长度一致。</param>
+        /// <param name="gSet">当前车型公差和检测模式；独立框模式只豁免逐字符 Y，不豁免整体偏移或字距。</param>
+        /// <param name="VIN">用于核对的期望字符内容，默认空串；超出此字符串长度的字符沿用原内容判定规则。</param>
+        /// <returns>包含各单项布尔值、字符结果位及总结果的判定对象，不修改输入测量数据。</returns>
+        /// <remarks>不操作 HALCON 资源；调用期间不得并发修改输入数据或配置。</remarks>
         public bResult GetResult(Data data, GeneralSet gSet, string VIN = "")
         {
             int length = data.Value.Length;
@@ -2487,7 +2670,8 @@ namespace VisionLin
 
                 if (Math.Abs(Math.Round(data.X[i] * gSet.xScale, 2)) <= gSet.xDeviation) result.X[i] = true;
 
-                if (Math.Abs(Math.Round(data.Y[i] * gSet.yScale, 2)) <= gSet.yDeviation) result.Y[i] = true;
+                // 独立框跟随本帧字符位置生成，逐字符左右字偏不参与合格判定；其他偏移和间距仍按原规则检测。
+                if (gSet.independentRectangles || Math.Abs(Math.Round(data.Y[i] * gSet.yScale, 2)) <= gSet.yDeviation) result.Y[i] = true;
 
                 if (Math.Abs(Math.Round(data.Angle[i] * 180 / Math.PI, 2)) <= gSet.angleDeviation) result.Angle[i] = true;
 
@@ -3752,6 +3936,11 @@ namespace VisionLin
         }
     }
 
+    /// <summary>
+    /// 保存单个车型的图像处理、字符提取及检测公差，由 Setting 通过 Setting.xml 持久化。
+    /// 提取模式默认为统一框；启用独立框后按每帧连通域生成位置和尺寸，并停止逐字符左右字偏判定。
+    /// </summary>
+    /// <remarks>属于可变配置，设置界面负责修改和保存；检测期间不得并发修改。缺失新增字段的旧 XML 使用字段默认值。</remarks>
     [Serializable]
     public class GeneralSet
     {
@@ -3765,6 +3954,16 @@ namespace VisionLin
         public bool 动态阈值 = false; public int 均值大小 = 5, 差异阈值 = 50, 填充面积, 剔除面积 = 20;
         public int min = 220, max = 2800; public double colsing = 4.5; public double RowFirst, ColumnFirst, RowLast, ColumnLast; public int count = 19;
         public int halfWidth = 212, halfHeight = 250; public bool bFindLocation; public string FindString;
+        /// <summary>是否每帧按连通域生成独立检测框；默认 false，保持旧模板的统一尺寸、等间距行为。</summary>
+        public bool independentRectangles = false;
+        /// <summary>独立模式开运算圆半径，单位为像素；0 至小于 0.5 表示禁用，默认 0。先开运算再闭运算。</summary>
+        public double openingRadius = 0;
+        /// <summary>独立模式连通域面积上限，单位为像素数，包含边界；不得小于剔除面积，默认 10000000。</summary>
+        public double independentMaxArea = 10000000;
+        /// <summary>独立模式外接矩形左、右每侧扩展的像素数，非负，默认 10；超出图像的部分裁剪。</summary>
+        public int rectangleExpandX = 10;
+        /// <summary>独立模式外接矩形上、下每侧扩展的像素数，非负，默认 10；超出图像的部分裁剪。</summary>
+        public int rectangleExpandY = 10;
         //OCR
         public bool enabledConfidenceOCR;
         //算法选择

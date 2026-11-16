@@ -12,6 +12,9 @@ namespace VisionLin
 {
     public partial class _4UserControlMatching : UserControlBase
     {
+        /// <summary>创建模板匹配设置页，加载车型公差和字符模型参数，并按框模式初始化左右字偏输入状态。</summary>
+        /// <param name="param">当前模板窗口共享上下文，不得为空；视觉缓存和模型由外层窗口管理。</param>
+        /// <remarks>在 UI 线程构造；控件修改将更新当前车型内存参数并标记待保存，不在构造时写入磁盘。</remarks>
         public _4UserControlMatching(Param param)
         {
             _param = param;
@@ -33,6 +36,7 @@ namespace VisionLin
                 numericUpDown_yScale.Value = (decimal)_param.vision.sets[_param.NowCarName].gSet.yScale;
                 numericUpDown_xDeviation.Value = (decimal)_param.vision.sets[_param.NowCarName].gSet.xDeviation;
                 numericUpDown_yDeviation.Value = (decimal)_param.vision.sets[_param.NowCarName].gSet.yDeviation;
+                numericUpDown_yDeviation.Enabled = !_param.vision.sets[_param.NowCarName].gSet.independentRectangles;
                 numericUpDown_angleDeviation.Value = (decimal)_param.vision.sets[_param.NowCarName].gSet.angleDeviation;
                 numericUpDown_xAllDeviation.Value = (decimal)_param.vision.sets[_param.NowCarName].gSet.xAllDeviation;
                 numericUpDown_yAllDeviation.Value = (decimal)_param.vision.sets[_param.NowCarName].gSet.yAllDeviation;
@@ -209,6 +213,11 @@ namespace VisionLin
             }
         }
 
+        /// <summary>
+        /// 使用当前字符区域创建或匹配字符模板，并显示字偏、间距和整体测量结果。
+        /// 独立框模式将左右字偏显示为“未检测”，不按左右公差标红，且禁用该公差输入。
+        /// </summary>
+        /// <remarks>须在 UI 线程调用；可能更新当前车型模型及视觉实例匹配缓存，模型和 HALCON 错误向调用方传播。</remarks>
         public override void Run()
         {
             if (_param.vision._regions == null)
@@ -220,6 +229,7 @@ namespace VisionLin
             double scaleMin = (double)numericUpDown_scaleMin.Value;
             double scaleMax = (double)numericUpDown_scaleMax.Value;
             var set = _param.vision.sets[_param.NowCarName];
+            numericUpDown_yDeviation.Enabled = !set.gSet.independentRectangles;
             if (checkBoxAddModel.Checked)
             {
                 int numRegrPionts = (int)numericUpDown1.Value;
@@ -481,8 +491,9 @@ namespace VisionLin
                 dataGridViewResult.Rows[j].Cells[2].Value = Math.Round(x[i] * set.gSet.xScale, 2);
                 if (Math.Abs(Math.Round(x[i] * set.gSet.xScale, 2)) > set.gSet.xDeviation) dataGridViewResult.Rows[j].Cells[2].Style.BackColor = Color.Red;
                 //偏移左右
-                dataGridViewResult.Rows[j].Cells[3].Value = Math.Round(y[i] * set.gSet.yScale, 2);
-                if (Math.Abs(Math.Round(y[i] * set.gSet.yScale, 2)) > set.gSet.yDeviation) dataGridViewResult.Rows[j].Cells[3].Style.BackColor = Color.Red;
+                dataGridViewResult.Rows[j].Cells[3].Value = set.gSet.independentRectangles
+                    ? (object)"未检测" : Math.Round(y[i] * set.gSet.yScale, 2);
+                if (!set.gSet.independentRectangles && Math.Abs(Math.Round(y[i] * set.gSet.yScale, 2)) > set.gSet.yDeviation) dataGridViewResult.Rows[j].Cells[3].Style.BackColor = Color.Red;
                 //旋转
                 dataGridViewResult.Rows[j].Cells[4].Value = Math.Round(angles[i] * 180 / Math.PI, 2);
                 if (Math.Abs(Math.Round(angles[i] * 180 / Math.PI, 2)) > set.gSet.angleDeviation) dataGridViewResult.Rows[j].Cells[4].Style.BackColor = Color.Red;
