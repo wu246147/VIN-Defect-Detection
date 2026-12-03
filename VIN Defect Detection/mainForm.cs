@@ -563,6 +563,8 @@ namespace VIN_Defect_Detection
             }
         }
 
+        /// <summary>在 UI 线程重建主界面结果表，按检测配置添加逐字符测量行及公差列，字符高度行紧随字符间隔。</summary>
+        /// <remarks>清除表格原有列和行，并将界面状态标签恢复为待检测状态。</remarks>
         private void CreateDataGridViewTextBox()
         {
             dataGridViewResult.Columns.Clear();
@@ -593,6 +595,7 @@ namespace VIN_Defect_Detection
             titles.Add("字偏(旋转):");
             titles.Add("高低偏差:");
             titles.Add("字符间隔:");
+            titles.Add("字符高度:");
             if (!bEnabledDepthsCheck)
             {
                 titles.Add("字符深度:");
@@ -655,13 +658,13 @@ namespace VIN_Defect_Detection
             label_levelness.BackColor = Color.Transparent;
             ShowImage(null);
         }
-        /// <summary>将逐字符测量值、判定颜色及整体结果异步显示到主界面，独立框模式的左右字偏及其公差显示为“未检测”。</summary>
+        /// <summary>将逐字符测量值、判定颜色及整体结果异步显示到主界面，并在字符高度行标红超限值。</summary>
         /// <param name="data">本次检测测量值；result 不为空时必须有效，各字符数组须与判定结果长度一致。</param>
         /// <param name="result">本次判定结果，允许为空；为空时跳过测量值，仅更新公差显示。</param>
         /// <param name="gSet">本次检测所用的车型配置，不得为空，包含像素比例、公差及检测框模式。</param>
         /// <remarks>
         /// 可由检测线程调用，通过 BeginInvoke 排队更新 UI；调用方需保持输入在 UI 回调完成前有效且不被修改。
-        /// 不改变测量数据和合格判定，不释放图像或区域资源；整体左右偏移仍使用原显示规则。
+        /// 旧记录缺少高度时显示空值；独立框模式的左右字偏及其公差显示为“未检测”。
         /// </remarks>
         private void ShowResult(Data data, bResult result, GeneralSet gSet)
         {
@@ -702,6 +705,14 @@ namespace VIN_Defect_Detection
                                 if (!result.IntervalY[i - 1]) dataGridViewResult.Rows[index].Cells[i].Style.BackColor = Color.Red;
                             }
                             else { index++; index++; }
+
+                            index++;
+                            DataGridViewCell heightCell = dataGridViewResult.Rows[index].Cells[i];
+                            double[] heights = data.CharacterHeights;
+                            heightCell.Value = heights == null || i >= heights.Length ? null
+                                : double.IsNaN(heights[i]) ? "未提取" : heights[i].ToString("0.00");
+                            heightCell.Style.BackColor = result.CharacterHeight != null && i < result.CharacterHeight.Length
+                                && !result.CharacterHeight[i] ? Color.Red : Color.Empty;
 
                             if (!bEnabledDepthsCheck)
                             {
@@ -765,6 +776,11 @@ namespace VIN_Defect_Detection
                     dataGridViewResult.Rows[indexRows].Cells[19].Value = "±" + gSet.intervalX.ToString("0.00");
                     indexRows++;
                     dataGridViewResult.Rows[indexRows].Cells[19].Value = gSet.intervalYMin.ToString("0.0") + "~" + gSet.intervalYMax.ToString("0.0");
+                    indexRows++;
+                    DataGridViewCell heightRangeCell = dataGridViewResult.Rows[indexRows].Cells[19];
+                    heightRangeCell.Value = "单个/起止";
+                    heightRangeCell.ToolTipText = $"单个：{gSet.characterHeightMin:0.00}～{gSet.characterHeightMax:0.00} mm\r\n"
+                        + $"起止：{gSet.endCharacterHeightMin:0.00}～{gSet.endCharacterHeightMax:0.00} mm";
                     if (!bEnabledDepthsCheck)
                     {
                         indexRows++;

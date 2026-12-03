@@ -22,10 +22,7 @@ namespace VisionLin
 
         #region 组件设计器生成的代码
 
-        /// <summary> 
-        /// 设计器支持所需的方法 - 不要
-        /// 使用代码编辑器修改此方法的内容。
-        /// </summary>
+        /// <summary>在 UI 线程创建模板匹配控件，将两组高度输入放在字符间距下方，并在结果表显示逐字符高度。</summary>
         private void InitializeComponent()
         {
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
@@ -59,6 +56,7 @@ namespace VisionLin
             this.Column9 = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.Column11 = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.Column10 = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.ColumnCharacterHeight = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.label3 = new System.Windows.Forms.Label();
             this.textBoxAddModel = new System.Windows.Forms.TextBox();
             this.checkBoxAddModel = new System.Windows.Forms.CheckBox();
@@ -80,6 +78,14 @@ namespace VisionLin
             this.label13 = new System.Windows.Forms.Label();
             this.numericUpDown_intervalYMin = new System.Windows.Forms.NumericUpDown();
             this.numericUpDown_intervalYMax = new System.Windows.Forms.NumericUpDown();
+            this.numericUpDown_characterHeightMin = new System.Windows.Forms.NumericUpDown();
+            this.numericUpDown_characterHeightMax = new System.Windows.Forms.NumericUpDown();
+            this.label_characterHeight = new System.Windows.Forms.Label();
+            this.label_characterHeightUnit = new System.Windows.Forms.Label();
+            this.numericUpDown_endCharacterHeightMin = new System.Windows.Forms.NumericUpDown();
+            this.numericUpDown_endCharacterHeightMax = new System.Windows.Forms.NumericUpDown();
+            this.label_endCharacterHeight = new System.Windows.Forms.Label();
+            this.label_endCharacterHeightUnit = new System.Windows.Forms.Label();
             this.label16 = new System.Windows.Forms.Label();
             this.textBoxLook = new System.Windows.Forms.TextBox();
             this.label18 = new System.Windows.Forms.Label();
@@ -129,6 +135,10 @@ namespace VisionLin
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_angleDeviation)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_intervalYMin)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_intervalYMax)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_characterHeightMin)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_characterHeightMax)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_endCharacterHeightMin)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_endCharacterHeightMax)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_xAllDeviation)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_yAllDeviation)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_angleAllDeviation)).BeginInit();
@@ -143,7 +153,7 @@ namespace VisionLin
             // buttonRun
             // 
             this.buttonRun.Image = global::VisionLin.Properties.Resources.Start_32px1;
-            this.buttonRun.Location = new System.Drawing.Point(791, 371);
+            this.buttonRun.Location = new System.Drawing.Point(791, 419);
             this.buttonRun.Name = "buttonRun";
             this.buttonRun.Size = new System.Drawing.Size(76, 43);
             this.buttonRun.TabIndex = 13;
@@ -172,7 +182,7 @@ namespace VisionLin
             // label1
             // 
             this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(617, 31);
+            this.label1.Location = new System.Drawing.Point(623, 31);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(77, 12);
             this.label1.TabIndex = 15;
@@ -204,7 +214,7 @@ namespace VisionLin
             this.dataGridViewSet.RowHeadersWidth = 60;
             this.dataGridViewSet.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.dataGridViewSet.RowTemplate.Height = 23;
-            this.dataGridViewSet.Size = new System.Drawing.Size(206, 373);
+            this.dataGridViewSet.Size = new System.Drawing.Size(206, 421);
             this.dataGridViewSet.TabIndex = 26;
             // 
             // Column3
@@ -260,7 +270,7 @@ namespace VisionLin
             this.dataGridViewResult.ClipboardCopyMode = System.Windows.Forms.DataGridViewClipboardCopyMode.EnableAlwaysIncludeHeaderText;
             dataGridViewCellStyle6.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle6.BackColor = System.Drawing.SystemColors.Control;
-            dataGridViewCellStyle6.Font = new System.Drawing.Font("宋体", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            dataGridViewCellStyle6.Font = new System.Drawing.Font("宋体", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
             dataGridViewCellStyle6.ForeColor = System.Drawing.SystemColors.WindowText;
             dataGridViewCellStyle6.SelectionBackColor = System.Drawing.SystemColors.Highlight;
             dataGridViewCellStyle6.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
@@ -274,8 +284,9 @@ namespace VisionLin
             this.Column8,
             this.Column9,
             this.Column11,
-            this.Column10});
-            this.dataGridViewResult.Location = new System.Drawing.Point(227, 29);
+            this.Column10,
+            this.ColumnCharacterHeight});
+            this.dataGridViewResult.Location = new System.Drawing.Point(221, 29);
             this.dataGridViewResult.Name = "dataGridViewResult";
             this.dataGridViewResult.ReadOnly = true;
             dataGridViewCellStyle14.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
@@ -286,10 +297,10 @@ namespace VisionLin
             dataGridViewCellStyle14.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
             dataGridViewCellStyle14.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
             this.dataGridViewResult.RowHeadersDefaultCellStyle = dataGridViewCellStyle14;
-            this.dataGridViewResult.RowHeadersWidth = 50;
+            this.dataGridViewResult.RowHeadersWidth = 40;
             this.dataGridViewResult.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.dataGridViewResult.RowTemplate.Height = 23;
-            this.dataGridViewResult.Size = new System.Drawing.Size(384, 323);
+            this.dataGridViewResult.Size = new System.Drawing.Size(400, 371);
             this.dataGridViewResult.TabIndex = 24;
             // 
             // Column1
@@ -301,7 +312,7 @@ namespace VisionLin
             this.Column1.ReadOnly = true;
             this.Column1.Resizable = System.Windows.Forms.DataGridViewTriState.False;
             this.Column1.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
-            this.Column1.Width = 35;
+            this.Column1.Width = 33;
             // 
             // Column2
             // 
@@ -312,7 +323,7 @@ namespace VisionLin
             this.Column2.ReadOnly = true;
             this.Column2.Resizable = System.Windows.Forms.DataGridViewTriState.False;
             this.Column2.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
-            this.Column2.Width = 40;
+            this.Column2.Width = 33;
             // 
             // Column7
             // 
@@ -323,7 +334,7 @@ namespace VisionLin
             this.Column7.ReadOnly = true;
             this.Column7.Resizable = System.Windows.Forms.DataGridViewTriState.False;
             this.Column7.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
-            this.Column7.Width = 40;
+            this.Column7.Width = 33;
             // 
             // Column8
             // 
@@ -334,7 +345,7 @@ namespace VisionLin
             this.Column8.ReadOnly = true;
             this.Column8.Resizable = System.Windows.Forms.DataGridViewTriState.False;
             this.Column8.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
-            this.Column8.Width = 40;
+            this.Column8.Width = 37;
             // 
             // Column9
             // 
@@ -345,7 +356,7 @@ namespace VisionLin
             this.Column9.ReadOnly = true;
             this.Column9.Resizable = System.Windows.Forms.DataGridViewTriState.False;
             this.Column9.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
-            this.Column9.Width = 40;
+            this.Column9.Width = 33;
             // 
             // Column11
             // 
@@ -354,7 +365,7 @@ namespace VisionLin
             this.Column11.HeaderText = "高低偏差";
             this.Column11.Name = "Column11";
             this.Column11.ReadOnly = true;
-            this.Column11.Width = 59;
+            this.Column11.Width = 62;
             // 
             // Column10
             // 
@@ -365,7 +376,13 @@ namespace VisionLin
             this.Column10.ReadOnly = true;
             this.Column10.Resizable = System.Windows.Forms.DataGridViewTriState.False;
             this.Column10.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
-            this.Column10.Width = 59;
+            this.Column10.Width = 55;
+            this.ColumnCharacterHeight.HeaderText = "字符高度";
+            this.ColumnCharacterHeight.Name = "ColumnCharacterHeight";
+            this.ColumnCharacterHeight.ReadOnly = true;
+            this.ColumnCharacterHeight.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+            this.ColumnCharacterHeight.ToolTipText = "字符高度（mm）";
+            this.ColumnCharacterHeight.Width = 55;
             // 
             // label3
             // 
@@ -822,7 +839,7 @@ namespace VisionLin
             // label27
             // 
             this.label27.AutoSize = true;
-            this.label27.Location = new System.Drawing.Point(225, 364);
+            this.label27.Location = new System.Drawing.Point(225, 412);
             this.label27.Name = "label27";
             this.label27.Size = new System.Drawing.Size(71, 12);
             this.label27.TabIndex = 41;
@@ -831,7 +848,7 @@ namespace VisionLin
             // label28
             // 
             this.label28.AutoSize = true;
-            this.label28.Location = new System.Drawing.Point(225, 390);
+            this.label28.Location = new System.Drawing.Point(225, 438);
             this.label28.Name = "label28";
             this.label28.Size = new System.Drawing.Size(71, 12);
             this.label28.TabIndex = 41;
@@ -840,7 +857,7 @@ namespace VisionLin
             // label29
             // 
             this.label29.AutoSize = true;
-            this.label29.Location = new System.Drawing.Point(364, 364);
+            this.label29.Location = new System.Drawing.Point(364, 412);
             this.label29.Name = "label29";
             this.label29.Size = new System.Drawing.Size(71, 12);
             this.label29.TabIndex = 41;
@@ -849,7 +866,7 @@ namespace VisionLin
             // label30
             // 
             this.label30.AutoSize = true;
-            this.label30.Location = new System.Drawing.Point(364, 390);
+            this.label30.Location = new System.Drawing.Point(364, 438);
             this.label30.Name = "label30";
             this.label30.Size = new System.Drawing.Size(59, 12);
             this.label30.TabIndex = 41;
@@ -858,7 +875,7 @@ namespace VisionLin
             // label_xAll
             // 
             this.label_xAll.AutoSize = true;
-            this.label_xAll.Location = new System.Drawing.Point(302, 364);
+            this.label_xAll.Location = new System.Drawing.Point(302, 412);
             this.label_xAll.Name = "label_xAll";
             this.label_xAll.Size = new System.Drawing.Size(35, 12);
             this.label_xAll.TabIndex = 41;
@@ -867,7 +884,7 @@ namespace VisionLin
             // label_yAll
             // 
             this.label_yAll.AutoSize = true;
-            this.label_yAll.Location = new System.Drawing.Point(302, 390);
+            this.label_yAll.Location = new System.Drawing.Point(302, 438);
             this.label_yAll.Name = "label_yAll";
             this.label_yAll.Size = new System.Drawing.Size(35, 12);
             this.label_yAll.TabIndex = 41;
@@ -876,7 +893,7 @@ namespace VisionLin
             // label_lengthAll
             // 
             this.label_lengthAll.AutoSize = true;
-            this.label_lengthAll.Location = new System.Drawing.Point(441, 390);
+            this.label_lengthAll.Location = new System.Drawing.Point(441, 438);
             this.label_lengthAll.Name = "label_lengthAll";
             this.label_lengthAll.Size = new System.Drawing.Size(35, 12);
             this.label_lengthAll.TabIndex = 41;
@@ -885,7 +902,7 @@ namespace VisionLin
             // label_angleAll
             // 
             this.label_angleAll.AutoSize = true;
-            this.label_angleAll.Location = new System.Drawing.Point(441, 364);
+            this.label_angleAll.Location = new System.Drawing.Point(441, 412);
             this.label_angleAll.Name = "label_angleAll";
             this.label_angleAll.Size = new System.Drawing.Size(35, 12);
             this.label_angleAll.TabIndex = 41;
@@ -894,7 +911,7 @@ namespace VisionLin
             // checkBox_binaryzation
             // 
             this.checkBox_binaryzation.AutoSize = true;
-            this.checkBox_binaryzation.Location = new System.Drawing.Point(626, 393);
+            this.checkBox_binaryzation.Location = new System.Drawing.Point(626, 441);
             this.checkBox_binaryzation.Name = "checkBox_binaryzation";
             this.checkBox_binaryzation.Size = new System.Drawing.Size(84, 16);
             this.checkBox_binaryzation.TabIndex = 42;
@@ -987,11 +1004,63 @@ namespace VisionLin
             this.label14.Size = new System.Drawing.Size(77, 12);
             this.label14.TabIndex = 45;
             this.label14.Text = "≤字符间距≤";
+            this.numericUpDown_characterHeightMin.DecimalPlaces = 2;
+            this.numericUpDown_characterHeightMin.Increment = 0.1M;
+            this.numericUpDown_characterHeightMin.Location = new System.Drawing.Point(626, 342);
+            this.numericUpDown_characterHeightMin.Maximum = 10000M;
+            this.numericUpDown_characterHeightMin.Name = "numericUpDown_characterHeightMin";
+            this.numericUpDown_characterHeightMin.Size = new System.Drawing.Size(62, 21);
+            this.numericUpDown_characterHeightMin.TabIndex = 57;
+            this.numericUpDown_characterHeightMax.DecimalPlaces = 2;
+            this.numericUpDown_characterHeightMax.Increment = 0.1M;
+            this.numericUpDown_characterHeightMax.Location = new System.Drawing.Point(783, 342);
+            this.numericUpDown_characterHeightMax.Maximum = 10000M;
+            this.numericUpDown_characterHeightMax.Name = "numericUpDown_characterHeightMax";
+            this.numericUpDown_characterHeightMax.Size = new System.Drawing.Size(63, 21);
+            this.numericUpDown_characterHeightMax.TabIndex = 58;
+            this.numericUpDown_characterHeightMax.Value = 10000M;
+            this.label_characterHeight.AutoSize = true;
+            this.label_characterHeight.Font = new System.Drawing.Font("宋体", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            this.label_characterHeight.Location = new System.Drawing.Point(688, 346);
+            this.label_characterHeight.Name = "label_characterHeight";
+            this.label_characterHeight.Size = new System.Drawing.Size(89, 12);
+            this.label_characterHeight.Text = "≤单个字符高度≤";
+            this.label_characterHeightUnit.AutoSize = true;
+            this.label_characterHeightUnit.Location = new System.Drawing.Point(847, 346);
+            this.label_characterHeightUnit.Name = "label_characterHeightUnit";
+            this.label_characterHeightUnit.Size = new System.Drawing.Size(17, 12);
+            this.label_characterHeightUnit.Text = "mm";
+            this.numericUpDown_endCharacterHeightMin.DecimalPlaces = 2;
+            this.numericUpDown_endCharacterHeightMin.Increment = 0.1M;
+            this.numericUpDown_endCharacterHeightMin.Location = new System.Drawing.Point(626, 366);
+            this.numericUpDown_endCharacterHeightMin.Maximum = 10000M;
+            this.numericUpDown_endCharacterHeightMin.Name = "numericUpDown_endCharacterHeightMin";
+            this.numericUpDown_endCharacterHeightMin.Size = new System.Drawing.Size(62, 21);
+            this.numericUpDown_endCharacterHeightMin.TabIndex = 59;
+            this.numericUpDown_endCharacterHeightMax.DecimalPlaces = 2;
+            this.numericUpDown_endCharacterHeightMax.Increment = 0.1M;
+            this.numericUpDown_endCharacterHeightMax.Location = new System.Drawing.Point(783, 366);
+            this.numericUpDown_endCharacterHeightMax.Maximum = 10000M;
+            this.numericUpDown_endCharacterHeightMax.Name = "numericUpDown_endCharacterHeightMax";
+            this.numericUpDown_endCharacterHeightMax.Size = new System.Drawing.Size(63, 21);
+            this.numericUpDown_endCharacterHeightMax.TabIndex = 60;
+            this.numericUpDown_endCharacterHeightMax.Value = 10000M;
+            this.label_endCharacterHeight.AutoSize = true;
+            this.label_endCharacterHeight.Font = new System.Drawing.Font("宋体", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            this.label_endCharacterHeight.Location = new System.Drawing.Point(688, 370);
+            this.label_endCharacterHeight.Name = "label_endCharacterHeight";
+            this.label_endCharacterHeight.Size = new System.Drawing.Size(89, 12);
+            this.label_endCharacterHeight.Text = "≤起止字符高度≤";
+            this.label_endCharacterHeightUnit.AutoSize = true;
+            this.label_endCharacterHeightUnit.Location = new System.Drawing.Point(847, 370);
+            this.label_endCharacterHeightUnit.Name = "label_endCharacterHeightUnit";
+            this.label_endCharacterHeightUnit.Size = new System.Drawing.Size(17, 12);
+            this.label_endCharacterHeightUnit.Text = "mm";
             // 
             // label33
             // 
             this.label33.AutoSize = true;
-            this.label33.Location = new System.Drawing.Point(623, 370);
+            this.label33.Location = new System.Drawing.Point(623, 418);
             this.label33.Name = "label33";
             this.label33.Size = new System.Drawing.Size(77, 12);
             this.label33.TabIndex = 52;
@@ -1000,7 +1069,7 @@ namespace VisionLin
             // label15
             // 
             this.label15.AutoSize = true;
-            this.label15.Location = new System.Drawing.Point(623, 345);
+            this.label15.Location = new System.Drawing.Point(623, 393);
             this.label15.Name = "label15";
             this.label15.Size = new System.Drawing.Size(77, 12);
             this.label15.TabIndex = 53;
@@ -1010,7 +1079,7 @@ namespace VisionLin
             // 
             this.label35.AutoSize = true;
             this.label35.Font = new System.Drawing.Font("宋体", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.label35.Location = new System.Drawing.Point(766, 346);
+            this.label35.Location = new System.Drawing.Point(766, 394);
             this.label35.Name = "label35";
             this.label35.Size = new System.Drawing.Size(17, 12);
             this.label35.TabIndex = 50;
@@ -1020,7 +1089,7 @@ namespace VisionLin
             // 
             this.label34.AutoSize = true;
             this.label34.Font = new System.Drawing.Font("宋体", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.label34.Location = new System.Drawing.Point(766, 370);
+            this.label34.Location = new System.Drawing.Point(766, 418);
             this.label34.Name = "label34";
             this.label34.Size = new System.Drawing.Size(17, 12);
             this.label34.TabIndex = 51;
@@ -1034,7 +1103,7 @@ namespace VisionLin
             0,
             0,
             65536});
-            this.numericUpDown_intervalX.Location = new System.Drawing.Point(704, 342);
+            this.numericUpDown_intervalX.Location = new System.Drawing.Point(704, 390);
             this.numericUpDown_intervalX.Name = "numericUpDown_intervalX";
             this.numericUpDown_intervalX.Size = new System.Drawing.Size(56, 21);
             this.numericUpDown_intervalX.TabIndex = 48;
@@ -1052,7 +1121,7 @@ namespace VisionLin
             0,
             0,
             65536});
-            this.numericUpDown_levelness.Location = new System.Drawing.Point(704, 366);
+            this.numericUpDown_levelness.Location = new System.Drawing.Point(704, 414);
             this.numericUpDown_levelness.Name = "numericUpDown_levelness";
             this.numericUpDown_levelness.Size = new System.Drawing.Size(56, 21);
             this.numericUpDown_levelness.TabIndex = 49;
@@ -1065,7 +1134,7 @@ namespace VisionLin
             // label_levelness
             // 
             this.label_levelness.AutoSize = true;
-            this.label_levelness.Location = new System.Drawing.Point(565, 364);
+            this.label_levelness.Location = new System.Drawing.Point(565, 412);
             this.label_levelness.Name = "label_levelness";
             this.label_levelness.Size = new System.Drawing.Size(35, 12);
             this.label_levelness.TabIndex = 54;
@@ -1074,7 +1143,7 @@ namespace VisionLin
             // label24
             // 
             this.label24.AutoSize = true;
-            this.label24.Location = new System.Drawing.Point(500, 364);
+            this.label24.Location = new System.Drawing.Point(500, 412);
             this.label24.Name = "label24";
             this.label24.Size = new System.Drawing.Size(59, 12);
             this.label24.TabIndex = 55;
@@ -1123,6 +1192,14 @@ namespace VisionLin
             this.Controls.Add(this.numericUpDown_intervalYMax);
             this.Controls.Add(this.numericUpDown_LengthMin);
             this.Controls.Add(this.numericUpDown_intervalYMin);
+            this.Controls.Add(this.numericUpDown_characterHeightMin);
+            this.Controls.Add(this.numericUpDown_characterHeightMax);
+            this.Controls.Add(this.label_characterHeight);
+            this.Controls.Add(this.label_characterHeightUnit);
+            this.Controls.Add(this.numericUpDown_endCharacterHeightMin);
+            this.Controls.Add(this.numericUpDown_endCharacterHeightMax);
+            this.Controls.Add(this.label_endCharacterHeight);
+            this.Controls.Add(this.label_endCharacterHeightUnit);
             this.Controls.Add(this.label22);
             this.Controls.Add(this.label19);
             this.Controls.Add(this.label13);
@@ -1162,7 +1239,7 @@ namespace VisionLin
             this.Controls.Add(this.numericUpDown1);
             this.Controls.Add(this.buttonRun);
             this.Name = "_4UserControlMatching";
-            this.Size = new System.Drawing.Size(870, 417);
+            this.Size = new System.Drawing.Size(870, 465);
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown1)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridViewSet)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridViewResult)).EndInit();
@@ -1173,6 +1250,10 @@ namespace VisionLin
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_angleDeviation)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_intervalYMin)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_intervalYMax)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_characterHeightMin)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_characterHeightMax)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_endCharacterHeightMin)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_endCharacterHeightMax)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_xAllDeviation)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_yAllDeviation)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_angleAllDeviation)).EndInit();
@@ -1216,6 +1297,15 @@ namespace VisionLin
         private System.Windows.Forms.Label label13;
         private System.Windows.Forms.NumericUpDown numericUpDown_intervalYMin;
         private System.Windows.Forms.NumericUpDown numericUpDown_intervalYMax;
+        private System.Windows.Forms.NumericUpDown numericUpDown_characterHeightMin;
+        private System.Windows.Forms.NumericUpDown numericUpDown_characterHeightMax;
+        private System.Windows.Forms.Label label_characterHeight;
+        private System.Windows.Forms.Label label_characterHeightUnit;
+        private System.Windows.Forms.NumericUpDown numericUpDown_endCharacterHeightMin;
+        private System.Windows.Forms.NumericUpDown numericUpDown_endCharacterHeightMax;
+        private System.Windows.Forms.Label label_endCharacterHeight;
+        private System.Windows.Forms.Label label_endCharacterHeightUnit;
+        private System.Windows.Forms.DataGridViewTextBoxColumn ColumnCharacterHeight;
         private System.Windows.Forms.Label label16;
         private System.Windows.Forms.TextBox textBoxLook;
         private System.Windows.Forms.Label label18;

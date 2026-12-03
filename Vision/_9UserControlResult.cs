@@ -67,7 +67,10 @@ namespace VisionLin
             }
         }
 
-        /// <summary>执行当前图像的完整检测并显示逐字符及整体结果，独立框模式的逐字符左右字偏显示为“未检测”。</summary>
+        /// <summary>
+        /// 执行当前图像的完整检测并显示逐字符及整体结果。字符高度显示为毫米，按检测结果标红，缺少测量值时显示“未提取”。
+        /// 独立框模式的逐字符左右字偏显示为“未检测”。
+        /// </summary>
         /// <remarks>
         /// 必须在 UI 线程调用；使用当前车型参数并更新视觉实例缓存，图像及缺陷区域沿用视觉实例的资源生命周期。
         /// 检测异常向调用方传播；整体左右偏移及其他检测项继续显示测量数值和判定颜色。
@@ -157,23 +160,28 @@ namespace VisionLin
                         if (!result.IntervalY[i - 1]) dataGridViewResult.Rows[j].Cells[6].Style.BackColor = Color.Red;
                     }
 
-                    dataGridViewResult.Rows[j].Cells[7].Value = Math.Round(data.Depth[i] * _param.vision.sets[_param.NowCarName].gSet.depthScale, 2);
-                    if (!result.Depth[i]) dataGridViewResult.Rows[j].Cells[7].Style.BackColor = Color.Red;
+                    double height = data.CharacterHeights[i];
+                    DataGridViewCell heightCell = dataGridViewResult.Rows[j].Cells[ColumnCharacterHeight.Index];
+                    heightCell.Value = double.IsNaN(height) ? (object)"未提取" : height;
+                    if (!result.CharacterHeight[i]) heightCell.Style.BackColor = Color.Red;
 
-                    dataGridViewResult.Rows[j].Cells[8].Value = Math.Round(data.DepthMin[i], 2);
-                    if (!result.DepthMin[i]) dataGridViewResult.Rows[j].Cells[8].Style.BackColor = Color.Red;
+                    dataGridViewResult.Rows[j].Cells[Column3.Index].Value = Math.Round(data.Depth[i] * _param.vision.sets[_param.NowCarName].gSet.depthScale, 2);
+                    if (!result.Depth[i]) dataGridViewResult.Rows[j].Cells[Column3.Index].Style.BackColor = Color.Red;
 
-                    dataGridViewResult.Rows[j].Cells[9].Value = Math.Round(data.DepthMax[i], 2);
-                    if (!result.DepthMax[i]) dataGridViewResult.Rows[j].Cells[9].Style.BackColor = Color.Red;
+                    dataGridViewResult.Rows[j].Cells[Column11.Index].Value = Math.Round(data.DepthMin[i], 2);
+                    if (!result.DepthMin[i]) dataGridViewResult.Rows[j].Cells[Column11.Index].Style.BackColor = Color.Red;
 
-                    dataGridViewResult.Rows[j].Cells[10].Value = Math.Round(data.WidthMin[i], 2);
-                    if (!result.WidthMin[i]) dataGridViewResult.Rows[j].Cells[10].Style.BackColor = Color.Red;
+                    dataGridViewResult.Rows[j].Cells[Column12.Index].Value = Math.Round(data.DepthMax[i], 2);
+                    if (!result.DepthMax[i]) dataGridViewResult.Rows[j].Cells[Column12.Index].Style.BackColor = Color.Red;
 
-                    dataGridViewResult.Rows[j].Cells[11].Value = Math.Round(data.WidthMax[i], 2);
-                    if (!result.WidthMax[i]) dataGridViewResult.Rows[j].Cells[11].Style.BackColor = Color.Red;
+                    dataGridViewResult.Rows[j].Cells[Column5.Index].Value = Math.Round(data.WidthMin[i], 2);
+                    if (!result.WidthMin[i]) dataGridViewResult.Rows[j].Cells[Column5.Index].Style.BackColor = Color.Red;
 
-                    dataGridViewResult.Rows[j].Cells[12].Value = result.DefectResult[i] ? "无" : "有";
-                    if (!result.DefectResult[i]) dataGridViewResult.Rows[j].Cells[12].Style.BackColor = Color.Red;
+                    dataGridViewResult.Rows[j].Cells[Column6.Index].Value = Math.Round(data.WidthMax[i], 2);
+                    if (!result.WidthMax[i]) dataGridViewResult.Rows[j].Cells[Column6.Index].Style.BackColor = Color.Red;
+
+                    dataGridViewResult.Rows[j].Cells[Column2.Index].Value = result.DefectResult[i] ? "无" : "有";
+                    if (!result.DefectResult[i]) dataGridViewResult.Rows[j].Cells[Column2.Index].Style.BackColor = Color.Red;
                 }
 
                 //整体上下

@@ -29,6 +29,7 @@ internal static class Program
             Segmentation();
             Morphology();
             ResultChecks();
+            CharacterHeightChecks();
             SettingsAndUi(args.Length == 0 ? null : args[0]);
             Console.WriteLine("通过断言：" + passed);
             return 0;
@@ -207,7 +208,69 @@ internal static class Program
         Check(!vision.GetResult(data, settings).yAll && !vision.GetResult(data, settings).Result, "整体左右偏移被意外关闭");
     }
 
-    /// <summary>验证旧 XML 默认统一模式、新参数序列化往返及设置页读写和模式联动，可选输出独立模式界面预览。</summary>
+    /// <summary>使用三个不同高度的合成字符验证两种提取模式的测量、首尾区间选择、闭区间及字符结果位。</summary>
+    /// <remarks>只使用内存图像和合成匹配数据，最终释放图像及提取缓存。</remarks>
+    private static void CharacterHeightChecks()
+    {
+        Vision vision = new Vision();
+        GeneralSet settings = new GeneralSet
+        {
+            independentRectangles = true, count = 3, min = 100, max = 255, colsing = 0,
+            rectangleExpandY = 5, halfHeight = 20, halfWidth = 10, xScale = 0.2, yScale = 0.02,
+            depthMin = 0, depthMax = 1, characterHeightMin = 3, characterHeightMax = 3,
+            endCharacterHeightMin = 4, endCharacterHeightMax = 4.2
+        };
+        try
+        {
+            using (HImage image = Image(new[,] { { 16, 10, 35, 17 }, { 17, 47, 31, 54 }, { 20, 83, 40, 90 } }))
+            {
+                HRegion[] regions = vision.ExtractConfiguredCharacters(image, settings, 28, 14, 28, 86, out _, out _);
+                double[] heights = vision.GetCharacterHeights(regions, settings.xScale);
+                Check(heights[0] == 4 && heights[1] == 3 && heights[2] == 4.2, "高度未按原始外接矩形及行比例计算");
+
+                settings.independentRectangles = false;
+                regions = vision.ExtractConfiguredCharacters(image, settings, 28, 14, 28, 86, out _, out _);
+                heights = vision.GetCharacterHeights(regions, settings.xScale);
+                Check(heights[0] == 4 && heights[1] == 3 && heights[2] == 4.2, "统一检测框尺寸影响了字符高度");
+
+                Data data = new Data
+                {
+                    Value = new[] { "A", "B", "C" }, X = new double[3], Y = new double[3],
+                    Angle = new double[3], IntervalX = new double[2], IntervalY = new[] { 425.0, 425.0 },
+                    Depth = new double[3], CharacterHeights = heights
+                };
+                Check(vision.GetResult(data, settings).Result, "字符高度等于上下界时应合格");
+
+                settings.characterHeightMax = 2.99;
+                bResult result = vision.GetResult(data, settings);
+                Check(!result.Result && !result.CharacterHeight[1] && result.iResult == 5, "中间字符超限未影响对应结果位");
+                settings.characterHeightMax = 3;
+
+                settings.endCharacterHeightMax = 4.19;
+                result = vision.GetResult(data, settings);
+                Check(!result.Result && !result.CharacterHeight[2] && result.iResult == 3, "尾字符超限未影响对应结果位");
+                settings.endCharacterHeightMax = 4.2;
+
+                settings.endCharacterHeightMin = 4.01;
+                result = vision.GetResult(data, settings);
+                Check(!result.Result && !result.CharacterHeight[0] && result.iResult == 6, "首字符超限未影响对应结果位");
+
+                data.CharacterHeights[1] = double.NaN;
+                result = vision.GetResult(data, settings);
+                Check(!result.CharacterHeight[1], "配置高度阈值后，未测得的字符不应通过");
+                using (HRegion singlePixel = new HRegion(0.0, 0.0, 0.0, 0.0))
+                using (HRegion empty = new HRegion())
+                {
+                    empty.GenEmptyRegion();
+                    heights = vision.GetCharacterHeights(new[] { singlePixel, empty }, settings.xScale);
+                    Check(heights[0] == 0.2 && double.IsNaN(heights[1]), "单像素和空区域的高度边界处理错误");
+                }
+            }
+        }
+        finally { vision.ClearHImageMemory(); }
+    }
+
+    /// <summary>验证旧 XML 默认值、新参数序列化往返及提取和匹配页的配置绑定，可选输出独立模式界面预览。</summary>
     /// <param name="previewPath">预览 PNG 的绝对路径，允许为空；目录必须已存在。</param>
     /// <remarks>不调用生产配置保存，不创建相机连接；仅创建内存配置和离屏 WinForms 控件。</remarks>
     private static void SettingsAndUi(string previewPath)
@@ -216,6 +279,8 @@ internal static class Program
         GeneralSet legacy = (GeneralSet)serializer.Deserialize(new StringReader("<GeneralSet><count>17</count></GeneralSet>"));
         Check(!legacy.independentRectangles && legacy.count == 17 && legacy.independentMaxArea == 10000000,
             "旧模板未保持统一框默认行为");
+        Check(legacy.characterHeightMin == 0 && legacy.characterHeightMax == 10000 &&
+            legacy.endCharacterHeightMin == 0 && legacy.endCharacterHeightMax == 10000, "旧模板的高度范围默认值错误");
         Param param = new Param { NowCarName = "测试" };
         param.vision.sets.Add("测试", new Setting("测试"));
         GeneralSet settings = param.vision.sets["测试"].gSet;
@@ -233,13 +298,31 @@ internal static class Program
                 settings.rectangleExpandX == 12 && settings.rectangleExpandY == 7 && param.isAlter &&
                 !Field<NumericUpDown>(view, "numericUpDownHalfWidth").Enabled, "界面修改未写入配置或模式联动失败");
             using (var matching = new _4UserControlMatching(param))
+            {
                 Check(!Field<NumericUpDown>(matching, "numericUpDown_yDeviation").Enabled, "独立模式匹配页仍启用左右字偏公差输入");
+                NumericUpDown spacing = Field<NumericUpDown>(matching, "numericUpDown_intervalYMin");
+                NumericUpDown height = Field<NumericUpDown>(matching, "numericUpDown_characterHeightMin");
+                NumericUpDown endHeight = Field<NumericUpDown>(matching, "numericUpDown_endCharacterHeightMin");
+                Check(spacing.Bottom <= height.Top && height.Bottom <= endHeight.Top,
+                    $"高度输入未依次排在字符间距下方：{spacing.Bounds}、{height.Bounds}、{endHeight.Bounds}");
+                Check(height.DecimalPlaces == spacing.DecimalPlaces && height.Increment == spacing.Increment &&
+                    endHeight.DecimalPlaces == spacing.DecimalPlaces && endHeight.Increment == spacing.Increment,
+                    "高度输入的精度或步进与字符间距设置不符");
+                height.Value = 4.25m;
+                endHeight.Value = 3.75m;
+                Field<NumericUpDown>(matching, "numericUpDown_characterHeightMax").Value = 5.25m;
+                Field<NumericUpDown>(matching, "numericUpDown_endCharacterHeightMax").Value = 4.5m;
+                Check(settings.characterHeightMin == 4.25 && settings.characterHeightMax == 5.25 &&
+                    settings.endCharacterHeightMin == 3.75 && settings.endCharacterHeightMax == 4.5, "高度输入未同步到车型配置");
+            }
             using (StringWriter text = new StringWriter())
             {
                 serializer.Serialize(text, settings);
                 GeneralSet restored = (GeneralSet)serializer.Deserialize(new StringReader(text.ToString()));
                 Check(restored.independentRectangles && restored.openingRadius == 2.5 && restored.independentMaxArea == 12345 &&
                     restored.rectangleExpandX == 12 && restored.rectangleExpandY == 7, "新增参数 XML 往返丢失");
+                Check(restored.characterHeightMin == 4.25 && restored.characterHeightMax == 5.25 &&
+                    restored.endCharacterHeightMin == 3.75 && restored.endCharacterHeightMax == 4.5, "两组高度阈值 XML 往返丢失");
             }
             if (previewPath != null)
             {
@@ -261,7 +344,14 @@ internal static class Program
             mode.SelectedIndex = 0;
             Check(!settings.independentRectangles && settings.rectangleExpandX == 12, "切换模式丢失独立参数");
             using (var matching = new _4UserControlMatching(param))
+            {
                 Check(Field<NumericUpDown>(matching, "numericUpDown_yDeviation").Enabled, "统一模式左右字偏公差输入未恢复");
+                Check(Field<NumericUpDown>(matching, "numericUpDown_characterHeightMin").Value == 4.25m &&
+                    Field<NumericUpDown>(matching, "numericUpDown_characterHeightMax").Value == 5.25m &&
+                    Field<NumericUpDown>(matching, "numericUpDown_endCharacterHeightMin").Value == 3.75m &&
+                    Field<NumericUpDown>(matching, "numericUpDown_endCharacterHeightMax").Value == 4.5m,
+                    "重新打开匹配页未恢复两组高度阈值");
+            }
         }
         param.vision.ClearHImageMemory();
     }

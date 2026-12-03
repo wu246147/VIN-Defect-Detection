@@ -144,6 +144,10 @@ namespace VisionLin
 
         Thread thread = null;
         Vision vision = new Vision();
+        /// <summary>处理批量检测的开始、暂停和继续操作，逐图汇总位置、深宽、缺陷和总判定；位置项包含字符高度。</summary>
+        /// <param name="sender">触发操作的批量检测按钮。</param>
+        /// <param name="e">按钮单击事件参数，本方法根据按钮当前状态选择操作。</param>
+        /// <remarks>在 UI 线程处理按钮操作，图像检测在工作线程执行；关闭窗体时由关闭状态通知工作线程停止。</remarks>
         private void buttonWait_Click(object sender, EventArgs e)
         {
             try
@@ -191,6 +195,7 @@ namespace VisionLin
                                                 rOffset = false;
                                             }
                                         }
+                                        rOffset &= result.CharacterHeight[j];
                                         if (rDepth && (!result.Depth[j] || !result.DepthMax[j] || !result.DepthMax[j]))
                                         {
                                             rDepth = false;

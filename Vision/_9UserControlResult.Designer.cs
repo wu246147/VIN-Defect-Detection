@@ -22,10 +22,7 @@ namespace VisionLin
 
         #region 组件设计器生成的代码
 
-        /// <summary> 
-        /// 设计器支持所需的方法 - 不要
-        /// 使用代码编辑器修改此方法的内容。
-        /// </summary>
+        /// <summary>在 UI 线程创建结果表、整体判定和图片保存控件，将逐字符高度列放在字符间隔后面。</summary>
         private void InitializeComponent()
         {
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
@@ -39,6 +36,7 @@ namespace VisionLin
             this.Column9 = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.Column10 = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.Column4 = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.ColumnCharacterHeight = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.Column3 = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.Column11 = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.Column12 = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -90,7 +88,7 @@ namespace VisionLin
             this.dataGridViewResult.ClipboardCopyMode = System.Windows.Forms.DataGridViewClipboardCopyMode.EnableAlwaysIncludeHeaderText;
             dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
             dataGridViewCellStyle3.BackColor = System.Drawing.SystemColors.Control;
-            dataGridViewCellStyle3.Font = new System.Drawing.Font("宋体", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            dataGridViewCellStyle3.Font = new System.Drawing.Font("宋体", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
             dataGridViewCellStyle3.ForeColor = System.Drawing.SystemColors.WindowText;
             dataGridViewCellStyle3.SelectionBackColor = System.Drawing.SystemColors.Highlight;
             dataGridViewCellStyle3.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
@@ -104,6 +102,7 @@ namespace VisionLin
             this.Column9,
             this.Column10,
             this.Column4,
+            this.ColumnCharacterHeight,
             this.Column3,
             this.Column11,
             this.Column12,
@@ -125,7 +124,7 @@ namespace VisionLin
             this.dataGridViewResult.RowHeadersWidth = 35;
             this.dataGridViewResult.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.dataGridViewResult.RowTemplate.Height = 23;
-            this.dataGridViewResult.Size = new System.Drawing.Size(655, 386);
+            this.dataGridViewResult.Size = new System.Drawing.Size(659, 386);
             this.dataGridViewResult.TabIndex = 25;
             // 
             // Column13
@@ -133,7 +132,7 @@ namespace VisionLin
             this.Column13.HeaderText = "序号";
             this.Column13.Name = "Column13";
             this.Column13.ReadOnly = true;
-            this.Column13.Width = 36;
+            this.Column13.Width = 38;
             // 
             // Column1
             // 
@@ -142,7 +141,7 @@ namespace VisionLin
             this.Column1.ReadOnly = true;
             this.Column1.Resizable = System.Windows.Forms.DataGridViewTriState.False;
             this.Column1.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
-            this.Column1.Width = 36;
+            this.Column1.Width = 33;
             // 
             // Column7
             // 
@@ -151,7 +150,7 @@ namespace VisionLin
             this.Column7.ReadOnly = true;
             this.Column7.Resizable = System.Windows.Forms.DataGridViewTriState.False;
             this.Column7.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
-            this.Column7.Width = 45;
+            this.Column7.Width = 37;
             // 
             // Column8
             // 
@@ -169,63 +168,73 @@ namespace VisionLin
             this.Column9.ReadOnly = true;
             this.Column9.Resizable = System.Windows.Forms.DataGridViewTriState.False;
             this.Column9.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
-            this.Column9.Width = 50;
+            this.Column9.Width = 46;
             // 
             // Column10
             // 
             this.Column10.HeaderText = "高低偏差";
             this.Column10.Name = "Column10";
             this.Column10.ReadOnly = true;
-            this.Column10.Width = 59;
+            this.Column10.Width = 55;
             // 
             // Column4
             // 
             this.Column4.HeaderText = "字符间隔";
             this.Column4.Name = "Column4";
             this.Column4.ReadOnly = true;
-            this.Column4.Width = 59;
+            this.Column4.Width = 55;
+            //
+            // 字符高度列
+            //
+            this.ColumnCharacterHeight.DefaultCellStyle.Format = "0.00";
+            this.ColumnCharacterHeight.HeaderText = "字符高度";
+            this.ColumnCharacterHeight.Name = "ColumnCharacterHeight";
+            this.ColumnCharacterHeight.ReadOnly = true;
+            this.ColumnCharacterHeight.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+            this.ColumnCharacterHeight.ToolTipText = "字符高度（mm）";
+            this.ColumnCharacterHeight.Width = 55;
             // 
             // Column3
             // 
             this.Column3.HeaderText = "深度";
             this.Column3.Name = "Column3";
             this.Column3.ReadOnly = true;
-            this.Column3.Width = 50;
+            this.Column3.Width = 36;
             // 
             // Column11
             // 
             this.Column11.HeaderText = "最小槽深";
             this.Column11.Name = "Column11";
             this.Column11.ReadOnly = true;
-            this.Column11.Width = 59;
+            this.Column11.Width = 55;
             // 
             // Column12
             // 
             this.Column12.HeaderText = "最大槽深";
             this.Column12.Name = "Column12";
             this.Column12.ReadOnly = true;
-            this.Column12.Width = 59;
+            this.Column12.Width = 55;
             // 
             // Column5
             // 
             this.Column5.HeaderText = "最小槽宽";
             this.Column5.Name = "Column5";
             this.Column5.ReadOnly = true;
-            this.Column5.Width = 59;
+            this.Column5.Width = 55;
             // 
             // Column6
             // 
             this.Column6.HeaderText = "最大槽宽";
             this.Column6.Name = "Column6";
             this.Column6.ReadOnly = true;
-            this.Column6.Width = 59;
+            this.Column6.Width = 55;
             // 
             // Column2
             // 
             this.Column2.HeaderText = "缺陷";
             this.Column2.Name = "Column2";
             this.Column2.ReadOnly = true;
-            this.Column2.Width = 36;
+            this.Column2.Width = 33;
             // 
             // button_folder
             // 
@@ -491,6 +500,7 @@ namespace VisionLin
         private System.Windows.Forms.DataGridViewTextBoxColumn Column9;
         private System.Windows.Forms.DataGridViewTextBoxColumn Column10;
         private System.Windows.Forms.DataGridViewTextBoxColumn Column4;
+        private System.Windows.Forms.DataGridViewTextBoxColumn ColumnCharacterHeight;
         private System.Windows.Forms.DataGridViewTextBoxColumn Column3;
         private System.Windows.Forms.DataGridViewTextBoxColumn Column11;
         private System.Windows.Forms.DataGridViewTextBoxColumn Column12;

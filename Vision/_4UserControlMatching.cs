@@ -12,7 +12,7 @@ namespace VisionLin
 {
     public partial class _4UserControlMatching : UserControlBase
     {
-        /// <summary>创建模板匹配设置页，加载车型公差和字符模型参数，并按框模式初始化左右字偏输入状态。</summary>
+        /// <summary>创建模板匹配设置页，加载字符模型、匹配公差及两组高度阈值，并按框模式初始化左右字偏输入状态。</summary>
         /// <param name="param">当前模板窗口共享上下文，不得为空；视觉缓存和模型由外层窗口管理。</param>
         /// <remarks>在 UI 线程构造；控件修改将更新当前车型内存参数并标记待保存，不在构造时写入磁盘。</remarks>
         public _4UserControlMatching(Param param)
@@ -45,6 +45,10 @@ namespace VisionLin
                 numericUpDown_LengthMax.Value = (decimal)_param.vision.sets[_param.NowCarName].gSet.lengthMax;
                 numericUpDown_intervalYMin.Value = (decimal)_param.vision.sets[_param.NowCarName].gSet.intervalYMin;
                 numericUpDown_intervalYMax.Value = (decimal)_param.vision.sets[_param.NowCarName].gSet.intervalYMax;
+                numericUpDown_characterHeightMin.Value = (decimal)_param.vision.sets[_param.NowCarName].gSet.characterHeightMin;
+                numericUpDown_characterHeightMax.Value = (decimal)_param.vision.sets[_param.NowCarName].gSet.characterHeightMax;
+                numericUpDown_endCharacterHeightMin.Value = (decimal)_param.vision.sets[_param.NowCarName].gSet.endCharacterHeightMin;
+                numericUpDown_endCharacterHeightMax.Value = (decimal)_param.vision.sets[_param.NowCarName].gSet.endCharacterHeightMax;
                 numericUpDown_intervalX.Value = (decimal)_param.vision.sets[_param.NowCarName].gSet.intervalX;
                 numericUpDown_levelness.Value = (decimal)_param.vision.sets[_param.NowCarName].gSet.levelness;
                 checkBox_binaryzation.Checked = _param.vision.sets[_param.NowCarName].gSet.binaryzation;
@@ -71,6 +75,10 @@ namespace VisionLin
                 numericUpDown_LengthMax.ValueChanged += UpData;
                 numericUpDown_intervalYMin.ValueChanged += UpData;
                 numericUpDown_intervalYMax.ValueChanged += UpData;
+                numericUpDown_characterHeightMin.ValueChanged += UpData;
+                numericUpDown_characterHeightMax.ValueChanged += UpData;
+                numericUpDown_endCharacterHeightMin.ValueChanged += UpData;
+                numericUpDown_endCharacterHeightMax.ValueChanged += UpData;
                 numericUpDown_intervalX.ValueChanged += UpData;
                 numericUpDown_levelness.ValueChanged += UpData;
                 checkBox_binaryzation.CheckedChanged += UpData;
@@ -92,6 +100,10 @@ namespace VisionLin
             }
         }
 
+        /// <summary>读取匹配页的输入，将间距、高度等公差同步到当前车型，并标记参数待保存。</summary>
+        /// <param name="sender">引发事件的设置控件；同步时读取页面上的全部匹配参数。</param>
+        /// <param name="e">数值或勾选状态变更的事件参数，本方法无需使用其内容。</param>
+        /// <remarks>由 UI 线程在车型设置加载完成后调用；只修改内存设置，保存沿用模板窗口的工作流。</remarks>
         void UpData(object sender, EventArgs e)
         {
             _param.isAlter = true;
@@ -109,6 +121,10 @@ namespace VisionLin
             _param.vision.sets[_param.NowCarName].gSet.lengthMax = (double)numericUpDown_LengthMax.Value;
             _param.vision.sets[_param.NowCarName].gSet.intervalYMin = (double)numericUpDown_intervalYMin.Value;
             _param.vision.sets[_param.NowCarName].gSet.intervalYMax = (double)numericUpDown_intervalYMax.Value;
+            _param.vision.sets[_param.NowCarName].gSet.characterHeightMin = (double)numericUpDown_characterHeightMin.Value;
+            _param.vision.sets[_param.NowCarName].gSet.characterHeightMax = (double)numericUpDown_characterHeightMax.Value;
+            _param.vision.sets[_param.NowCarName].gSet.endCharacterHeightMin = (double)numericUpDown_endCharacterHeightMin.Value;
+            _param.vision.sets[_param.NowCarName].gSet.endCharacterHeightMax = (double)numericUpDown_endCharacterHeightMax.Value;
             _param.vision.sets[_param.NowCarName].gSet.intervalX = (double)numericUpDown_intervalX.Value;
             _param.vision.sets[_param.NowCarName].gSet.levelness = (double)numericUpDown_levelness.Value;
             _param.vision.sets[_param.NowCarName].gSet.binaryzation = checkBox_binaryzation.Checked;
@@ -214,7 +230,8 @@ namespace VisionLin
         }
 
         /// <summary>
-        /// 使用当前字符区域创建或匹配字符模板，并显示字偏、间距和整体测量结果。
+        /// 使用当前字符区域创建或匹配字符模板，显示字偏、间距、高度和整体测量结果，并标红超限值。
+        /// 字符高度由提取区域的外接矩形计算，首尾使用起止阈值。
         /// 独立框模式将左右字偏显示为“未检测”，不按左右公差标红，且禁用该公差输入。
         /// </summary>
         /// <remarks>须在 UI 线程调用；可能更新当前车型模型及视觉实例匹配缓存，模型和 HALCON 错误向调用方传播。</remarks>
@@ -472,6 +489,7 @@ namespace VisionLin
 
             //计算总长
             int lengthAll = _param.vision.GetLengthAll(_param.vision._regions);
+            double[] characterHeights = _param.vision.GetCharacterHeights(_param.vision._regions, set.gSet.xScale);
 
             //显示数据
             dataGridViewResult.Rows.Clear();
@@ -507,6 +525,15 @@ namespace VisionLin
                     if (Math.Round(intervalY[i - 1] * set.gSet.yScale, 2) < set.gSet.intervalYMin
                         || Math.Round(intervalY[i - 1] * set.gSet.yScale, 2) > set.gSet.intervalYMax) dataGridViewResult.Rows[j].Cells[6].Style.BackColor = Color.Red;
                 }
+
+                double height = characterHeights[i];
+                DataGridViewCell heightCell = dataGridViewResult.Rows[j].Cells[ColumnCharacterHeight.Index];
+                heightCell.Value = double.IsNaN(height) ? "未提取" : height.ToString("0.00");
+                heightCell.ToolTipText = i == 0 || i == modelResults.Length - 1
+                    ? $"起止字符高度范围 {set.gSet.endCharacterHeightMin:0.00}～{set.gSet.endCharacterHeightMax:0.00} mm"
+                    : $"单个字符高度范围 {set.gSet.characterHeightMin:0.00}～{set.gSet.characterHeightMax:0.00} mm";
+                if (!set.gSet.IsCharacterHeightInRange(height, i, modelResults.Length))
+                    heightCell.Style.BackColor = Color.Red;
             }
             //整体上下
             label_xAll.Text = Math.Round(allOffset[0] * set.gSet.xScale, 2).ToString();

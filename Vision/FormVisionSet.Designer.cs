@@ -23,8 +23,7 @@ namespace VisionLin
         #region Windows 窗体设计器生成的代码
 
         /// <summary>
-        /// 设计器支持所需的方法 - 不要
-        /// 使用代码编辑器修改此方法的内容。
+        /// 在 UI 线程创建视觉设置窗体及各步骤的公共显示区域，预留匹配页两组字符高度阈值所需的空间。
         /// </summary>
         private void InitializeComponent()
         {
@@ -116,7 +115,7 @@ namespace VisionLin
             treeNode8,
             treeNode9,
             treeNode10});
-            this.treeViewFlow.Size = new System.Drawing.Size(108, 417);
+            this.treeViewFlow.Size = new System.Drawing.Size(108, 467);
             this.treeViewFlow.TabIndex = 4;
             this.treeViewFlow.NodeMouseClick += new System.Windows.Forms.TreeNodeMouseClickEventHandler(this.treeViewFlow_NodeMouseClick);
             // 
@@ -126,7 +125,7 @@ namespace VisionLin
             this.panel.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.panel.Location = new System.Drawing.Point(123, 231);
             this.panel.Name = "panel";
-            this.panel.Size = new System.Drawing.Size(873, 417);
+            this.panel.Size = new System.Drawing.Size(873, 467);
             this.panel.TabIndex = 5;
             // 
             // label_index
@@ -260,7 +259,7 @@ namespace VisionLin
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(107)))), ((int)(((byte)(192)))), ((int)(((byte)(233)))));
             this.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
-            this.ClientSize = new System.Drawing.Size(1008, 659);
+            this.ClientSize = new System.Drawing.Size(1008, 709);
             this.Controls.Add(this.button_save_process_img);
             this.Controls.Add(this.label_Load);
             this.Controls.Add(this.label_RunAll);

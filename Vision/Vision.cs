@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Camera;
 using System.IO;
+using System.Runtime.Serialization;
 using System.Runtime.Serialization.Formatters.Binary;
 using HalconDotNet;
 using System.Runtime.InteropServices;
@@ -875,6 +876,32 @@ namespace VisionLin
             return 0;
         }
 
+
+        /// <summary>
+        /// 按提取顺序测量各字符区域的最小轴对齐外接矩形高度。使用扩展前的区域，避免检测框的外扩或裁剪影响测量。
+        /// </summary>
+        /// <param name="regions">第 3 步提取的字符区域，顺序与匹配结果一致；数组不得为 null，每项对应一个字符，缺少区域或前景时记为未测得。</param>
+        /// <param name="xScale">行方向的标定比例，单位为毫米/像素，与上下字偏使用相同的比例。</param>
+        /// <returns>与输入长度相同的高度数组，单位为毫米，保留两位小数；未测得的项为 <see cref="double.NaN"/>。</returns>
+        /// <remarks>不接管 HALCON 区域的所有权。调用期间须保持区域有效，HALCON 测量异常由调用方处理。</remarks>
+        public double[] GetCharacterHeights(HRegion[] regions, double xScale)
+        {
+            double[] heights = new double[regions.Length];
+            for (int i = 0; i < regions.Length; i++)
+            {
+                HRegion region = regions[i];
+                if (region == null || region.CountObj() == 0 || region.Area.D == 0)
+                {
+                    heights[i] = double.NaN;
+                    continue;
+                }
+
+                region.SmallestRectangle1(out int top, out _, out int bottom, out _);
+                // HALCON 的上、下边界都包含在区域内，单行字符占 1 个像素。
+                heights[i] = Math.Round((bottom - (double)top + 1) * xScale, 2);
+            }
+            return heights;
+        }
 
         /// <summary>
         /// OCR识别结果
@@ -2468,14 +2495,14 @@ namespace VisionLin
             return 自动直线坐标;
         }
 
-        /// <summary>执行图像矫正、按当前框模式提取字符、OCR、模板匹配及缺陷和深宽检测，汇总测量数据。</summary>
+        /// <summary>执行图像矫正、字符提取、OCR、模板匹配及缺陷和深宽检测，并由提取区域外接矩形测量字符高度。</summary>
         /// <param name="image">输入高度图像，调用期间必须有效，所有权保留在调用方。</param>
         /// <param name="set">当前车型配置及已加载的字符模型，不得为空；独立模式每帧使用其形态学和面积参数分割。</param>
         /// <param name="imageAdjust">输出矫正图像，同时由当前视觉实例缓存，下一次处理或清理后失效。</param>
         /// <param name="regionDefects">输出按缺陷名称组织的逐字符缺陷区域，生命周期沿用当前实例的缺陷缓存。</param>
         /// <param name="depthInforms">输出逐字符槽深测量明细，顺序与字符结果一致。</param>
         /// <param name="widthInforms">输出逐字符槽宽测量明细，顺序与字符结果一致。</param>
-        /// <returns>包含字符、偏移、间距、缺陷及深宽测量值的数据；是否合格由 GetResult 判定。</returns>
+        /// <returns>包含字符、偏移、间距、字符高度、缺陷及深宽测量值的数据；是否合格由 GetResult 判定。</returns>
         /// <exception cref="InvalidOperationException">独立模式分割后的字符数量不符合期望数量。</exception>
         /// <remarks>会替换图像、区域和识别缓存，HALCON 或模型错误向调用方传播；同一实例不得并发运行。</remarks>
         public Data RunAll(HImage image, Setting set, out HImage imageAdjust, out Dictionary<string, HRegion[]> regionDefects, out DepthInform[] depthInforms, out WidthInform[] widthInforms)
@@ -2552,6 +2579,7 @@ namespace VisionLin
             }
             double[] allOffset = GetOffset(oldXY, newXY);
             int lengthAll = GetLengthAll(regions);
+            double[] characterHeights = GetCharacterHeights(regions, set.gSet.xScale);
 
             double[] depths = new double[regions.Length];
             depthInforms = new DepthInform[regions.Length];
@@ -2609,6 +2637,7 @@ namespace VisionLin
             data.Angle = angles;
             data.IntervalX = intervalX;
             data.IntervalY = intervalY;
+            data.CharacterHeights = characterHeights;
             data.levelness = levelness;
             data.Depth = depths;
             data.DefectResults = defectResults;
@@ -2624,9 +2653,9 @@ namespace VisionLin
         }
 
 
-        /// <summary>根据车型公差判定逐字符及整体检测结果，独立框模式跳过逐字符左右字偏判定。</summary>
-        /// <param name="data">完整检测测量数据，各逐字符数组须与 Value 长度一致。</param>
-        /// <param name="gSet">当前车型公差和检测模式；独立框模式只豁免逐字符 Y，不豁免整体偏移或字距。</param>
+        /// <summary>根据车型公差判定逐字符及整体检测结果，字符高度按首尾和中间位置分别使用对应区间。</summary>
+        /// <param name="data">完整检测测量数据，各逐字符数组须与 Value 长度一致；旧记录可缺少字符高度。</param>
+        /// <param name="gSet">当前车型公差和检测模式；独立框模式只豁免逐字符左右字偏，高度在两种模式下均适用。</param>
         /// <param name="VIN">用于核对的期望字符内容，默认空串；超出此字符串长度的字符沿用原内容判定规则。</param>
         /// <returns>包含各单项布尔值、字符结果位及总结果的判定对象，不修改输入测量数据。</returns>
         /// <remarks>不操作 HALCON 资源；调用期间不得并发修改输入数据或配置。</remarks>
@@ -2640,6 +2669,7 @@ namespace VisionLin
             result.Angle = new bool[length];
             result.IntervalX = new bool[length - 1];
             result.IntervalY = new bool[length - 1];
+            result.CharacterHeight = new bool[length];
             result.levelness = false;
             result.Depth = new bool[length];
             result.DefectResult = new bool[length];
@@ -2678,6 +2708,10 @@ namespace VisionLin
                 if (i >= 1 && Math.Abs(Math.Round(data.IntervalX[i - 1] * gSet.xScale, 2)) <= gSet.intervalX) result.IntervalX[i - 1] = true;
 
                 if (i >= 1 && Math.Round(data.IntervalY[i - 1] * gSet.yScale, 2) >= gSet.intervalYMin && Math.Round(data.IntervalY[i - 1] * gSet.yScale, 2) <= gSet.intervalYMax) result.IntervalY[i - 1] = true;
+
+                double height = data.CharacterHeights != null && i < data.CharacterHeights.Length
+                    ? data.CharacterHeights[i] : double.NaN;
+                result.CharacterHeight[i] = gSet.IsCharacterHeightInRange(height, i, length);
 
                 if (!gSet.enabledDepthsCheck)
                 {
@@ -2734,14 +2768,14 @@ namespace VisionLin
                 iResult += 1 << i;//应该结果
                 if (i == 0)
                 {
-                    if (result.Value[i] && result.X[i] && result.Y[i] && result.Angle[i] && result.Depth[i] && result.DefectResult[i] && result.DepthMin[i] && result.DepthMax[i] && result.WidthMin[i] && result.WidthMax[i] && result.levelness && result.xAll && result.yAll && result.angleAll && result.lengthAll)
+                    if (result.Value[i] && result.X[i] && result.Y[i] && result.Angle[i] && result.CharacterHeight[i] && result.Depth[i] && result.DefectResult[i] && result.DepthMin[i] && result.DepthMax[i] && result.WidthMin[i] && result.WidthMax[i] && result.levelness && result.xAll && result.yAll && result.angleAll && result.lengthAll)
                     {
                         result.iResult += 1 << i;
                     }
                 }
                 else
                 {
-                    if (result.Value[i] && result.X[i] && result.Y[i] && result.Angle[i] && result.IntervalX[i - 1] && result.IntervalY[i - 1] && result.Depth[i] && result.DefectResult[i] && result.DepthMin[i] && result.DepthMax[i] && result.WidthMin[i] && result.WidthMax[i])
+                    if (result.Value[i] && result.X[i] && result.Y[i] && result.Angle[i] && result.IntervalX[i - 1] && result.IntervalY[i - 1] && result.CharacterHeight[i] && result.Depth[i] && result.DefectResult[i] && result.DepthMin[i] && result.DepthMax[i] && result.WidthMin[i] && result.WidthMax[i])
                     {
                         result.iResult += 1 << i;
                     }
@@ -3938,7 +3972,8 @@ namespace VisionLin
 
     /// <summary>
     /// 保存单个车型的图像处理、字符提取及检测公差，由 Setting 通过 Setting.xml 持久化。
-    /// 提取模式默认为统一框；启用独立框后按每帧连通域生成位置和尺寸，并停止逐字符左右字偏判定。
+    /// 默认使用统一提取框。启用独立框后按每帧连通域生成框，并跳过逐字符左右字偏判定。
+    /// 两种模式均按字符位置选用中间或首尾高度区间。
     /// </summary>
     /// <remarks>属于可变配置，设置界面负责修改和保存；检测期间不得并发修改。缺失新增字段的旧 XML 使用字段默认值。</remarks>
     [Serializable]
@@ -3972,6 +4007,46 @@ namespace VisionLin
         //匹配
         public double scaleMin = 0.9, scaleMax = 1.1, xScale = 0.02, yScale = 0.02, xDeviation = 1, yDeviation = 1, angleDeviation = 3, xAllDeviation = 2, yAllDeviation = 2,
             angleAllDeviation = 5, lengthMin = 0, lengthMax = 200, intervalX = 1.5, intervalYMin = 8, intervalYMax = 9, levelness = 4.34; public bool binaryzation;
+
+        /// <summary>字符高度输入的最大值，也是旧车型高度上限的默认值，单位为毫米。</summary>
+        internal const int DefaultCharacterHeightMax = 10000;
+        /// <summary>中间单个字符的高度下限，单位为毫米，包含边界，默认 0。</summary>
+        [OptionalField]
+        public double characterHeightMin;
+        /// <summary>中间单个字符的高度上限，单位为毫米，包含边界，默认 10000。</summary>
+        [OptionalField]
+        public double characterHeightMax = DefaultCharacterHeightMax;
+        /// <summary>首、尾字符各自适用的高度下限，单位为毫米，包含边界，默认 0。</summary>
+        [OptionalField]
+        public double endCharacterHeightMin;
+        /// <summary>首、尾字符各自适用的高度上限，单位为毫米，包含边界，默认 10000。</summary>
+        [OptionalField]
+        public double endCharacterHeightMax = DefaultCharacterHeightMax;
+
+        /// <summary>匹配页和正式检测共用的高度判定，首尾字符使用起止阈值，其余字符使用单个字符阈值。</summary>
+        /// <param name="height">提取区域的外接矩形高度，单位为毫米，已保留两位小数；未测得时为 <see cref="double.NaN"/>。</param>
+        /// <param name="index">字符的零基位置，范围为 0 至 <paramref name="count"/> 减 1。</param>
+        /// <param name="count">当前帧的字符数量，应为正数；只有一个字符时使用起止阈值。</param>
+        /// <returns>高度在对应闭区间内时为 true。缺少测量值时，仅未收紧默认范围的配置通过。</returns>
+        internal bool IsCharacterHeightInRange(double height, int index, int count)
+        {
+            bool isEnd = index == 0 || index == count - 1;
+            double min = isEnd ? endCharacterHeightMin : characterHeightMin;
+            double max = isEnd ? endCharacterHeightMax : characterHeightMax;
+            if (double.IsNaN(height))
+                return min == 0 && max == DefaultCharacterHeightMax;
+
+            return height >= min && height <= max;
+        }
+
+        /// <summary>在读取二进制结果缓存前初始化高度上限，旧记录缺少字段时沿用默认范围，新记录中的值随后由序列化器恢复。</summary>
+        /// <param name="context">序列化器提供的反序列化上下文；初始化规则与数据来源无关。</param>
+        [OnDeserializing]
+        private void InitializeCharacterHeightDefaults(StreamingContext context)
+        {
+            characterHeightMax = DefaultCharacterHeightMax;
+            endCharacterHeightMax = DefaultCharacterHeightMax;
+        }
 
         //深度
         public double depthScale = 0.0002, depthKen = 12, depthMin = 0.2, depthMax = 0.5, dilationIn = 5, dilationOut = 7, erosion = 5, percentH = 10, percentL = 10;
@@ -4215,6 +4290,9 @@ namespace VisionLin
         public double[] Angle;
         public double[] IntervalX;
         public double[] IntervalY;
+        /// <summary>按字符顺序保存外接矩形高度，单位为毫米，保留两位小数；未测得的项为 NaN，旧二进制记录可为空。</summary>
+        [OptionalField]
+        public double[] CharacterHeights;
         public double levelness;
         public double[] Depth;
         public Dictionary<string, bool[]> DefectResults = new Dictionary<string, bool[]>();
@@ -4236,6 +4314,9 @@ namespace VisionLin
         public bool[] Angle = new bool[0];
         public bool[] IntervalX = new bool[0];
         public bool[] IntervalY = new bool[0];
+        /// <summary>按字符顺序保存高度判定，true 表示符合对应的高度区间；旧二进制记录可为空。</summary>
+        [OptionalField]
+        public bool[] CharacterHeight;
         public bool levelness;
         public bool[] Depth = new bool[0];
         public bool[] DefectResult = new bool[0];
