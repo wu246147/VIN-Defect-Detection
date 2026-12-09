@@ -395,6 +395,19 @@ namespace IOSignal
                                 continue;
                             }
 
+                            // 车号、连番号
+                            if (info.ContainsKey("bodyNo"))
+                            {
+                                if (_DI.ContainsKey(DI.VINID))
+                                {
+                                    _DI[DI.VINID] = info["bodyNo"].ToString();
+                                }
+                            }
+                            else
+                            {
+                                continue;
+                            }
+
                             _DI[DI.Start] = "1";
 
 

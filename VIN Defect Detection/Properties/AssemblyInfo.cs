@@ -16,5 +16,5 @@ using System.Runtime.Versioning;
 [assembly: AssemblyTrademark("RAIVAS")]
 [assembly: ComVisible(false)]
 [assembly: Guid("1c7c5a17-1e1d-481c-9a5f-7d99d104c196")]
-[assembly: AssemblyFileVersion("2.8.1")]
-[assembly: AssemblyVersion("2.8.1.0")]
+[assembly: AssemblyFileVersion("2.8.2")]
+[assembly: AssemblyVersion("2.8.2.0")]

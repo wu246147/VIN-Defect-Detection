@@ -122,6 +122,11 @@ namespace IOSignal
         /// </summary>
         inVIN,
 
+        /// <summary>
+        /// 连番号
+        /// </summary>
+        VINID,
+
 #if 丰田一厂
         /// <summary>
         /// 字符判断完成信号

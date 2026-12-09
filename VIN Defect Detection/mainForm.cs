@@ -1348,6 +1348,18 @@ namespace VIN_Defect_Detection
                         return;
                     }
 
+                    //获取连番号
+                    if (Read(DI.VINID, out string VIN_ID))
+                    {
+                        VINID = VIN_ID.ToString();
+                    }
+                    else
+                    {
+                        ShowMessage("读取连番号失败!", Color.Red);
+                        return;
+                    }
+
+
 #elif 丰田一厂
                     int VIN0 = (int)DI.VIN0;
                     for (int i = 0; i < 19; i++)

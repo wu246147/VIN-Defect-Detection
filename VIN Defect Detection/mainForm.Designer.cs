@@ -1370,7 +1370,7 @@ namespace VIN_Defect_Detection
             this.MinimumSize = new System.Drawing.Size(1017, 726);
             this.Name = "mainForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "3D字符视觉检测系统(v2.8.1)";
+            this.Text = "3D字符视觉检测系统(v2.8.2)";
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.mainForm_FormClosing);
             this.Load += new System.EventHandler(this.mainForm_Load);
             this.Paint += new System.Windows.Forms.PaintEventHandler(this.mainForm_Paint);
