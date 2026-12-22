@@ -23,8 +23,7 @@ namespace VIN_Defect_Detection
         #region Windows 窗体设计器生成的代码
 
         /// <summary>
-        /// 设计器支持所需的方法 - 不要
-        /// 使用代码编辑器修改此方法的内容。
+        /// 初始化主窗体控件、布局及事件绑定，并设置包含软件版本号的窗口标题。
         /// </summary>
         private void InitializeComponent()
         {
@@ -1370,7 +1369,7 @@ namespace VIN_Defect_Detection
             this.MinimumSize = new System.Drawing.Size(1017, 726);
             this.Name = "mainForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "3D字符视觉检测系统(v2.8.2)";
+            this.Text = "3D字符视觉检测系统(v2.8.3)";
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.mainForm_FormClosing);
             this.Load += new System.EventHandler(this.mainForm_Load);
             this.Paint += new System.Windows.Forms.PaintEventHandler(this.mainForm_Paint);

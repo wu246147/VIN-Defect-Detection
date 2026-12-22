@@ -1190,6 +1190,32 @@ namespace VisionLin
             _modelResults = modelResults;
             return _modelResults;
         }
+        /// <summary>
+        /// 根据 OCR 结果在各字符区域执行缩放模板匹配，结合主模板和补充模板确定字符的位置、角度、缩放及得分。
+        /// 两个有效候选取各项均值，三个及以上候选的位置取最接近外接矩形中心的候选，角度、缩放和得分取均值，以减小单个模板波动对检测结果的影响。
+        /// 随后根据基准点和字符模板偏移计算逐字符偏差、相邻间距及整体水平度。
+        /// </summary>
+        /// <param name="image">待匹配的有效 HALCON 图像，由调用方持有并保持有效。</param>
+        /// <param name="rectangles">各字符的匹配区域，按字符顺序排列，数量与 OCR 结果一致，由调用方负责释放。</param>
+        /// <param name="ocrResults">按字符顺序排列的 OCR 识别结果，至少包含一个字符，空字符串表示待重新搜索的字符。</param>
+        /// <param name="models">字符名称到主匹配模板的映射，模板须在调用期间有效。</param>
+        /// <param name="modelOthers">按字符名称组织的补充匹配模板，同一字符可以包含多个有效模板。</param>
+        /// <param name="charModels">字符模板的匹配阈值和行列偏移配置。</param>
+        /// <param name="_basePoints">逐字符基准位置，X 表示行坐标，Y 表示列坐标，单位为像素，数量与字符数一致。</param>
+        /// <param name="scaleMin">HALCON 缩放匹配的最小缩放比例，须为正数且不大于 scaleMax。</param>
+        /// <param name="scaleMax">HALCON 缩放匹配的最大缩放比例。</param>
+        /// <param name="rows">输出各字符的匹配行坐标，单位为像素。</param>
+        /// <param name="columns">输出各字符的匹配列坐标，单位为像素。</param>
+        /// <param name="angles">输出各字符的匹配旋转角度，单位为弧度。</param>
+        /// <param name="scaleds">输出各字符的匹配缩放比例。</param>
+        /// <param name="scores">输出各字符的匹配得分，HALCON 得分范围为 0 至 1。</param>
+        /// <param name="x">输出各字符相对于基准位置的行方向偏差，单位为像素。</param>
+        /// <param name="y">输出各字符相对于基准位置的列方向偏差，单位为像素。</param>
+        /// <param name="intervalX">输出相邻字符的行坐标差，单位为像素，长度为字符数减一。</param>
+        /// <param name="intervalY">输出相邻字符的列坐标差，单位为像素，长度为字符数减一。</param>
+        /// <param name="levelness">输出首尾字符组的行坐标均值差，单位为像素。</param>
+        /// <returns>匹配后的字符序列，按输入 OCR 顺序排列；未匹配成功的位置保留原 OCR 结果。</returns>
+        /// <remarks>方法会更新当前 Vision 实例用于后续检测的匹配结果缓存，应由同一个检测或调试线程使用实例。输入图像、区域和模板的所有权仍属于调用方，HALCON 匹配异常向调用方传递。</remarks>
         public string[] DoModelMatchings(HImage image, HRegion[] rectangles, string[] ocrResults, Dictionary<string, HShapeModel> models, Dictionary<string, Dictionary<string, HShapeModel>> modelOthers, Dictionary<string, CharModel> charModels, PointF[] _basePoints,
             double scaleMin, double scaleMax, out double[] rows, out double[] columns, out double[] angles, out double[] scaleds, out double[] scores, out double[] x, out double[] y, out double[] intervalX, out double[] intervalY, out double levelness)
         {
@@ -1310,6 +1336,7 @@ namespace VisionLin
                     }
                     else
                     {
+                        // 位置取最接近候选外接矩形中心的匹配点，角度、缩放和得分取所有候选均值，减少单个模板的波动。
                         double rowAverage = (rowsList.Max() + rowsList.Min()) / 2;
                         double columnAverage = (columnsList.Max() + columnsList.Min()) / 2;
 
@@ -1326,9 +1353,9 @@ namespace VisionLin
                         }
                         rows[i] = rowsList[index];
                         columns[i] = columnsList[index];
-                        angles[i] = anglesList[index];
-                        scaleds[i] = scaledsList[index];
-                        scores[i] = scoresList[index];
+                        angles[i] = anglesList.Average();
+                        scaleds[i] = scaledsList.Average();
+                        scores[i] = scoresList.Average();
                     }
                 }
                 hImage.Dispose();
@@ -2653,12 +2680,15 @@ namespace VisionLin
         }
 
 
-        /// <summary>根据车型公差判定逐字符及整体检测结果，字符高度按首尾和中间位置分别使用对应区间。</summary>
-        /// <param name="data">完整检测测量数据，各逐字符数组须与 Value 长度一致；旧记录可缺少字符高度。</param>
-        /// <param name="gSet">当前车型公差和检测模式；独立框模式只豁免逐字符左右字偏，高度在两种模式下均适用。</param>
-        /// <param name="VIN">用于核对的期望字符内容，默认空串；超出此字符串长度的字符沿用原内容判定规则。</param>
+        /// <summary>
+        /// 按车型公差和预期 VIN 判定逐字符及整体检测结果，旋转角度由弧度换算为度并保留两位小数，起始符可使用独立公差。
+        /// 字符高度按首尾和中间位置分别使用对应区间。
+        /// </summary>
+        /// <param name="data">完整检测测量数据，至少包含一个字符，各逐字符数组须与 Value 长度一致，旧记录可缺少字符高度。</param>
+        /// <param name="gSet">当前车型公差和检测模式；独立框模式只豁免逐字符左右字偏，高度和旋转角度在两种模式下均正常判定。</param>
+        /// <param name="VIN">用于核对的预期字符内容，默认空串；超出此字符串长度的字符仅检查是否识别成功。</param>
         /// <returns>包含各单项布尔值、字符结果位及总结果的判定对象，不修改输入测量数据。</returns>
-        /// <remarks>不操作 HALCON 资源；调用期间不得并发修改输入数据或配置。</remarks>
+        /// <remarks>不操作 HALCON 资源，调用期间不得并发修改输入数据或配置。</remarks>
         public bResult GetResult(Data data, GeneralSet gSet, string VIN = "")
         {
             int length = data.Value.Length;
@@ -2703,7 +2733,7 @@ namespace VisionLin
                 // 独立框跟随本帧字符位置生成，逐字符左右字偏不参与合格判定；其他偏移和间距仍按原规则检测。
                 if (gSet.independentRectangles || Math.Abs(Math.Round(data.Y[i] * gSet.yScale, 2)) <= gSet.yDeviation) result.Y[i] = true;
 
-                if (Math.Abs(Math.Round(data.Angle[i] * 180 / Math.PI, 2)) <= gSet.angleDeviation) result.Angle[i] = true;
+                if (Math.Abs(Math.Round(data.Angle[i] * 180 / Math.PI, 2)) <= gSet.GetCharacterAngleDeviation(i)) result.Angle[i] = true;
 
                 if (i >= 1 && Math.Abs(Math.Round(data.IntervalX[i - 1] * gSet.xScale, 2)) <= gSet.intervalX) result.IntervalX[i - 1] = true;
 
@@ -4039,13 +4069,36 @@ namespace VisionLin
             return height >= min && height <= max;
         }
 
-        /// <summary>在读取二进制结果缓存前初始化高度上限，旧记录缺少字段时沿用默认范围，新记录中的值随后由序列化器恢复。</summary>
+        /// <summary>在读取二进制结果缓存前初始化高度上限和起始符角度公差，缺失字段使用默认值，新记录中的值随后由序列化器恢复。</summary>
         /// <param name="context">序列化器提供的反序列化上下文；初始化规则与数据来源无关。</param>
         [OnDeserializing]
-        private void InitializeCharacterHeightDefaults(StreamingContext context)
+        private void InitializeLegacyDefaults(StreamingContext context)
         {
             characterHeightMax = DefaultCharacterHeightMax;
             endCharacterHeightMax = DefaultCharacterHeightMax;
+            startAngleDeviation = 3;
+        }
+
+        /// <summary>
+        /// 是否为字符序列的第一位启用独立角度公差。旧车型配置和历史记录缺少此字段时，使用通用角度公差。
+        /// </summary>
+        [OptionalField]
+        public bool enabledStartAngleDeviation;
+
+        /// <summary>
+        /// 起始符允许的角度偏差绝对值，单位为度。匹配界面允许设置 0 至 180 度，新车型和缺少此项的车型配置默认使用 3 度。
+        /// </summary>
+        [OptionalField]
+        public double startAngleDeviation = 3;
+
+        /// <summary>
+        /// 按匹配结果中的字符位置选择角度公差，供匹配预览和正式检测共用。
+        /// </summary>
+        /// <param name="characterIndex">字符在匹配结果中的索引，有效范围为 0 至字符数减一。索引 0 对应起始符。</param>
+        /// <returns>允许的角度偏差绝对值，单位为度。启用独立设置时第一位使用起始符公差，其余情况使用通用公差。</returns>
+        public double GetCharacterAngleDeviation(int characterIndex)
+        {
+            return enabledStartAngleDeviation && characterIndex == 0 ? startAngleDeviation : angleDeviation;
         }
 
         //深度

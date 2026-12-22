@@ -12,9 +12,9 @@ namespace VisionLin
 {
     public partial class _4UserControlMatching : UserControlBase
     {
-        /// <summary>创建模板匹配设置页，加载字符模型、匹配公差及两组高度阈值，并按框模式初始化左右字偏输入状态。</summary>
-        /// <param name="param">当前模板窗口共享上下文，不得为空；视觉缓存和模型由外层窗口管理。</param>
-        /// <remarks>在 UI 线程构造；控件修改将更新当前车型内存参数并标记待保存，不在构造时写入磁盘。</remarks>
+        /// <summary>初始化模板匹配设置页，加载字符模型、匹配公差、两组高度阈值和起始符独立角度，并根据框模式初始化左右字偏输入。</summary>
+        /// <param name="param">非空的模板窗口共享上下文，提供视觉流程、当前车型和待保存标记，视觉缓存和模型由外层窗口管理。</param>
+        /// <remarks>在界面线程创建并使用。控件修改会更新当前车型配置并标记待保存，构造时不写磁盘。</remarks>
         public _4UserControlMatching(Param param)
         {
             _param = param;
@@ -38,6 +38,9 @@ namespace VisionLin
                 numericUpDown_yDeviation.Value = (decimal)_param.vision.sets[_param.NowCarName].gSet.yDeviation;
                 numericUpDown_yDeviation.Enabled = !_param.vision.sets[_param.NowCarName].gSet.independentRectangles;
                 numericUpDown_angleDeviation.Value = (decimal)_param.vision.sets[_param.NowCarName].gSet.angleDeviation;
+                checkBox_startAngleDeviation.Checked = _param.vision.sets[_param.NowCarName].gSet.enabledStartAngleDeviation;
+                numericUpDown_startAngleDeviation.Value = (decimal)_param.vision.sets[_param.NowCarName].gSet.startAngleDeviation;
+                numericUpDown_startAngleDeviation.Enabled = checkBox_startAngleDeviation.Checked;
                 numericUpDown_xAllDeviation.Value = (decimal)_param.vision.sets[_param.NowCarName].gSet.xAllDeviation;
                 numericUpDown_yAllDeviation.Value = (decimal)_param.vision.sets[_param.NowCarName].gSet.yAllDeviation;
                 numericUpDown_angleAllDeviation.Value = (decimal)_param.vision.sets[_param.NowCarName].gSet.angleAllDeviation;
@@ -68,6 +71,8 @@ namespace VisionLin
                 numericUpDown_xDeviation.ValueChanged += UpData;
                 numericUpDown_yDeviation.ValueChanged += UpData;
                 numericUpDown_angleDeviation.ValueChanged += UpData;
+                checkBox_startAngleDeviation.CheckedChanged += UpData;
+                numericUpDown_startAngleDeviation.ValueChanged += UpData;
                 numericUpDown_xAllDeviation.ValueChanged += UpData;
                 numericUpDown_yAllDeviation.ValueChanged += UpData;
                 numericUpDown_angleAllDeviation.ValueChanged += UpData;
@@ -100,10 +105,10 @@ namespace VisionLin
             }
         }
 
-        /// <summary>读取匹配页的输入，将间距、高度等公差同步到当前车型，并标记参数待保存。</summary>
-        /// <param name="sender">引发事件的设置控件；同步时读取页面上的全部匹配参数。</param>
+        /// <summary>读取匹配页的全部编辑值，将匹配公差、字符高度和起始符独立角度同步到当前车型，按勾选状态切换角度输入，并标记待保存。</summary>
+        /// <param name="sender">引发编辑事件的设置控件。</param>
         /// <param name="e">数值或勾选状态变更的事件参数，本方法无需使用其内容。</param>
-        /// <remarks>由 UI 线程在车型设置加载完成后调用；只修改内存设置，保存沿用模板窗口的工作流。</remarks>
+        /// <remarks>在界面线程、车型设置加载完成后调用，只修改内存设置，后续由模板窗口负责保存。</remarks>
         void UpData(object sender, EventArgs e)
         {
             _param.isAlter = true;
@@ -114,6 +119,9 @@ namespace VisionLin
             _param.vision.sets[_param.NowCarName].gSet.xDeviation = (double)numericUpDown_xDeviation.Value;
             _param.vision.sets[_param.NowCarName].gSet.yDeviation = (double)numericUpDown_yDeviation.Value;
             _param.vision.sets[_param.NowCarName].gSet.angleDeviation = (double)numericUpDown_angleDeviation.Value;
+            _param.vision.sets[_param.NowCarName].gSet.enabledStartAngleDeviation = checkBox_startAngleDeviation.Checked;
+            _param.vision.sets[_param.NowCarName].gSet.startAngleDeviation = (double)numericUpDown_startAngleDeviation.Value;
+            numericUpDown_startAngleDeviation.Enabled = checkBox_startAngleDeviation.Checked;
             _param.vision.sets[_param.NowCarName].gSet.xAllDeviation = (double)numericUpDown_xAllDeviation.Value;
             _param.vision.sets[_param.NowCarName].gSet.yAllDeviation = (double)numericUpDown_yAllDeviation.Value;
             _param.vision.sets[_param.NowCarName].gSet.angleAllDeviation = (double)numericUpDown_angleAllDeviation.Value;
@@ -230,11 +238,11 @@ namespace VisionLin
         }
 
         /// <summary>
-        /// 使用当前字符区域创建或匹配字符模板，显示字偏、间距、高度和整体测量结果，并标红超限值。
+        /// 使用当前字符区域创建或匹配字符模板，显示字偏、间距、高度及整体测量结果，并按当前位置的角度公差标红。
         /// 字符高度由提取区域的外接矩形计算，首尾使用起止阈值。
-        /// 独立框模式将左右字偏显示为“未检测”，不按左右公差标红，且禁用该公差输入。
+        /// 独立框模式将左右字偏显示为“未检测”，禁用左右公差输入。
         /// </summary>
-        /// <remarks>须在 UI 线程调用；可能更新当前车型模型及视觉实例匹配缓存，模型和 HALCON 错误向调用方传播。</remarks>
+        /// <remarks>须在界面线程调用，可能更新当前车型模型和视觉实例匹配缓存，模型和 HALCON 错误向调用方传播。</remarks>
         public override void Run()
         {
             if (_param.vision._regions == null)
@@ -513,8 +521,9 @@ namespace VisionLin
                     ? (object)"未检测" : Math.Round(y[i] * set.gSet.yScale, 2);
                 if (!set.gSet.independentRectangles && Math.Abs(Math.Round(y[i] * set.gSet.yScale, 2)) > set.gSet.yDeviation) dataGridViewResult.Rows[j].Cells[3].Style.BackColor = Color.Red;
                 //旋转
-                dataGridViewResult.Rows[j].Cells[4].Value = Math.Round(angles[i] * 180 / Math.PI, 2);
-                if (Math.Abs(Math.Round(angles[i] * 180 / Math.PI, 2)) > set.gSet.angleDeviation) dataGridViewResult.Rows[j].Cells[4].Style.BackColor = Color.Red;
+                double angleDegrees = Math.Round(angles[i] * 180 / Math.PI, 2);
+                dataGridViewResult.Rows[j].Cells[4].Value = angleDegrees;
+                if (Math.Abs(angleDegrees) > set.gSet.GetCharacterAngleDeviation(i)) dataGridViewResult.Rows[j].Cells[4].Style.BackColor = Color.Red;
                 //间隔
                 if (i >= 1)
                 {

@@ -22,7 +22,7 @@ namespace VisionLin
 
         #region 组件设计器生成的代码
 
-        /// <summary>在 UI 线程创建模板匹配控件，将两组高度输入放在字符间距下方，并在结果表显示逐字符高度。</summary>
+        /// <summary>在界面线程初始化匹配设置、结果表及事件绑定，将起始符角度放在通用角度下方，两组高度输入放在字符间距下方。</summary>
         private void InitializeComponent()
         {
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
@@ -71,6 +71,9 @@ namespace VisionLin
             this.numericUpDown_xDeviation = new System.Windows.Forms.NumericUpDown();
             this.numericUpDown_yDeviation = new System.Windows.Forms.NumericUpDown();
             this.numericUpDown_angleDeviation = new System.Windows.Forms.NumericUpDown();
+            this.checkBox_startAngleDeviation = new System.Windows.Forms.CheckBox();
+            this.numericUpDown_startAngleDeviation = new System.Windows.Forms.NumericUpDown();
+            this.label_startAngleUnit = new System.Windows.Forms.Label();
             this.label9 = new System.Windows.Forms.Label();
             this.label10 = new System.Windows.Forms.Label();
             this.label11 = new System.Windows.Forms.Label();
@@ -133,6 +136,7 @@ namespace VisionLin
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_xDeviation)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_yDeviation)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_angleDeviation)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_startAngleDeviation)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_intervalYMin)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_intervalYMax)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_characterHeightMin)).BeginInit();
@@ -563,6 +567,32 @@ namespace VisionLin
             0,
             0,
             0});
+            //
+            // 起始符独立角度公差
+            //
+            this.checkBox_startAngleDeviation.AutoSize = true;
+            this.checkBox_startAngleDeviation.Location = new System.Drawing.Point(624, 222);
+            this.checkBox_startAngleDeviation.Name = "checkBox_startAngleDeviation";
+            this.checkBox_startAngleDeviation.Size = new System.Drawing.Size(102, 16);
+            this.checkBox_startAngleDeviation.TabIndex = 32;
+            this.checkBox_startAngleDeviation.Text = "起始符独立角度";
+            this.checkBox_startAngleDeviation.UseVisualStyleBackColor = true;
+            this.numericUpDown_startAngleDeviation.DecimalPlaces = 2;
+            this.numericUpDown_startAngleDeviation.Enabled = false;
+            this.numericUpDown_startAngleDeviation.Increment = 0.1M;
+            this.numericUpDown_startAngleDeviation.Location = new System.Drawing.Point(742, 219);
+            this.numericUpDown_startAngleDeviation.Maximum = 180M;
+            this.numericUpDown_startAngleDeviation.Name = "numericUpDown_startAngleDeviation";
+            this.numericUpDown_startAngleDeviation.Size = new System.Drawing.Size(100, 21);
+            this.numericUpDown_startAngleDeviation.TabIndex = 32;
+            this.numericUpDown_startAngleDeviation.Value = 3M;
+            this.label_startAngleUnit.AutoSize = true;
+            this.label_startAngleUnit.Font = new System.Drawing.Font("Times New Roman", 9F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label_startAngleUnit.Location = new System.Drawing.Point(850, 222);
+            this.label_startAngleUnit.Name = "label_startAngleUnit";
+            this.label_startAngleUnit.Size = new System.Drawing.Size(12, 15);
+            this.label_startAngleUnit.TabIndex = 34;
+            this.label_startAngleUnit.Text = "°";
             // 
             // label9
             // 
@@ -619,7 +649,7 @@ namespace VisionLin
             0,
             0,
             65536});
-            this.numericUpDown_intervalYMin.Location = new System.Drawing.Point(626, 317);
+            this.numericUpDown_intervalYMin.Location = new System.Drawing.Point(626, 341);
             this.numericUpDown_intervalYMin.Maximum = new decimal(new int[] {
             10000,
             0,
@@ -642,7 +672,7 @@ namespace VisionLin
             0,
             0,
             65536});
-            this.numericUpDown_intervalYMax.Location = new System.Drawing.Point(779, 317);
+            this.numericUpDown_intervalYMax.Location = new System.Drawing.Point(779, 341);
             this.numericUpDown_intervalYMax.Maximum = new decimal(new int[] {
             10000,
             0,
@@ -678,7 +708,7 @@ namespace VisionLin
             // label18
             // 
             this.label18.AutoSize = true;
-            this.label18.Location = new System.Drawing.Point(623, 223);
+            this.label18.Location = new System.Drawing.Point(623, 247);
             this.label18.Name = "label18";
             this.label18.Size = new System.Drawing.Size(113, 12);
             this.label18.TabIndex = 28;
@@ -687,7 +717,7 @@ namespace VisionLin
             // label19
             // 
             this.label19.AutoSize = true;
-            this.label19.Location = new System.Drawing.Point(623, 247);
+            this.label19.Location = new System.Drawing.Point(623, 271);
             this.label19.Name = "label19";
             this.label19.Size = new System.Drawing.Size(113, 12);
             this.label19.TabIndex = 35;
@@ -701,7 +731,7 @@ namespace VisionLin
             0,
             0,
             65536});
-            this.numericUpDown_xAllDeviation.Location = new System.Drawing.Point(742, 219);
+            this.numericUpDown_xAllDeviation.Location = new System.Drawing.Point(742, 243);
             this.numericUpDown_xAllDeviation.Name = "numericUpDown_xAllDeviation";
             this.numericUpDown_xAllDeviation.Size = new System.Drawing.Size(100, 21);
             this.numericUpDown_xAllDeviation.TabIndex = 32;
@@ -719,7 +749,7 @@ namespace VisionLin
             0,
             0,
             65536});
-            this.numericUpDown_yAllDeviation.Location = new System.Drawing.Point(742, 243);
+            this.numericUpDown_yAllDeviation.Location = new System.Drawing.Point(742, 267);
             this.numericUpDown_yAllDeviation.Name = "numericUpDown_yAllDeviation";
             this.numericUpDown_yAllDeviation.Size = new System.Drawing.Size(100, 21);
             this.numericUpDown_yAllDeviation.TabIndex = 32;
@@ -732,7 +762,7 @@ namespace VisionLin
             // label17
             // 
             this.label17.AutoSize = true;
-            this.label17.Location = new System.Drawing.Point(848, 223);
+            this.label17.Location = new System.Drawing.Point(848, 247);
             this.label17.Name = "label17";
             this.label17.Size = new System.Drawing.Size(17, 12);
             this.label17.TabIndex = 34;
@@ -742,7 +772,7 @@ namespace VisionLin
             // 
             this.label20.AutoSize = true;
             this.label20.Font = new System.Drawing.Font("宋体", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.label20.Location = new System.Drawing.Point(848, 247);
+            this.label20.Location = new System.Drawing.Point(848, 271);
             this.label20.Name = "label20";
             this.label20.Size = new System.Drawing.Size(17, 12);
             this.label20.TabIndex = 34;
@@ -756,7 +786,7 @@ namespace VisionLin
             0,
             0,
             65536});
-            this.numericUpDown_angleAllDeviation.Location = new System.Drawing.Point(742, 267);
+            this.numericUpDown_angleAllDeviation.Location = new System.Drawing.Point(742, 291);
             this.numericUpDown_angleAllDeviation.Name = "numericUpDown_angleAllDeviation";
             this.numericUpDown_angleAllDeviation.Size = new System.Drawing.Size(100, 21);
             this.numericUpDown_angleAllDeviation.TabIndex = 32;
@@ -769,7 +799,7 @@ namespace VisionLin
             // label22
             // 
             this.label22.AutoSize = true;
-            this.label22.Location = new System.Drawing.Point(623, 271);
+            this.label22.Location = new System.Drawing.Point(623, 295);
             this.label22.Name = "label22";
             this.label22.Size = new System.Drawing.Size(113, 12);
             this.label22.TabIndex = 35;
@@ -779,7 +809,7 @@ namespace VisionLin
             // 
             this.label21.AutoSize = true;
             this.label21.Font = new System.Drawing.Font("Times New Roman", 9F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label21.Location = new System.Drawing.Point(847, 270);
+            this.label21.Location = new System.Drawing.Point(847, 294);
             this.label21.Name = "label21";
             this.label21.Size = new System.Drawing.Size(12, 15);
             this.label21.TabIndex = 40;
@@ -788,7 +818,7 @@ namespace VisionLin
             // numericUpDown_LengthMin
             // 
             this.numericUpDown_LengthMin.DecimalPlaces = 2;
-            this.numericUpDown_LengthMin.Location = new System.Drawing.Point(626, 292);
+            this.numericUpDown_LengthMin.Location = new System.Drawing.Point(626, 316);
             this.numericUpDown_LengthMin.Maximum = new decimal(new int[] {
             10000,
             0,
@@ -801,7 +831,7 @@ namespace VisionLin
             // numericUpDown_LengthMax
             // 
             this.numericUpDown_LengthMax.DecimalPlaces = 2;
-            this.numericUpDown_LengthMax.Location = new System.Drawing.Point(779, 292);
+            this.numericUpDown_LengthMax.Location = new System.Drawing.Point(779, 316);
             this.numericUpDown_LengthMax.Maximum = new decimal(new int[] {
             10000,
             0,
@@ -820,7 +850,7 @@ namespace VisionLin
             // 
             this.label25.AutoSize = true;
             this.label25.Font = new System.Drawing.Font("宋体", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.label25.Location = new System.Drawing.Point(847, 296);
+            this.label25.Location = new System.Drawing.Point(847, 320);
             this.label25.Name = "label25";
             this.label25.Size = new System.Drawing.Size(17, 12);
             this.label25.TabIndex = 34;
@@ -830,7 +860,7 @@ namespace VisionLin
             // 
             this.label26.AutoSize = true;
             this.label26.Font = new System.Drawing.Font("宋体", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.label26.Location = new System.Drawing.Point(847, 321);
+            this.label26.Location = new System.Drawing.Point(847, 345);
             this.label26.Name = "label26";
             this.label26.Size = new System.Drawing.Size(17, 12);
             this.label26.TabIndex = 34;
@@ -911,7 +941,7 @@ namespace VisionLin
             // checkBox_binaryzation
             // 
             this.checkBox_binaryzation.AutoSize = true;
-            this.checkBox_binaryzation.Location = new System.Drawing.Point(626, 441);
+            this.checkBox_binaryzation.Location = new System.Drawing.Point(500, 388);
             this.checkBox_binaryzation.Name = "checkBox_binaryzation";
             this.checkBox_binaryzation.Size = new System.Drawing.Size(84, 16);
             this.checkBox_binaryzation.TabIndex = 42;
@@ -990,7 +1020,7 @@ namespace VisionLin
             // label23
             // 
             this.label23.AutoSize = true;
-            this.label23.Location = new System.Drawing.Point(696, 296);
+            this.label23.Location = new System.Drawing.Point(696, 320);
             this.label23.Name = "label23";
             this.label23.Size = new System.Drawing.Size(77, 12);
             this.label23.TabIndex = 44;
@@ -999,21 +1029,21 @@ namespace VisionLin
             // label14
             // 
             this.label14.AutoSize = true;
-            this.label14.Location = new System.Drawing.Point(696, 321);
+            this.label14.Location = new System.Drawing.Point(696, 345);
             this.label14.Name = "label14";
             this.label14.Size = new System.Drawing.Size(77, 12);
             this.label14.TabIndex = 45;
             this.label14.Text = "≤字符间距≤";
             this.numericUpDown_characterHeightMin.DecimalPlaces = 2;
             this.numericUpDown_characterHeightMin.Increment = 0.1M;
-            this.numericUpDown_characterHeightMin.Location = new System.Drawing.Point(626, 342);
+            this.numericUpDown_characterHeightMin.Location = new System.Drawing.Point(626, 366);
             this.numericUpDown_characterHeightMin.Maximum = 10000M;
             this.numericUpDown_characterHeightMin.Name = "numericUpDown_characterHeightMin";
             this.numericUpDown_characterHeightMin.Size = new System.Drawing.Size(62, 21);
             this.numericUpDown_characterHeightMin.TabIndex = 57;
             this.numericUpDown_characterHeightMax.DecimalPlaces = 2;
             this.numericUpDown_characterHeightMax.Increment = 0.1M;
-            this.numericUpDown_characterHeightMax.Location = new System.Drawing.Point(783, 342);
+            this.numericUpDown_characterHeightMax.Location = new System.Drawing.Point(783, 366);
             this.numericUpDown_characterHeightMax.Maximum = 10000M;
             this.numericUpDown_characterHeightMax.Name = "numericUpDown_characterHeightMax";
             this.numericUpDown_characterHeightMax.Size = new System.Drawing.Size(63, 21);
@@ -1021,25 +1051,25 @@ namespace VisionLin
             this.numericUpDown_characterHeightMax.Value = 10000M;
             this.label_characterHeight.AutoSize = true;
             this.label_characterHeight.Font = new System.Drawing.Font("宋体", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.label_characterHeight.Location = new System.Drawing.Point(688, 346);
+            this.label_characterHeight.Location = new System.Drawing.Point(688, 370);
             this.label_characterHeight.Name = "label_characterHeight";
             this.label_characterHeight.Size = new System.Drawing.Size(89, 12);
             this.label_characterHeight.Text = "≤单个字符高度≤";
             this.label_characterHeightUnit.AutoSize = true;
-            this.label_characterHeightUnit.Location = new System.Drawing.Point(847, 346);
+            this.label_characterHeightUnit.Location = new System.Drawing.Point(847, 370);
             this.label_characterHeightUnit.Name = "label_characterHeightUnit";
             this.label_characterHeightUnit.Size = new System.Drawing.Size(17, 12);
             this.label_characterHeightUnit.Text = "mm";
             this.numericUpDown_endCharacterHeightMin.DecimalPlaces = 2;
             this.numericUpDown_endCharacterHeightMin.Increment = 0.1M;
-            this.numericUpDown_endCharacterHeightMin.Location = new System.Drawing.Point(626, 366);
+            this.numericUpDown_endCharacterHeightMin.Location = new System.Drawing.Point(626, 390);
             this.numericUpDown_endCharacterHeightMin.Maximum = 10000M;
             this.numericUpDown_endCharacterHeightMin.Name = "numericUpDown_endCharacterHeightMin";
             this.numericUpDown_endCharacterHeightMin.Size = new System.Drawing.Size(62, 21);
             this.numericUpDown_endCharacterHeightMin.TabIndex = 59;
             this.numericUpDown_endCharacterHeightMax.DecimalPlaces = 2;
             this.numericUpDown_endCharacterHeightMax.Increment = 0.1M;
-            this.numericUpDown_endCharacterHeightMax.Location = new System.Drawing.Point(783, 366);
+            this.numericUpDown_endCharacterHeightMax.Location = new System.Drawing.Point(783, 390);
             this.numericUpDown_endCharacterHeightMax.Maximum = 10000M;
             this.numericUpDown_endCharacterHeightMax.Name = "numericUpDown_endCharacterHeightMax";
             this.numericUpDown_endCharacterHeightMax.Size = new System.Drawing.Size(63, 21);
@@ -1047,12 +1077,12 @@ namespace VisionLin
             this.numericUpDown_endCharacterHeightMax.Value = 10000M;
             this.label_endCharacterHeight.AutoSize = true;
             this.label_endCharacterHeight.Font = new System.Drawing.Font("宋体", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.label_endCharacterHeight.Location = new System.Drawing.Point(688, 370);
+            this.label_endCharacterHeight.Location = new System.Drawing.Point(688, 394);
             this.label_endCharacterHeight.Name = "label_endCharacterHeight";
             this.label_endCharacterHeight.Size = new System.Drawing.Size(89, 12);
             this.label_endCharacterHeight.Text = "≤起止字符高度≤";
             this.label_endCharacterHeightUnit.AutoSize = true;
-            this.label_endCharacterHeightUnit.Location = new System.Drawing.Point(847, 370);
+            this.label_endCharacterHeightUnit.Location = new System.Drawing.Point(847, 394);
             this.label_endCharacterHeightUnit.Name = "label_endCharacterHeightUnit";
             this.label_endCharacterHeightUnit.Size = new System.Drawing.Size(17, 12);
             this.label_endCharacterHeightUnit.Text = "mm";
@@ -1060,7 +1090,7 @@ namespace VisionLin
             // label33
             // 
             this.label33.AutoSize = true;
-            this.label33.Location = new System.Drawing.Point(623, 418);
+            this.label33.Location = new System.Drawing.Point(623, 442);
             this.label33.Name = "label33";
             this.label33.Size = new System.Drawing.Size(77, 12);
             this.label33.TabIndex = 52;
@@ -1069,7 +1099,7 @@ namespace VisionLin
             // label15
             // 
             this.label15.AutoSize = true;
-            this.label15.Location = new System.Drawing.Point(623, 393);
+            this.label15.Location = new System.Drawing.Point(623, 417);
             this.label15.Name = "label15";
             this.label15.Size = new System.Drawing.Size(77, 12);
             this.label15.TabIndex = 53;
@@ -1079,7 +1109,7 @@ namespace VisionLin
             // 
             this.label35.AutoSize = true;
             this.label35.Font = new System.Drawing.Font("宋体", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.label35.Location = new System.Drawing.Point(766, 394);
+            this.label35.Location = new System.Drawing.Point(766, 418);
             this.label35.Name = "label35";
             this.label35.Size = new System.Drawing.Size(17, 12);
             this.label35.TabIndex = 50;
@@ -1089,7 +1119,7 @@ namespace VisionLin
             // 
             this.label34.AutoSize = true;
             this.label34.Font = new System.Drawing.Font("宋体", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.label34.Location = new System.Drawing.Point(766, 418);
+            this.label34.Location = new System.Drawing.Point(766, 442);
             this.label34.Name = "label34";
             this.label34.Size = new System.Drawing.Size(17, 12);
             this.label34.TabIndex = 51;
@@ -1103,7 +1133,7 @@ namespace VisionLin
             0,
             0,
             65536});
-            this.numericUpDown_intervalX.Location = new System.Drawing.Point(704, 390);
+            this.numericUpDown_intervalX.Location = new System.Drawing.Point(704, 414);
             this.numericUpDown_intervalX.Name = "numericUpDown_intervalX";
             this.numericUpDown_intervalX.Size = new System.Drawing.Size(56, 21);
             this.numericUpDown_intervalX.TabIndex = 48;
@@ -1121,7 +1151,7 @@ namespace VisionLin
             0,
             0,
             65536});
-            this.numericUpDown_levelness.Location = new System.Drawing.Point(704, 414);
+            this.numericUpDown_levelness.Location = new System.Drawing.Point(704, 438);
             this.numericUpDown_levelness.Name = "numericUpDown_levelness";
             this.numericUpDown_levelness.Size = new System.Drawing.Size(56, 21);
             this.numericUpDown_levelness.TabIndex = 49;
@@ -1211,8 +1241,11 @@ namespace VisionLin
             this.Controls.Add(this.label11);
             this.Controls.Add(this.label10);
             this.Controls.Add(this.label9);
-            this.Controls.Add(this.numericUpDown_angleAllDeviation);
             this.Controls.Add(this.numericUpDown_angleDeviation);
+            this.Controls.Add(this.checkBox_startAngleDeviation);
+            this.Controls.Add(this.numericUpDown_startAngleDeviation);
+            this.Controls.Add(this.label_startAngleUnit);
+            this.Controls.Add(this.numericUpDown_angleAllDeviation);
             this.Controls.Add(this.numericUpDown_yAllDeviation);
             this.Controls.Add(this.numericUpDown_yDeviation);
             this.Controls.Add(this.numericUpDown_xAllDeviation);
@@ -1248,6 +1281,7 @@ namespace VisionLin
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_xDeviation)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_yDeviation)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_angleDeviation)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_startAngleDeviation)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_intervalYMin)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_intervalYMax)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_characterHeightMin)).EndInit();
@@ -1290,6 +1324,12 @@ namespace VisionLin
         private System.Windows.Forms.NumericUpDown numericUpDown_xDeviation;
         private System.Windows.Forms.NumericUpDown numericUpDown_yDeviation;
         private System.Windows.Forms.NumericUpDown numericUpDown_angleDeviation;
+        /// <summary>控制是否对匹配结果的第一位使用独立的角度公差。</summary>
+        private System.Windows.Forms.CheckBox checkBox_startAngleDeviation;
+        /// <summary>编辑起始符角度公差，单位为度，勾选独立角度后启用。</summary>
+        private System.Windows.Forms.NumericUpDown numericUpDown_startAngleDeviation;
+        /// <summary>显示起始符角度公差的单位为度。</summary>
+        private System.Windows.Forms.Label label_startAngleUnit;
         private System.Windows.Forms.Label label9;
         private System.Windows.Forms.Label label10;
         private System.Windows.Forms.Label label11;
