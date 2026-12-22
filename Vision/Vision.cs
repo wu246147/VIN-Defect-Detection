@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Camera;
 using System.IO;
+using System.Runtime.Serialization;
 using System.Runtime.Serialization.Formatters.Binary;
 using HalconDotNet;
 using System.Runtime.InteropServices;
@@ -986,6 +987,32 @@ namespace VisionLin
             _modelResults = modelResults;
             return _modelResults;
         }
+        /// <summary>
+        /// 根据 OCR 结果在各字符区域执行缩放模板匹配，结合主模板和补充模板确定字符的位置、角度、缩放及得分。
+        /// 两个有效候选取各项均值，三个及以上候选的位置取最接近外接矩形中心的候选，角度、缩放和得分取均值，以减小单个模板波动对检测结果的影响。
+        /// 随后根据基准点和字符模板偏移计算逐字符偏差、相邻间距及整体水平度。
+        /// </summary>
+        /// <param name="image">待匹配的有效 HALCON 图像，由调用方持有并保持有效。</param>
+        /// <param name="rectangles">各字符的匹配区域，按字符顺序排列，数量与 OCR 结果一致，由调用方负责释放。</param>
+        /// <param name="ocrResults">按字符顺序排列的 OCR 识别结果，至少包含一个字符，空字符串表示待重新搜索的字符。</param>
+        /// <param name="models">字符名称到主匹配模板的映射，模板须在调用期间有效。</param>
+        /// <param name="modelOthers">按字符名称组织的补充匹配模板，同一字符可以包含多个有效模板。</param>
+        /// <param name="charModels">字符模板的匹配阈值和行列偏移配置。</param>
+        /// <param name="_basePoints">逐字符基准位置，X 表示行坐标，Y 表示列坐标，单位为像素，数量与字符数一致。</param>
+        /// <param name="scaleMin">HALCON 缩放匹配的最小缩放比例，须为正数且不大于 scaleMax。</param>
+        /// <param name="scaleMax">HALCON 缩放匹配的最大缩放比例。</param>
+        /// <param name="rows">输出各字符的匹配行坐标，单位为像素。</param>
+        /// <param name="columns">输出各字符的匹配列坐标，单位为像素。</param>
+        /// <param name="angles">输出各字符的匹配旋转角度，单位为弧度。</param>
+        /// <param name="scaleds">输出各字符的匹配缩放比例。</param>
+        /// <param name="scores">输出各字符的匹配得分，HALCON 得分范围为 0 至 1。</param>
+        /// <param name="x">输出各字符相对于基准位置的行方向偏差，单位为像素。</param>
+        /// <param name="y">输出各字符相对于基准位置的列方向偏差，单位为像素。</param>
+        /// <param name="intervalX">输出相邻字符的行坐标差，单位为像素，长度为字符数减一。</param>
+        /// <param name="intervalY">输出相邻字符的列坐标差，单位为像素，长度为字符数减一。</param>
+        /// <param name="levelness">输出首尾字符组的行坐标均值差，单位为像素。</param>
+        /// <returns>匹配后的字符序列，按输入 OCR 顺序排列；未匹配成功的位置保留原 OCR 结果。</returns>
+        /// <remarks>方法会更新当前 Vision 实例用于后续检测的匹配结果缓存，应由同一个检测或调试线程使用实例。输入图像、区域和模板的所有权仍属于调用方，HALCON 匹配异常向调用方传递。</remarks>
         public string[] DoModelMatchings(HImage image, HRegion[] rectangles, string[] ocrResults, Dictionary<string, HShapeModel> models, Dictionary<string, Dictionary<string, HShapeModel>> modelOthers, Dictionary<string, CharModel> charModels, PointF[] _basePoints,
             double scaleMin, double scaleMax, out double[] rows, out double[] columns, out double[] angles, out double[] scaleds, out double[] scores, out double[] x, out double[] y, out double[] intervalX, out double[] intervalY, out double levelness)
         {
@@ -1106,6 +1133,7 @@ namespace VisionLin
                     }
                     else
                     {
+                        // 位置取最接近候选外接矩形中心的匹配点，角度、缩放和得分取所有候选均值，减少单个模板的波动。
                         double rowAverage = (rowsList.Max() + rowsList.Min()) / 2;
                         double columnAverage = (columnsList.Max() + columnsList.Min()) / 2;
 
@@ -1122,9 +1150,9 @@ namespace VisionLin
                         }
                         rows[i] = rowsList[index];
                         columns[i] = columnsList[index];
-                        angles[i] = anglesList[index];
-                        scaleds[i] = scaledsList[index];
-                        scores[i] = scoresList[index];
+                        angles[i] = anglesList.Average();
+                        scaleds[i] = scaledsList.Average();
+                        scores[i] = scoresList.Average();
                     }
                 }
                 hImage.Dispose();
@@ -2447,6 +2475,13 @@ namespace VisionLin
         }
 
 
+        /// <summary>
+        /// 按车型公差和预期 VIN 判定各字符及整体检测结果。单字符角度先由弧度转换为度并保留两位小数，再按字符位置选择允许偏差。
+        /// </summary>
+        /// <param name="data">检测数据。字符数组至少包含一位，其他逐字符或间距数组与字符顺序及长度对应。</param>
+        /// <param name="gSet">提供当前车型的角度、偏移、深度和槽宽等判定参数，判定时只读取此配置。</param>
+        /// <param name="VIN">需要逐位核对的预期字符序列，默认为空字符串。超出该序列长度的位置仅检查字符是否识别成功。</param>
+        /// <returns>逐字符和整体的通过状态，包含按字符位置编码的通过位掩码和整串检测结论。</returns>
         public bResult GetResult(Data data, GeneralSet gSet, string VIN = "")
         {
             int length = data.Value.Length;
@@ -2489,7 +2524,7 @@ namespace VisionLin
 
                 if (Math.Abs(Math.Round(data.Y[i] * gSet.yScale, 2)) <= gSet.yDeviation) result.Y[i] = true;
 
-                if (Math.Abs(Math.Round(data.Angle[i] * 180 / Math.PI, 2)) <= gSet.angleDeviation) result.Angle[i] = true;
+                if (Math.Abs(Math.Round(data.Angle[i] * 180 / Math.PI, 2)) <= gSet.GetCharacterAngleDeviation(i)) result.Angle[i] = true;
 
                 if (i >= 1 && Math.Abs(Math.Round(data.IntervalX[i - 1] * gSet.xScale, 2)) <= gSet.intervalX) result.IntervalX[i - 1] = true;
 
@@ -3773,6 +3808,28 @@ namespace VisionLin
         //匹配
         public double scaleMin = 0.9, scaleMax = 1.1, xScale = 0.02, yScale = 0.02, xDeviation = 1, yDeviation = 1, angleDeviation = 3, xAllDeviation = 2, yAllDeviation = 2,
             angleAllDeviation = 5, lengthMin = 0, lengthMax = 200, intervalX = 1.5, intervalYMin = 8, intervalYMax = 9, levelness = 4.34; public bool binaryzation;
+
+        /// <summary>
+        /// 是否为字符序列的第一位启用独立角度公差。旧车型配置和历史记录缺少此字段时，使用通用角度公差。
+        /// </summary>
+        [OptionalField]
+        public bool enabledStartAngleDeviation;
+
+        /// <summary>
+        /// 起始符允许的角度偏差绝对值，单位为度。匹配界面允许设置 0 至 180 度，新车型和缺少此项的车型配置默认使用 3 度。
+        /// </summary>
+        [OptionalField]
+        public double startAngleDeviation = 3;
+
+        /// <summary>
+        /// 按匹配结果中的字符位置选择角度公差，供匹配预览和正式检测共用。
+        /// </summary>
+        /// <param name="characterIndex">字符在匹配结果中的索引，有效范围为 0 至字符数减一。索引 0 对应起始符。</param>
+        /// <returns>允许的角度偏差绝对值，单位为度。启用独立设置时第一位使用起始符公差，其余情况使用通用公差。</returns>
+        public double GetCharacterAngleDeviation(int characterIndex)
+        {
+            return enabledStartAngleDeviation && characterIndex == 0 ? startAngleDeviation : angleDeviation;
+        }
 
         //深度
         public double depthScale = 0.0002, depthKen = 12, depthMin = 0.2, depthMax = 0.5, dilationIn = 5, dilationOut = 7, erosion = 5, percentH = 10, percentL = 10;

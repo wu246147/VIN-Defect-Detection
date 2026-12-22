@@ -12,6 +12,11 @@ namespace VisionLin
 {
     public partial class _4UserControlMatching : UserControlBase
     {
+        /// <summary>
+        /// 初始化匹配设置页，载入当前车型的匹配阈值和字符模板参数，再订阅编辑事件以同步后续修改。
+        /// </summary>
+        /// <param name="param">非空的调试界面上下文，提供视觉流程、当前车型和设置变更标记。</param>
+        /// <remarks>应在界面线程创建并使用此控件，控件在使用期间持有调试界面上下文。</remarks>
         public _4UserControlMatching(Param param)
         {
             _param = param;
@@ -34,6 +39,9 @@ namespace VisionLin
                 numericUpDown_xDeviation.Value = (decimal)_param.vision.sets[_param.NowCarName].gSet.xDeviation;
                 numericUpDown_yDeviation.Value = (decimal)_param.vision.sets[_param.NowCarName].gSet.yDeviation;
                 numericUpDown_angleDeviation.Value = (decimal)_param.vision.sets[_param.NowCarName].gSet.angleDeviation;
+                checkBox_startAngleDeviation.Checked = _param.vision.sets[_param.NowCarName].gSet.enabledStartAngleDeviation;
+                numericUpDown_startAngleDeviation.Value = (decimal)_param.vision.sets[_param.NowCarName].gSet.startAngleDeviation;
+                numericUpDown_startAngleDeviation.Enabled = checkBox_startAngleDeviation.Checked;
                 numericUpDown_xAllDeviation.Value = (decimal)_param.vision.sets[_param.NowCarName].gSet.xAllDeviation;
                 numericUpDown_yAllDeviation.Value = (decimal)_param.vision.sets[_param.NowCarName].gSet.yAllDeviation;
                 numericUpDown_angleAllDeviation.Value = (decimal)_param.vision.sets[_param.NowCarName].gSet.angleAllDeviation;
@@ -60,6 +68,8 @@ namespace VisionLin
                 numericUpDown_xDeviation.ValueChanged += UpData;
                 numericUpDown_yDeviation.ValueChanged += UpData;
                 numericUpDown_angleDeviation.ValueChanged += UpData;
+                checkBox_startAngleDeviation.CheckedChanged += UpData;
+                numericUpDown_startAngleDeviation.ValueChanged += UpData;
                 numericUpDown_xAllDeviation.ValueChanged += UpData;
                 numericUpDown_yAllDeviation.ValueChanged += UpData;
                 numericUpDown_angleAllDeviation.ValueChanged += UpData;
@@ -88,6 +98,12 @@ namespace VisionLin
             }
         }
 
+        /// <summary>
+        /// 将匹配页编辑值同步到当前车型的内存配置，并按勾选状态切换起始符角度输入框。
+        /// </summary>
+        /// <param name="sender">触发修改的匹配设置控件。</param>
+        /// <param name="e">控件数值或勾选状态变化事件的参数。</param>
+        /// <remarks>由界面线程调用。此方法标记设置已修改，后续由设置窗口执行保存。</remarks>
         void UpData(object sender, EventArgs e)
         {
             _param.isAlter = true;
@@ -98,6 +114,9 @@ namespace VisionLin
             _param.vision.sets[_param.NowCarName].gSet.xDeviation = (double)numericUpDown_xDeviation.Value;
             _param.vision.sets[_param.NowCarName].gSet.yDeviation = (double)numericUpDown_yDeviation.Value;
             _param.vision.sets[_param.NowCarName].gSet.angleDeviation = (double)numericUpDown_angleDeviation.Value;
+            _param.vision.sets[_param.NowCarName].gSet.enabledStartAngleDeviation = checkBox_startAngleDeviation.Checked;
+            _param.vision.sets[_param.NowCarName].gSet.startAngleDeviation = (double)numericUpDown_startAngleDeviation.Value;
+            numericUpDown_startAngleDeviation.Enabled = checkBox_startAngleDeviation.Checked;
             _param.vision.sets[_param.NowCarName].gSet.xAllDeviation = (double)numericUpDown_xAllDeviation.Value;
             _param.vision.sets[_param.NowCarName].gSet.yAllDeviation = (double)numericUpDown_yAllDeviation.Value;
             _param.vision.sets[_param.NowCarName].gSet.angleAllDeviation = (double)numericUpDown_angleAllDeviation.Value;
@@ -209,6 +228,10 @@ namespace VisionLin
             }
         }
 
+        /// <summary>
+        /// 在调试图像上执行字符匹配并刷新轮廓、逐字符偏差和整体结果。逐字符角度按当前位置的公差标红。
+        /// </summary>
+        /// <remarks>应在界面线程运行。勾选添加模板时会更新当前车型的模板并标记配置已修改。</remarks>
         public override void Run()
         {
             if (_param.vision._regions == null)
@@ -484,8 +507,9 @@ namespace VisionLin
                 dataGridViewResult.Rows[j].Cells[3].Value = Math.Round(y[i] * set.gSet.yScale, 2);
                 if (Math.Abs(Math.Round(y[i] * set.gSet.yScale, 2)) > set.gSet.yDeviation) dataGridViewResult.Rows[j].Cells[3].Style.BackColor = Color.Red;
                 //旋转
-                dataGridViewResult.Rows[j].Cells[4].Value = Math.Round(angles[i] * 180 / Math.PI, 2);
-                if (Math.Abs(Math.Round(angles[i] * 180 / Math.PI, 2)) > set.gSet.angleDeviation) dataGridViewResult.Rows[j].Cells[4].Style.BackColor = Color.Red;
+                double angleDegrees = Math.Round(angles[i] * 180 / Math.PI, 2);
+                dataGridViewResult.Rows[j].Cells[4].Value = angleDegrees;
+                if (Math.Abs(angleDegrees) > set.gSet.GetCharacterAngleDeviation(i)) dataGridViewResult.Rows[j].Cells[4].Style.BackColor = Color.Red;
                 //间隔
                 if (i >= 1)
                 {
